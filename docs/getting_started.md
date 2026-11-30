@@ -30,7 +30,18 @@ truth = twin.flux(twin.request())  # noiseless electrons / pixel / second
   anneals.
 * `twin.frames(request)` yields raw frames with metadata (scan point, column state, dose)
   for any `AcquisitionRequest`: exposure mode, ROI, binning, frame time and scan.
-* `de-twin list` prints the camera models and specimen presets.
+* `de-twin list` prints the camera models, specimen presets, calibration standards and
+  preparations. Any of them, or a specimen file of your own, goes in `DigitalTwin(...)`.
+
+## The control panel
+
+```
+de-twin gui --specimen "Ted Pella 607"
+```
+
+opens a browser panel to change the sample, design one, replay a dataset and drive the
+stage. See {doc}`workflows/index` for the four common jobs: loading a dataset, testing
+automation, driving around a fake sample, and designing your own.
 
 ## Serve it to real software
 

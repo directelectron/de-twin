@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>de-twin control</title>
+  <style>
+    html, body { margin: 0; background: #0f1115; min-height: 100%; }
+    @media (prefers-color-scheme: light) { html, body { background: #eceff3; } }
+    #panel { max-width: 1280px; margin: 16px auto; padding: 0 12px; }
+  </style>
+</head>
+<body>
+  <div id="panel"></div>
+  <script type="module">
+    import { createTwinPanel, httpTransport } from "./twin_panel.js";
+    const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    const tab = new URLSearchParams(location.search).get("tab");
+    createTwinPanel(document.getElementById("panel"), {
+      transport: httpTransport(""),
+      theme: light ? "light" : "dark",
+      vendorBase: "/vendor/de_microscope/",
+      tabs: tab ? [tab, ...["sample", "data", "scope"].filter((t) => t !== tab)] : undefined,
+    });
+  </script>
+</body>
+</html>

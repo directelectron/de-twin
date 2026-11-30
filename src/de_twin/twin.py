@@ -30,9 +30,17 @@ class DigitalTwin:
     Parameters
     ----------
     specimen
-        A preset/pattern name (see ``de_twin.specimen.PRESETS``/``PATTERNS``, and the bulk EBSD
-        specimens ``de_twin.specimen.BULK_PRESETS``), a ``SpecimenConfig``, a
-        ``BulkSurfaceConfig`` or a ready ``Specimen`` / ``BulkSurface``.
+        A preset, calibration standard or pattern name (``de-twin list``; see
+        ``de_twin.specimen.PRESETS``/``CALIBRATION_STANDARDS``/``PATTERNS`` and the bulk EBSD
+        specimens ``BULK_PRESETS``), a specimen file (``.yaml``/``.yml``/``.json``, see
+        ``de_twin.specimen.io``), a ``SpecimenConfig``, a ``BulkSurfaceConfig`` or a ready
+        ``Specimen`` / ``BulkSurface``.
+    seed
+        The instrument's seed: detector noise, column and corrector. It does not move the
+        specimen; that is ``specimen_seed``.
+    specimen_seed
+        Overrides the specimen's own seed (where every particle, grain and hole is). Presets
+        use 42 and calibration standards 0 unless this is given.
     camera
         A camera model name (``de_twin.detector.CAMERAS``) or ``CameraModel``.
     column
@@ -68,6 +76,7 @@ class DigitalTwin:
         flood_for_gain: bool = True,
         detector_overrides: dict | None = None,
         start_on_specimen: bool = True,
+        specimen_seed: int | None = None,
     ):
         from .column import Column
         from .detector import Detector
@@ -86,7 +95,7 @@ class DigitalTwin:
         self.seed = int(seed)
         self.flood_for_gain = flood_for_gain
 
-        self.specimen = _make_specimen(specimen)
+        self.specimen = _make_specimen(specimen, specimen_seed)
 
         model = camera_by_name(camera) if isinstance(camera, str) else camera
         self.detector = Detector(model, seed=self.seed, **(detector_overrides or {}))
@@ -215,12 +224,17 @@ class DigitalTwin:
                 hi = mid
         return round(0.5 * (lo + hi), 4)
 
-    def set_specimen(self, specimen, start: bool = True) -> None:
-        """Swap the specimen (e.g. a new preset) keeping column/holder/detector. With
-        *start*, the column is pointed at the new specimen (`start_on_specimen`)."""
+    def set_specimen(self, specimen, start: bool = True, seed: int | None = None) -> None:
+        """Swap the specimen keeping column/holder/detector.
+
+        *specimen* is anything the constructor takes: a preset, calibration standard or
+        pattern name, a specimen file path (``.yaml``/``.yml``/``.json``), a
+        `SpecimenConfig` or a ready specimen. *seed* overrides the specimen's own seed (which
+        decides where every particle, grain and hole is). With *start*, the column is pointed
+        at the new specimen (`start_on_specimen`)."""
         from .render import Renderer
 
-        specimen = _make_specimen(specimen)
+        specimen = _make_specimen(specimen, seed)
         with self.lock:
             self.specimen = specimen
             self.renderer = Renderer(specimen, getattr(self.renderer, "config", None))
@@ -1066,17 +1080,30 @@ def _material_id(phase) -> int:
     return int(phase)
 
 
-def _make_specimen(specimen):
-    """A specimen from a preset name, a config or a ready specimen."""
+def _make_specimen(specimen, seed: int | None = None):
+    """A specimen from a preset name, a specimen file, a config or a ready specimen.
+
+    *seed* (if given) replaces the specimen config's seed; the twin's own ``seed`` is the
+    instrument's (detector noise, column, corrector) and never reaches the specimen.
+    """
+    import os
+
     from .specimen import Specimen, SpecimenConfig, from_name
     from .specimen.bulk import BulkSurface, BulkSurfaceConfig, bulk_from_name
 
+    if isinstance(specimen, os.PathLike):
+        specimen = os.fspath(specimen)
     if isinstance(specimen, str):
         bulk = bulk_from_name(specimen)
-        return BulkSurface(bulk) if bulk is not None else Specimen(from_name(specimen))
+        if bulk is not None:
+            return BulkSurface(bulk)
+        return Specimen(from_name(specimen, seed=seed))
     if isinstance(specimen, BulkSurfaceConfig):
         return BulkSurface(specimen)
     if isinstance(specimen, SpecimenConfig):
+        if seed is not None:
+            specimen = specimen.copy()
+            specimen.seed = int(seed)
         return Specimen(specimen)
     return specimen
 

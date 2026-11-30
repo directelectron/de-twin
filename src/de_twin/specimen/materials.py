@@ -174,6 +174,39 @@ def register_material(**fields) -> Material:
     return m
 
 
+def _key(name: str) -> str:
+    return str(name).strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def material_by_name(name: str | int) -> int:
+    """The id of a material given by id, :class:`MaterialId` name (``"GOLD"``/``"gold"``) or
+    display name (``"Amorphous carbon"``), including ones added with :func:`register_material`
+    or :func:`de_twin.crystal.phases.register_cif`."""
+    if isinstance(name, (int, np.integer)):
+        if not 0 <= int(name) < len(MATERIALS):
+            raise KeyError(f"no material with id {int(name)}")
+        return int(name)
+    key = _key(name)
+    if key.isdigit():
+        return material_by_name(int(key))
+    for m in MATERIALS:
+        if key == _key(m.name):
+            return int(m.id)
+    for mid in MaterialId:
+        if key == mid.name.lower():
+            return int(mid)
+    aliases = {"carbon": MaterialId.AMORPHOUS_CARBON, "ice": MaterialId.VITREOUS_ICE,
+               "aluminium": MaterialId.ALUMINUM, "sin": MaterialId.SILICON_NITRIDE}
+    if key in aliases:
+        return int(aliases[key])
+    raise KeyError(f"unknown material {name!r}; known: {material_names()}")
+
+
+def material_names() -> list[str]:
+    """Snake-case names of every material, built-in and registered."""
+    return [_key(m.name) for m in MATERIALS]
+
+
 def material_array(attr: str) -> np.ndarray:
     """Per-material float32 lookup array of one attribute (e.g. ``"z_eff"``)."""
     return np.array([getattr(m, attr) for m in MATERIALS], np.float32)
