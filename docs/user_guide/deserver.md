@@ -1,5 +1,11 @@
 # Feeding a real DE-Server
 
+```{tip}
+For the step-by-step setup with DE-MC (the `server_twin.xml` configuration, the control
+panel, driving the stage), see {doc}`../workflows/demc`. This page is how the frame feed
+works underneath.
+```
+
 DE-Server can take its camera frames from the twin and process them exactly as camera
 frames: dark and gain references, bad pixels, counting, saving. DE-Server's only
 twin-related code is a small external frame source (`ExternalFrameSource.h/.cpp`, about

@@ -198,40 +198,56 @@ class SpecimenOptions:
     )
     legacy_force_descan: bool = _opt(False, doc="PNJunction-Scan quirk: renderer should force descan on.")
 
+    # -- options declared by plugin preparations (see specimen.registry) ------------------------
+    extra: dict = field(default_factory=dict, metadata={"hidden": True})
+
     # ------------------------------------------------------------------------------------------
     @classmethod
     def from_dict(cls, values: dict | None = None) -> SpecimenOptions:
-        """Build from a (possibly partial) dict; unknown keys raise, numbers are clamped to range."""
+        """Build from a (possibly partial) dict; unknown keys raise, numbers are clamped to range.
+
+        Keys may be built-in options or options a registered preparation declares (see
+        :mod:`de_twin.specimen.registry`); a nested ``extra`` dict is flattened.
+        """
         opts = cls()
-        for k, v in (values or {}).items():
+        values = dict(values or {})
+        for k, v in dict(values.pop("extra", None) or {}).items():
+            opts.set(k, v)
+        for k, v in values.items():
             opts.set(k, v)
         return opts
 
+    @staticmethod
+    def field_names() -> frozenset:
+        """Names of the built-in options."""
+        return _FIELD_NAMES
+
     def set(self, name: str, value: Any) -> None:
-        meta = {f.name: f for f in fields(self)}
-        if name not in meta:
+        if name in _FIELD_NAMES:
+            f = _FIELDS[name]
+            setattr(self, name, _coerce(name, value, f.default, f.metadata))
+            return
+        from .registry import option_spec
+
+        spec = option_spec(name)
+        if spec is None:
             raise KeyError(f"unknown specimen option {name!r}")
-        f = meta[name]
-        md = f.metadata
-        if md.get("choices") is not None:
-            value = str(value).lower().replace(" ", "_")
-            if value not in md["choices"]:
-                raise ValueError(f"{name} must be one of {md['choices']}, got {value!r}")
-        elif isinstance(f.default, str):
-            value = str(value)
-        elif isinstance(f.default, bool) or f.default is None:
-            value = None if value is None else bool(value)
-        elif isinstance(f.default, int):
-            value = round(float(value))
-        else:
-            value = float(value)
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            lo, hi = md.get("lo"), md.get("hi")
-            if lo is not None:
-                value = max(lo, value)
-            if hi is not None:
-                value = min(hi, value)
-        setattr(self, name, value)
+        self.extra[name] = _coerce(name, value, spec["default"], spec)
+
+    def get(self, name: str, default: Any = dataclasses.MISSING) -> Any:
+        """An option's value: built-in or plugin-declared (its declared default when unset)."""
+        if name in _FIELD_NAMES:
+            return getattr(self, name)
+        if name in self.extra:
+            return self.extra[name]
+        from .registry import option_spec
+
+        spec = option_spec(name)
+        if spec is not None:
+            return spec["default"]
+        if default is not dataclasses.MISSING:
+            return default
+        raise KeyError(f"unknown specimen option {name!r}")
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
@@ -243,9 +259,82 @@ class SpecimenOptions:
         return out
 
     @staticmethod
-    def describe() -> dict[str, dict]:
-        """Name -> {default, lo, hi, doc, choices} for every option."""
-        return {f.name: {"default": f.default, **f.metadata} for f in fields(SpecimenOptions)}
+    def describe(include_plugins: bool = True) -> dict[str, dict]:
+        """Name -> {default, lo, hi, doc, choices, group, regenerates} for every option.
+
+        ``group`` is the option's section (``"film"``, ``"nanoparticles"``, ...);
+        ``regenerates`` says whether changing it live rebuilds the scene. Options a plugin
+        preparation declares carry ``preparation`` (the preparation that owns them) and that as their ``group``.
+        """
+        out = {}
+        for name, f in _FIELDS.items():
+            out[name] = {
+                "default": f.default,
+                **f.metadata,
+                "group": OPTION_GROUPS.get(name, "other"),
+                "regenerates": name not in NON_REGENERATING,
+            }
+        if include_plugins:
+            from .registry import plugin_options
+
+            for k, spec in plugin_options().items():
+                out[k] = {**spec, "group": spec["preparation"], "regenerates": True}
+        return out
+
+
+_FIELDS = {f.name: f for f in fields(SpecimenOptions) if not f.metadata.get("hidden")}
+_FIELD_NAMES = frozenset(_FIELDS)
+
+
+def _coerce(name: str, value: Any, default: Any, md) -> Any:
+    """Validate and convert *value* for an option with *default* and metadata *md* (clamped)."""
+    if md.get("choices") is not None:
+        value = str(value).lower().replace(" ", "_")
+        if value not in md["choices"]:
+            raise ValueError(f"{name} must be one of {tuple(md['choices'])}, got {value!r}")
+    elif isinstance(default, str):
+        value = str(value)
+    elif isinstance(default, bool) or default is None:
+        value = None if value is None else bool(value)
+    elif isinstance(default, int):
+        value = round(float(value))
+    elif isinstance(default, float):
+        value = float(value)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        lo, hi = md.get("lo"), md.get("hi")
+        if lo is not None:
+            value = max(lo, value)
+        if hi is not None:
+            value = min(hi, value)
+    return value
+
+
+# The section each built-in option belongs to: the first option of each section, in field order.
+_GROUP_STARTS = {
+    "lod_threshold_px": "detail",
+    "film_thickness_nm": "film",
+    "particle_density_per_um2": "nanoparticles",
+    "protein_diameter_nm": "proteins",
+    "grain_size_nm": "thin_film",
+    "standard": "calibration_standard",
+    "grating_lines_per_mm": "cross_grating",
+    "pinhole_fraction": "thin_film",
+    "fib_post_count": "fib_liftout",
+    "nucleation_sites_per_window": "time_evolution",
+    "in_situ_crystallization": "in_situ",
+    "dose_rate_counts_per_s": "start",
+}
+
+
+def _option_groups() -> dict[str, str]:
+    out, group = {}, "other"
+    for name in _FIELDS:
+        group = _GROUP_STARTS.get(name, group)
+        out[name] = group
+    return out
+
+
+OPTION_GROUPS: dict[str, str] = _option_groups()
 
 
 # Options whose change does NOT require regenerating the world (C++ RequiresSceneRegeneration
@@ -296,6 +385,7 @@ class SpecimenConfig:
     film: str = "auto"  # holey | lacey | continuous | none | vitreous_ice | auto
     options: dict = field(default_factory=dict)  # SpecimenOptions overrides (snake_case)
     name: str = ""  # preset / pattern name it came from (informational)
+    plugins: list = field(default_factory=list)  # plugin modules / .py files it needs (registry)
 
     def __post_init__(self):
         self.holder = _snake_case_name(self.holder)
@@ -304,7 +394,16 @@ class SpecimenConfig:
         if self.holder not in HOLDERS:
             raise ValueError(f"holder must be one of {HOLDERS}, got {self.holder!r}")
         if self.preparation not in PREPARATIONS:
-            raise ValueError(f"preparation must be one of {PREPARATIONS}, got {self.preparation!r}")
+            from .registry import get_preparation
+
+            try:
+                kind = get_preparation(self.preparation)
+            except KeyError as e:
+                raise ValueError(str(e.args[0])) from None
+            if kind.holders and self.holder not in kind.holders:
+                raise ValueError(
+                    f"preparation {self.preparation!r} sits on {kind.holders}, not {self.holder!r}"
+                )
         if self.film not in FILMS:
             raise ValueError(f"film must be one of {FILMS}, got {self.film!r}")
 
@@ -315,7 +414,11 @@ class SpecimenConfig:
         """The film after resolving 'auto' to the pattern's default film (C++ defaultFilm)."""
         if self.film != "auto":
             return self.film
-        return DEFAULT_FILM.get((self.holder, self.preparation), "holey")
+        if self.preparation in PREPARATIONS:
+            return DEFAULT_FILM.get((self.holder, self.preparation), "holey")
+        from .registry import get_preparation
+
+        return get_preparation(self.preparation).film_for(self.holder)
 
     def with_options(self, **changes) -> SpecimenConfig:
         out = copy.deepcopy(self)
@@ -324,6 +427,33 @@ class SpecimenConfig:
 
     def copy(self) -> SpecimenConfig:
         return copy.deepcopy(self)
+
+    def to_dict(self) -> dict:
+        """The config as plain data (what a specimen file holds; see :mod:`.io`)."""
+        out = {
+            "name": self.name,
+            "seed": int(self.seed),
+            "holder": self.holder,
+            "preparation": self.preparation,
+            "film": self.film,
+            "options": dict(self.options),
+        }
+        if self.plugins:
+            out["plugins"] = list(self.plugins)
+        return out
+
+    def to_file(self, path, *, comments: bool = True) -> None:
+        """Save as a YAML (``.yaml``/``.yml``) or JSON specimen file."""
+        from .io import save_specimen
+
+        save_specimen(self, path, comments=comments)
+
+    @classmethod
+    def from_file(cls, path) -> SpecimenConfig:
+        """Load a YAML or JSON specimen file (see :func:`de_twin.specimen.io.load_specimen`)."""
+        from .io import load_specimen
+
+        return load_specimen(path)
 
 
 def _snake_case_name(s: str) -> str:
@@ -544,7 +674,6 @@ def _build_patterns() -> dict[str, SpecimenConfig]:
     return out
 
 
-#: The 12 VirtualSpecimen presets (ApplyPreset), each paired with the pattern it was designed for.
 def _build_standards() -> dict:
     from .standards import PRODUCTS, preset_name
 
@@ -561,6 +690,7 @@ def _build_standards() -> dict:
     }
 
 
+#: The VirtualSpecimen presets (ApplyPreset), each paired with the pattern it was designed for.
 PRESETS: dict[str, SpecimenConfig] = _build_presets()
 #: Ted Pella's TEM/STEM calibration and test specimens, by product (`specimen.standards`).
 CALIBRATION_STANDARDS: dict[str, SpecimenConfig] = _build_standards()
@@ -569,12 +699,40 @@ PATTERNS: dict[str, SpecimenConfig] = _build_patterns()
 LEGACY_ALIASES: tuple[str, ...] = tuple(a[0] for a in _LEGACY_ALIASES)
 
 
-def from_name(name: str, seed: int | None = None) -> SpecimenConfig:
-    """Look up a preset, test pattern or legacy alias by name (case-insensitive).
+SPECIMEN_FILE_SUFFIXES = (".yaml", ".yml", ".json")
 
-    Pattern names may omit the ``"Virtual Specimen - "`` prefix. Returns a fresh copy.
+
+def is_specimen_file(name) -> bool:
+    """Whether *name* names a specimen file (by its suffix) rather than a preset."""
+    return str(name).strip().lower().endswith(SPECIMEN_FILE_SUFFIXES)
+
+
+def known_names() -> list[str]:
+    """Every name :func:`from_name` accepts: presets, calibration standards, patterns."""
+    return [*PRESETS, *CALIBRATION_STANDARDS, *PATTERNS]
+
+
+def from_name(name, seed: int | None = None) -> SpecimenConfig:
+    """Look up a preset, calibration standard, test pattern or legacy alias by name
+    (case-insensitive), or load a specimen file (a path ending ``.yaml``/``.yml``/``.json``).
+
+    Pattern names may omit the ``"Virtual Specimen - "`` prefix, and a calibration standard
+    may be given by its bare product number (``"607"``). Returns a fresh copy.
     """
+    if is_specimen_file(name):
+        from .io import load_specimen
+
+        out = load_specimen(name)
+        if seed is not None:
+            out.seed = int(seed)
+        return out
     key = str(name).strip().lower()
+    for config in CALIBRATION_STANDARDS.values():
+        if key == str(config.options.get("standard", "")).lower():
+            out = config.copy()
+            if seed is not None:
+                out.seed = int(seed)
+            return out
     for table in (PRESETS, CALIBRATION_STANDARDS, PATTERNS):
         for k, config in table.items():
             kl = k.lower()
@@ -585,4 +743,8 @@ def from_name(name: str, seed: int | None = None) -> SpecimenConfig:
                 if seed is not None:
                     out.seed = int(seed)
                 return out
-    raise KeyError(f"unknown specimen preset/pattern {name!r}; known: {sorted(PRESETS) + sorted(PATTERNS)}")
+    raise KeyError(
+        f"unknown specimen {name!r}. Presets: {sorted(PRESETS)}; calibration standards: "
+        f"{sorted(CALIBRATION_STANDARDS)}; patterns: {sorted(PATTERNS)}; or a specimen file "
+        f"({'/'.join(SPECIMEN_FILE_SUFFIXES)}). `de-twin list` prints them all."
+    )

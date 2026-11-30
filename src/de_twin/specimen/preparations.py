@@ -21,6 +21,7 @@ from .holders import Holder, PlacementArea
 from .materials import MaterialId, material
 from .options import SpecimenOptions
 from .raster import MAX_FACETS, Layer, PrimitiveSet, Profile, Shape
+from .registry import get_preparation, register_preparation
 from .structures import (
     JunctionStructure,
     MultilayerStructure,
@@ -605,84 +606,164 @@ def nanoparticle_params(o: SpecimenOptions) -> NanoparticleParams:
     return p
 
 
-_MATERIAL_BY_NAME = {
-    "gold": MaterialId.GOLD,
-    "aluminum": MaterialId.ALUMINUM,
-    "copper": MaterialId.COPPER,
-    "iron": MaterialId.IRON,
-    "silicon": MaterialId.SILICON,
-    "platinum": MaterialId.PLATINUM,
-}
+def _material_option(name: str) -> int:
+    """A material option value ('gold', 'platinum', a registered material's name) -> its id."""
+    from .materials import material_by_name
+
+    return material_by_name(name)
+
+
+# ---------------------------------------------------------------------------------------------
+# The built-in preparations, registered by name (see specimen.registry)
+# ---------------------------------------------------------------------------------------------
+
+
+def _films(table: dict[str, str], fallback: str = "holey") -> dict[str, str]:
+    return {**table, "*": fallback}
+
+
+@register_preparation(
+    "nanoparticles",
+    doc="Faceted metal nanoparticles, single and in agglomerates, on the support film.",
+    default_film=_films({"mesh_grid": "holey", "insitu_heating_chip": "continuous"}),
+    builtin=True,
+)
+def _make_nanoparticles(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    return _nanoparticles(holder_kind, o, time_evolving=False)
+
+
+@register_preparation(
+    "time_evolving",
+    doc="Nanoparticles that nucleate and grow over time (in-situ experiments).",
+    default_film=_films({"insitu_heating_chip": "continuous"}),
+    builtin=True,
+)
+def _make_time_evolving(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    return _nanoparticles(holder_kind, o, time_evolving=True)
+
+
+def _nanoparticles(holder_kind: str, o: SpecimenOptions, time_evolving: bool) -> Preparation:
+    shipped = SpecimenOptions()
+    p = nanoparticle_params(o)
+    if holder_kind == "insitu_heating_chip":
+        # The chip specimen: denser, narrower 20-60 nm particles; the openings ARE the specimen.
+        if o.particle_density_per_um2 == shipped.particle_density_per_um2:
+            p.density_per_um2 = 40.0
+        if o.particle_median_diameter_nm == shipped.particle_median_diameter_nm:
+            p.median_diameter_nm = 22.0
+        if o.particle_size_sigma_log == shipped.particle_size_sigma_log:
+            p.sigma_log = 0.32
+        p.min_diameter_nm = min(15.0, 0.6 * p.median_diameter_nm)
+        p.max_diameter_nm = max(60.0, p.min_diameter_nm + 1.0)
+        p.open_hole_suppression = 0.0
+    inner = NanoparticlesPreparation(p)
+    if time_evolving or holder_kind == "insitu_heating_chip":
+        return TimeEvolvingPreparation(
+            inner,
+            o.nucleation_sites_per_window,
+            o.growth_rate_nm_per_step / 1000.0,
+            (o.drift_per_step_x_nm / 1000.0, o.drift_per_step_y_nm / 1000.0),
+        )
+    return inner
+
+
+@register_preparation(
+    "proteins",
+    doc="Protein particles in vitreous ice, or negatively stained on carbon.",
+    default_film=_films({"mesh_grid": "vitreous_ice"}),
+    builtin=True,
+)
+def _make_proteins(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    median = min(max(o.protein_diameter_nm, 2.0), 100.0)
+    return ProteinsPreparation(
+        median,
+        0.25,
+        o.protein_density_per_um2,
+        0.7 * median,
+        o.negative_stain_fraction,
+        o.protein_crystal_patch_fraction,
+        o.dose_fading_per_step,
+    )
+
+
+@register_preparation(
+    "thin_film",
+    doc="A deposited polycrystalline metal film with pinholes and cracks.",
+    default_film=_films({"mesh_grid": "continuous", "waffle_grid": "continuous"}),
+    builtin=True,
+)
+def _make_thin_film(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    grain_um = min(max(o.grain_size_nm / 1000.0, 0.002), 5.0)
+    thick = o.deposited_film_thickness_nm
+    if o.thin_film_material != "auto":
+        mat = _material_option(o.thin_film_material)
+    else:
+        mat = MaterialId.GOLD if holder_kind == "waffle_grid" else MaterialId.ALUMINUM
+    if holder_kind == "waffle_grid":
+        # A 40 nm Au sheet hides the waffle at navigation mags; the untouched generic defaults
+        # are swapped for the calibration-film look (C++ ThinFilmParamsFromOptions).
+        if abs(o.deposited_film_thickness_nm - 40.0) < 1e-6:
+            thick = 10.0
+        if abs(o.grain_size_nm - 150.0) < 1e-6:
+            grain_um = 0.03
+    return ThinFilmPreparation(
+        grain_um, thick, o.thin_film_gradient_per_mm, o.pinhole_fraction, o.crack_density_per_um, mat
+    )
+
+
+@register_preparation(
+    "calibration_standard",
+    doc="A Ted Pella calibration standard, by product number (option 'standard').",
+    default_film="none",
+    builtin=True,
+)
+def _make_calibration_standard(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    return CalibrationStandardPreparation(str(o.standard))
+
+
+@register_preparation(
+    "cross_grating",
+    doc="A shadowed carbon-replica cross grating (pixel-size calibration).",
+    default_film="none",
+    builtin=True,
+)
+def _make_cross_grating(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    metal = None if o.grating_metal == "none" else _material_option(o.grating_metal)
+    return CrossGratingPreparation(
+        o.grating_lines_per_mm,
+        o.grating_base_nm,
+        o.grating_depth_nm,
+        metal=metal,
+        metal_nm=o.grating_metal_nm,
+        elevation_deg=o.grating_shadow_elevation_deg,
+        azimuth_deg=o.grating_shadow_azimuth_deg,
+    )
+
+
+@register_preparation(
+    "bulk",
+    doc="FIB lamellae cut from a bulk sample (precipitates, PN junction, strain, ...).",
+    default_film="none",
+    builtin=True,
+)
+def _make_bulk(holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
+    from .holders import _POST_SAMPLE_TO_KIND
+
+    k = _POST_SAMPLE_TO_KIND.get(o.fib_post_sample, 0)
+    return BulkSamplePreparation(k, BULK_KIND_MATERIAL[k], o)
 
 
 def make_preparation(kind: str, holder_kind: str, film: str, o: SpecimenOptions) -> Preparation:
-    shipped = SpecimenOptions()
-    if kind in ("nanoparticles", "time_evolving"):
-        p = nanoparticle_params(o)
-        if holder_kind == "insitu_heating_chip":
-            # The chip specimen: denser, narrower 20-60 nm particles; the openings ARE the specimen.
-            if o.particle_density_per_um2 == shipped.particle_density_per_um2:
-                p.density_per_um2 = 40.0
-            if o.particle_median_diameter_nm == shipped.particle_median_diameter_nm:
-                p.median_diameter_nm = 22.0
-            if o.particle_size_sigma_log == shipped.particle_size_sigma_log:
-                p.sigma_log = 0.32
-            p.min_diameter_nm = min(15.0, 0.6 * p.median_diameter_nm)
-            p.max_diameter_nm = max(60.0, p.min_diameter_nm + 1.0)
-            p.open_hole_suppression = 0.0
-        inner = NanoparticlesPreparation(p)
-        if kind == "time_evolving" or holder_kind == "insitu_heating_chip":
-            return TimeEvolvingPreparation(
-                inner,
-                o.nucleation_sites_per_window,
-                o.growth_rate_nm_per_step / 1000.0,
-                (o.drift_per_step_x_nm / 1000.0, o.drift_per_step_y_nm / 1000.0),
-            )
-        return inner
-    if kind == "proteins":
-        median = min(max(o.protein_diameter_nm, 2.0), 100.0)
-        return ProteinsPreparation(
-            median,
-            0.25,
-            o.protein_density_per_um2,
-            0.7 * median,
-            o.negative_stain_fraction,
-            o.protein_crystal_patch_fraction,
-            o.dose_fading_per_step,
-        )
-    if kind == "thin_film":
-        grain_um = min(max(o.grain_size_nm / 1000.0, 0.002), 5.0)
-        thick = o.deposited_film_thickness_nm
-        if o.thin_film_material != "auto":
-            mat = _MATERIAL_BY_NAME[o.thin_film_material]
-        else:
-            mat = MaterialId.GOLD if holder_kind == "waffle_grid" else MaterialId.ALUMINUM
-        if holder_kind == "waffle_grid":
-            # A 40 nm Au sheet hides the waffle at navigation mags; the untouched generic defaults
-            # are swapped for the calibration-film look (C++ ThinFilmParamsFromOptions).
-            if abs(o.deposited_film_thickness_nm - 40.0) < 1e-6:
-                thick = 10.0
-            if abs(o.grain_size_nm - 150.0) < 1e-6:
-                grain_um = 0.03
-        return ThinFilmPreparation(
-            grain_um, thick, o.thin_film_gradient_per_mm, o.pinhole_fraction, o.crack_density_per_um, mat
-        )
-    if kind == "calibration_standard":
-        return CalibrationStandardPreparation(str(o.standard))
-    if kind == "cross_grating":
-        metal = None if o.grating_metal == "none" else _MATERIAL_BY_NAME[o.grating_metal]
-        return CrossGratingPreparation(
-            o.grating_lines_per_mm,
-            o.grating_base_nm,
-            o.grating_depth_nm,
-            metal=metal,
-            metal_nm=o.grating_metal_nm,
-            elevation_deg=o.grating_shadow_elevation_deg,
-            azimuth_deg=o.grating_shadow_azimuth_deg,
-        )
-    if kind == "bulk":
-        from .holders import _POST_SAMPLE_TO_KIND
+    """Build the registered preparation *kind* (built-in or a plugin's) for a holder and film."""
+    try:
+        entry = get_preparation(kind)
+    except KeyError:
+        raise ValueError(f"unknown preparation {kind!r}") from None
+    prep = entry.factory(holder_kind, film, o)
+    if not isinstance(prep, Preparation):
+        raise TypeError(f"preparation {kind!r} factory returned {type(prep).__name__}, not a Preparation")
+    return prep
 
-        k = _POST_SAMPLE_TO_KIND.get(o.fib_post_sample, 0)
-        return BulkSamplePreparation(k, BULK_KIND_MATERIAL[k], o)
-    raise ValueError(f"unknown preparation {kind!r}")
+
+# The custom (thickness-map) preparation registers itself on import.
+from . import custom as _custom  # noqa: E402,F401

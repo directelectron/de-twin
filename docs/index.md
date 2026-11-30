@@ -24,6 +24,14 @@ image = twin.snap(1.0)  # dark/gain-corrected electrons, like DE-Server
 Install de-twin and take your first images, in-process, with nothing else running.
 :::
 
+:::{grid-item-card} What do you want to do?
+:link: workflows/index
+:link-type: doc
+
+Load a dataset, test automation, drive around a fake sample, or design your own, standalone
+or behind DE-MC, from the control panel, the command line or Python.
+:::
+
 :::{grid-item-card} User guide
 :link: user_guide/index
 :link-type: doc
@@ -52,7 +60,9 @@ Images, diffraction, tilt series, detector frames and in-situ anneals rendered b
 :maxdepth: 2
 
 getting_started
+workflows/index
 user_guide/index
+reference/specimens
 auto_examples/index
 api/index
 architecture

@@ -175,7 +175,7 @@ class Specimen:
         """Change options live. World-changing options regenerate the scene (and reset the
         thermal budget, as a new specimen is a new experiment); others apply in place."""
         new = self.options.replace(**options)
-        changed = {k for k in options if getattr(new, k) != getattr(self.options, k)}
+        changed = {k for k in options if new.get(k) != self.options.get(k)}
         self.config.options.update(options)
         self.options = new
         if changed - NON_REGENERATING:

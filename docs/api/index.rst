@@ -62,6 +62,15 @@ Specimen and crystals
    specimen.Specimen
    specimen.SpecimenConfig
    specimen.from_name
+   specimen.SpecimenOptions
+   specimen.load_specimen
+   specimen.save_specimen
+   specimen.register_preparation
+   specimen.load_plugin
+   specimen.Preparation
+   specimen.ThicknessPreparation
+   specimen.ThicknessMapPreparation
+   specimen.material_by_name
    specimen.BulkSurface
    specimen.BulkSurfaceConfig
    specimen.BulkPhase
@@ -116,8 +125,24 @@ Faces (serving the twin)
    faces.temchannel_soap.TemChannelServer
    faces.deapi_server.TwinDeapiServer
    faces.shm_face.ShmFace
+   faces.control.ControlServer
+   faces.control.TwinController
+   faces.control.handle_message
    transport.shm.FrameProducer
    transport.shm.FrameConsumer
+
+Control, microscope and testing
+===============================
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   control.TwinControl
+   control.ControlError
+   microscope.connect
+   testing.served_twin
+   testing.ServedTwin
 
 EBSD
 ====
