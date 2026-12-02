@@ -975,6 +975,15 @@ class MeridianTwin(StubTwin):
             sensor_family="ADELE",
         )
         self.ebsd = EbsdGeometry(pcy=0.3, pcz=0.6)
+        self.seen_pattern_centres = []
+        self.between_frames = None
+
+    def frames(self, request, pace=False, stop=None):
+        self.seen_pattern_centres.append(self.ebsd.pcz)  # what this request renders with
+        for frame in super().frames(request, pace=pace, stop=stop):
+            if self.between_frames is not None:
+                self.between_frames()
+            yield frame
 
     def configure_ebsd(self, geometry=None, *, beam_kv=None, **fields):
         geometry = geometry or self.ebsd
@@ -1113,7 +1122,7 @@ def test_the_pattern_centre_follows_the_meridian(meridian, meridian_server):
     meridian_server.clock.advance(5.0)
     distance = meridian["Detector Distance (mm)"]
     theta = math.radians(10.0)
-    height = (0.3 - 0.5) * SENSOR_HEIGHT_MM  # the screen centre above the source
+    height = (0.3 - 0.5) * SENSOR_HEIGHT_MM  # the screen centre below the source
     assert twin.ebsd.detector_tilt_deg == pytest.approx(10.0)
     assert twin.ebsd.pcz == pytest.approx(
         (distance * math.cos(theta) - height * math.sin(theta)) / SENSOR_HEIGHT_MM
@@ -1157,3 +1166,110 @@ def test_a_meridian_twin_has_the_actuator_and_its_patterns_follow_it():
     assert float(face["Detector Distance (mm)"]) == pytest.approx(0.6 * height_mm - 5.0)
     assert twin.ebsd.pcz == pytest.approx(float(face["Detector Distance (mm)"]) / height_mm)  # what renders
     assert not TwinFakeServer(twin=DigitalTwin(camera="DE16"), pace=False).actuator
+
+
+def test_a_move_is_followed_before_the_geometry_is_changed_in_process(meridian, meridian_server):
+    twin = meridian_server.fake.twin
+    assert meridian["Detector Distance (mm)"] == pytest.approx(0.6 * SENSOR_HEIGHT_MM)  # anchored
+    meridian["Camera Position ATM Move To (mm)"] = 103.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(1.0)
+    twin.configure_ebsd(probe_current_na=5.0)  # in process, with no read of the face between
+    assert twin.ebsd.probe_current_na == 5.0
+    assert twin.ebsd.pcz == pytest.approx((0.6 * SENSOR_HEIGHT_MM - 3.0) / SENSOR_HEIGHT_MM)
+    assert meridian["Detector Distance (mm)"] == pytest.approx(0.6 * SENSOR_HEIGHT_MM - 3.0)
+
+
+def test_writing_the_beam_axis_calibration_moves_the_readings_not_the_screen(meridian, meridian_server):
+    twin = meridian_server.fake.twin
+    distance = meridian["Detector Distance (mm)"]
+    beam_axis = meridian["Electron Beam Axis (mm)"]
+    calibration = meridian["Electron Beam Axis Calibration EBSD (mm)"]
+    meridian["Electron Beam Axis Calibration EBSD (mm)"] = calibration + 10.0
+    assert meridian["Detector Distance (mm)"] == pytest.approx(distance + 10.0, abs=1e-4)
+    assert meridian["Electron Beam Axis (mm)"] == pytest.approx(beam_axis + 10.0, abs=1e-4)
+    assert twin.ebsd.pcz == pytest.approx(0.6)
+    twin.configure_ebsd(probe_current_na=5.0)  # not a new pattern centre: the calibration stays
+    assert meridian["Electron Beam Axis Calibration EBSD (mm)"] == pytest.approx(calibration + 10.0, abs=1e-4)
+    meridian["Camera Position ATM Move To (mm)"] = 102.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(1.0)
+    assert meridian["Simulator EBSD Pattern Center Z"] == pytest.approx(
+        (0.6 * SENSOR_HEIGHT_MM - 2.0) / SENSOR_HEIGHT_MM
+    )
+
+
+def test_the_control_reads_nothing_after_a_move_to_until_the_camera_rests_at_a_named_place(meridian):
+    meridian["Camera Position ATM Move To (mm)"] = 150.0
+    meridian["Camera Position Control"] = "Move To"
+    assert meridian["Camera Position Control"] == ""
+
+
+def test_float_writes_read_as_atof_and_the_tilt_is_a_read_only_range(meridian):
+    meridian["Camera Position ATM Move To (mm)"] = "far"  # atof: 0
+    assert meridian["Camera Position ATM Move To (mm)"] == 0.0
+    meridian["Camera Position ATM Move To (mm)"] = "120 mm"
+    assert meridian["Camera Position ATM Move To (mm)"] == pytest.approx(120.0)
+    tilt = meridian.get_property_specifications("Sensor Tilt (deg)")
+    assert tilt.read_only
+    assert (tilt.min_value, tilt.max_value) == (0.0, pytest.approx(89.6998))
+
+
+def test_actuator_writes_are_refused_while_the_camera_acquires(meridian, meridian_server):
+    meridian["Frame Count"] = 1
+    meridian.start_acquisition(0)  # live until stopped
+    try:
+        deadline = time.time() + 5
+        while not meridian.acquiring and time.time() < deadline:
+            time.sleep(0.01)
+        meridian["Camera Position ATM Move To (mm)"] = 150.0
+        meridian["Camera Position Control"] = "Move To"
+        meridian["Sensor Tilt Control"] = "Maximum"
+        assert meridian["Camera Position Status"] == "Extended"
+        assert meridian["Camera Position ATM Move To (mm)"] == 0.0
+        assert meridian["Sensor Tilt Control Status"] == "Completed"
+        meridian["Simulator Actuator Fault"] = "Not Vertically Aligned"  # the twin's own: allowed
+        assert meridian["Camera Position Vertically Aligned"] == "False"
+    finally:
+        meridian.stop_acquisition()
+        deadline = time.time() + 5
+        while meridian.acquiring and time.time() < deadline:
+            time.sleep(0.01)
+
+
+def test_a_running_acquisition_follows_the_moving_camera(meridian, meridian_server):
+    twin = meridian_server.fake.twin
+    assert meridian["Detector Distance (mm)"] == pytest.approx(0.6 * SENSOR_HEIGHT_MM)
+    meridian["Camera Position ATM Move To (mm)"] = 105.0
+    meridian["Camera Position Control"] = "Move To"  # 0.5 s at 10 mm/s
+    twin.between_frames = lambda: meridian_server.clock.advance(0.01)
+    meridian["Frames Per Second"] = 100  # 0.1 s buffers of 10 frames
+    meridian["Frame Count"] = 100
+    _acquire(meridian)
+    seen = twin.seen_pattern_centres
+    assert len(seen) > 2  # rendered a buffer at a time while it moved
+    assert seen[0] == pytest.approx(0.6)
+    assert seen[1] < seen[0] and seen[-1] == pytest.approx((0.6 * SENSOR_HEIGHT_MM - 5.0) / SENSOR_HEIGHT_MM)
+
+
+def test_an_insertion_moves_the_pattern_centre_along_the_horizontal(meridian, meridian_server):
+    """Independent of the face's own formula: with the screen tilted, an insertion of d moves the
+    screen d along the horizontal, the direction at right angles to the beam
+    (:meth:`EbsdGeometry.beam_direction_d`) in the plane of the beam and the screen normal."""
+    twin = meridian_server.fake.twin
+    meridian["Simulator EBSD Detector Tilt (degrees)"] = 10.0  # a new anchor, tilted
+    before = twin.ebsd
+    meridian["Detector Distance (mm)"]
+    beam = before.beam_direction_d()
+    horizontal = np.array([0.0, -beam[2], beam[1]])  # towards the detector: +z on the screen
+    assert abs(float(horizontal @ beam)) < 1e-12 and horizontal[2] > 0
+    meridian["Camera Position ATM Move To (mm)"] = 103.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(1.0)
+    meridian["Detector Distance (mm)"]
+    after = twin.ebsd
+    # the screen centre moves 3 mm towards the beam, so the source moves +3 mm along the
+    # horizontal as the screen sees it: z by its z part, the pattern's y by its y part
+    assert (after.pcz - before.pcz) * SENSOR_HEIGHT_MM == pytest.approx(-3.0 * horizontal[2])
+    assert (after.pcy - before.pcy) * SENSOR_HEIGHT_MM == pytest.approx(3.0 * horizontal[1])
+    assert after.detector_tilt_deg == before.detector_tilt_deg

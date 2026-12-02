@@ -7,6 +7,11 @@ DE-Server adds these properties only for a camera of type Meridian (Grabber.cpp:
 (Grabber.cpp:1958-1961). The face does the same: :meth:`MeridianMixin._install_meridian` runs
 for a twin whose camera is a Meridian (or when the face is told to).
 
+While the camera acquires, DE-Server refuses every write to these properties, Stop included:
+none of them is settable during an acquisition (Camera.cpp:1648-1652; the actuator's
+properties are added without ``writeableDuringAcqusition``, Grabber.cpp:1900-1961). The face
+refuses them too; only the twin's own ``Simulator Actuator Fault`` can be written.
+
 Pattern centre
 --------------
 ``Detector Distance (mm)`` is the horizontal distance from the beam axis to the sensor's
@@ -14,23 +19,36 @@ centre, so an insertion of ``d`` moves the screen ``d`` towards the source. A ti
 screen and moves its centre in by :func:`~de_twin.faces.meridian.tilt_insertion_mm`. When the
 twin is in EBSD mode its pattern centre follows: the twin's
 :class:`~de_twin.ebsd.EbsdGeometry` (pattern centre and detector tilt) is anchored to the
-actuator where it stands when the geometry is first seen or changed by a client, and every
-move changes it as the real screen would move. Sensor Tilt is taken as the twin's detector
-tilt (DE-Server reports it as ``EBSD - Camera Elevation``, ProcProp.cpp:222-232), so a tilt
-changes the twin's detector tilt by the same angle; past the twin's detector-tilt range the
-twin's screen stops turning.
+actuator where it stands when its pattern centre is first seen or set by a client, and every
+move changes it as the real screen would move. The geometry follows before any change to it
+(the face wraps the twin's ``configure_ebsd``), before an acquisition, and once a buffer while
+an acquisition runs with the camera moving; a change to other fields (the probe current, say)
+keeps the anchor. Writing ``Electron Beam Axis Calibration EBSD (mm)`` moves no screen: as on
+DE-Server it shifts the distance and beam-axis readings only (Grabber.h:938,
+Grabber.cpp:2951-2965).
 
-At the anchor the twin sets ``Electron Beam Axis Calibration EBSD (mm)`` so that the
-detector distance is the source-to-screen distance of the twin's geometry, as DE-Server
-assumes when it derives ``EBSD - zstar`` from it (ProcProp.cpp:233-245): with the sensor
-upright, ``Pattern Center Z`` (Bruker, in sensor heights) is the detector distance over the
-sensor height.
+At the anchor the twin sets the calibration, unless a client has written one, so that the
+detector distance is the screen's distance from the beam. With the sensor upright the twin's
+``Pattern Center Z`` (Bruker, in sensor heights) is then the distance over the sensor height,
+which is the zstar DE-Server reports (distance / 26.624 mm, ProcProp.cpp:233-245).
+
+Tilt is where the twin and DE-Server part. DE-Server keeps zstar at distance / 26.624 mm at
+every tilt, and never moves ``EBSD - Camera Elevation`` with the sensor: its position
+callback is only ever called with ``isTilt=false`` (Grabber.cpp:2968-2976, ProcProp.cpp:224),
+and on a Meridian the elevation is read only (ProcProp.cpp:180-190). The twin turns its screen
+instead: Sensor Tilt changes its detector tilt by the same angle, so a tilt moves its pattern
+centre's y and z, and its zstar is no longer DE-Server's. Questions the source does not
+settle: the sign (the twin takes a larger Sensor Tilt as a larger detector tilt), whether
+the sensor's centre also moves vertically as it tilts (the twin keeps its height; DE-Server
+gives only the horizontal insertion), and past the twin's +-30 deg detector-tilt range the
+twin's screen stops turning.
 """
 
 from __future__ import annotations
 
 import logging
 import math
+import re
 import threading
 
 from .deapi_compat import DynamicProperty
@@ -47,6 +65,7 @@ from .meridian import (
     TILT_STEP_LIMITS_DEG,
     TRUE_FALSE,
     MeridianActuator,
+    tilt_insertion_mm,
 )
 
 log = logging.getLogger(__name__)
@@ -84,29 +103,35 @@ class MeridianMixin:
         self.actuator = MeridianActuator()
         self._anchor = None
         self._anchor_lock = threading.RLock()
+        self._calibration_written = False
+        self._wrap_configure_ebsd()
 
         def meridian():
             return self.actuator
 
         def refusing(name, apply):
             def setter(value):
-                if apply(value) is False:
+                if name != "Simulator Actuator Fault" and self.acquisition_status == "Acquiring":
+                    log.warning("%s: not allowed during acquisitions", name)
+                elif apply(value) is False:
                     log.warning("%s: %r refused", name, value)
 
             return setter
 
         def clamped(attribute, low, high):
-            """A float written to a property with limits is held to them (Property.cpp:371-383)."""
+            """A float written to a property with limits: read as ``atof`` reads it (0 for
+            anything not a number) and held to them (Property.cpp:371-383, 410-413)."""
 
             def apply(value):
-                try:
-                    value = float(value)
-                except (TypeError, ValueError):
-                    return False
-                setattr(meridian(), attribute, min(max(value, low), high))
+                setattr(meridian(), attribute, min(max(_atof(value), low), high))
                 return True
 
             return apply
+
+        def set_calibration(value):
+            self._follow_actuator()  # the screen stays where it is
+            self._calibration_written = True
+            return clamped("beam_axis_calibration_mm", *BEAM_AXIS_CALIBRATION_LIMITS_MM)(value)
 
         settable = [
             (
@@ -192,7 +217,7 @@ class MeridianMixin:
             (
                 "Electron Beam Axis Calibration EBSD (mm)",
                 lambda: self._anchored(lambda: meridian().beam_axis_calibration_mm),
-                clamped("beam_axis_calibration_mm", *BEAM_AXIS_CALIBRATION_LIMITS_MM),
+                set_calibration,
                 "Float",
                 "Range",
                 _range_options(*BEAM_AXIS_CALIBRATION_LIMITS_MM),
@@ -227,65 +252,77 @@ class MeridianMixin:
         def true_false(flag):
             return lambda: "True" if flag() else "False"
 
+        position_statuses = self._values["camera_position_status"].options
+        tilt_range = _range_options(MINIMUM_TILT_DEG, MAXIMUM_TILT_DEG)
         read_only = [
-            ("Camera Position Status", lambda: meridian().position_status(), "String", None, "Basic"),
+            # Camera Position Status keeps the options camera health gave it (Grabber.cpp:1961).
+            (
+                "Camera Position Status",
+                lambda: meridian().position_status(),
+                "String",
+                position_statuses,
+                "Basic",
+            ),
             (
                 "Camera Position Ready",
                 true_false(lambda: meridian().position_homed),
                 "String",
-                TRUE_FALSE,
+                _set_options(TRUE_FALSE),
                 "Advanced",
             ),
-            ("Camera Position (mm)", lambda: meridian().position_mm(), "Float", (), "Advanced"),
+            ("Camera Position (mm)", lambda: meridian().position_mm(), "Float", "", "Advanced"),
             (
                 "Camera Position Vertically Aligned",
                 true_false(lambda: meridian().vertically_aligned),
                 "String",
-                TRUE_FALSE,
+                _set_options(TRUE_FALSE),
                 "Advanced",
             ),
             (
                 "Sensor Tilt Ready",
                 true_false(lambda: meridian().tilt_homed),
                 "String",
-                TRUE_FALSE,
+                _set_options(TRUE_FALSE),
                 "Advanced",
             ),
-            ("Sensor Tilt (deg)", lambda: meridian().tilt_deg(), "Float", (), "Advanced"),
+            # a read-only range (Grabber.cpp:1930)
+            ("Sensor Tilt (deg)", lambda: meridian().tilt_deg(), "Float", tilt_range, "Advanced"),
             (
                 "Sensor Tilt Control Status",
                 lambda: meridian().tilt_control_status(),
                 "String",
-                TILT_CONTROL_STATUSES,
+                _set_options(TILT_CONTROL_STATUSES),
                 "Advanced",
             ),
-            ("Sensor Tilt Minimum (deg)", lambda: MINIMUM_TILT_DEG, "Float", (), "Engineering"),
-            ("Sensor Tilt Maximum (deg)", lambda: MAXIMUM_TILT_DEG, "Float", (), "Engineering"),
+            ("Sensor Tilt Minimum (deg)", lambda: MINIMUM_TILT_DEG, "Float", "", "Engineering"),
+            ("Sensor Tilt Maximum (deg)", lambda: MAXIMUM_TILT_DEG, "Float", "", "Engineering"),
             (
                 "Electron Beam Axis (mm)",
                 lambda: self._anchored(meridian().beam_axis_mm),
                 "Float",
-                (),
+                "",
                 "Engineering",
             ),
             (
                 "Detector Distance (mm)",
                 lambda: self._anchored(meridian().detector_distance_mm),
                 "Float",
-                (),
+                "",
                 "Advanced",
             ),
         ]
-        position_statuses = self._values["camera_position_status"].options
         for name, getter, data_type, options, category in read_only:
+            if not options:
+                value_type = "AllowAll"
+            else:
+                value_type = "Range" if options is tilt_range else "Set"
             self._put(
                 DynamicProperty(
                     name,
                     getter,
                     data_type=data_type,
-                    value_type="Set" if options != () else "AllowAll",
-                    # Camera Position Status keeps the options camera health gave it.
-                    options=position_statuses if options is None else _set_options(options),
+                    value_type=value_type,
+                    options=options,
                     category=category,
                 )
             )
@@ -297,68 +334,95 @@ class MeridianMixin:
         self._follow_actuator()
         return reading()
 
+    def _wrap_configure_ebsd(self) -> None:
+        """Have the twin follow the actuator before any change to its EBSD geometry, so a change
+        made in process (a GUI, a test, a hosted twin) never takes a move the face has not yet
+        followed for a new anchor."""
+        twin = self.twin
+        original = getattr(twin, "configure_ebsd", None)
+        self._configure_ebsd = original
+        if not callable(original):
+            return
+
+        def configure_ebsd(*args, **kwargs):
+            self._follow_actuator()
+            return original(*args, **kwargs)
+
+        twin.configure_ebsd = configure_ebsd
+
     def _follow_actuator(self) -> None:
         """Move the twin's EBSD pattern centre (and detector tilt) with the actuator, or anchor
-        the geometry to it when a client has set a new one. Nothing without an actuator or
-        outside EBSD mode."""
+        it to the actuator when a client has set a new pattern centre. Nothing without an
+        actuator, outside EBSD mode, or while an axis is not homed (its readings say nothing of
+        where the screen is, and the screen has not moved)."""
         actuator = self.actuator
         twin = self.twin
         geometry = getattr(twin, "ebsd", None)
         if actuator is None or geometry is None or not getattr(geometry, "enabled", False):
             return
-        if not (actuator.position_homed and actuator.tilt_homed):
-            return  # its readings say nothing of where the screen is, and the screen has not moved
-        if not callable(getattr(twin, "configure_ebsd", None)):
+        if not (actuator.position_homed and actuator.tilt_homed) or not callable(self._configure_ebsd):
             return
-        height_mm = float(twin.detector.model.sensor_shape[0]) * float(twin.detector.model.pixel_um) / 1000.0
+        model = twin.detector.model
+        height_mm = float(model.sensor_shape[0]) * float(model.pixel_um) / 1000.0
         with self._anchor_lock:
             anchor = self._anchor
-            if anchor is None or geometry != anchor["written"]:
-                self._anchor = self._anchor_geometry(geometry, actuator, height_mm)
+            if anchor is None or _pattern_centre(geometry) != anchor["pattern_centre"]:
+                self._anchor = _anchor(geometry, actuator, height_mm, calibrate=not self._calibration_written)
                 return
-            followed = _moved_geometry(anchor, actuator, height_mm)
-            if followed != geometry:
-                anchor["written"] = twin.configure_ebsd(followed)
-
-    @staticmethod
-    def _anchor_geometry(geometry, actuator: MeridianActuator, height_mm: float) -> dict:
-        """Where the screen's centre is relative to the source, in the vertical plane through
-        the beam and the actuator (``h`` towards the detector, ``v`` up), with the calibration
-        set so the detector distance is its horizontal distance from the beam axis."""
-        theta = math.radians(geometry.detector_tilt_deg)
-        z_axis = (math.cos(theta), -math.sin(theta))  # source to screen, along the screen normal
-        y_axis = (-math.sin(theta), -math.cos(theta))  # down the pattern
-        along_z = geometry.pcz * height_mm
-        along_y = (0.5 - geometry.pcy) * height_mm
-        centre_h = along_z * z_axis[0] + along_y * y_axis[0]
-        centre_v = along_z * z_axis[1] + along_y * y_axis[1]
-        actuator.beam_axis_calibration_mm = centre_h + actuator.position_mm() + _insertion(actuator)
-        return {
-            "written": geometry,
-            "centre_v": centre_v,
-            "tilt_deg": actuator.tilt_deg(),
-            "detector_tilt_deg": geometry.detector_tilt_deg,
-        }
+            followed = _moved(geometry, anchor, actuator, height_mm)
+            if _pattern_centre(followed) != anchor["pattern_centre"]:
+                written = self._configure_ebsd(followed)
+                anchor["pattern_centre"] = _pattern_centre(written)
 
 
-def _insertion(actuator: MeridianActuator) -> float:
-    return actuator.beam_axis_calibration_mm - actuator.beam_axis_mm()
+def _atof(value) -> float:
+    """C's ``atof``: the number a string starts with, else 0."""
+    match = re.match(r"\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?", str(value))
+    return float(match.group(0)) if match else 0.0
 
 
-def _moved_geometry(anchor: dict, actuator: MeridianActuator, height_mm: float):
-    """The anchored geometry with the screen's centre at the actuator's detector distance from
-    the beam axis, turned by the tilt since the anchor."""
-    geometry = anchor["written"]
+def _pattern_centre(geometry) -> tuple[float, float, float]:
+    return geometry.pcy, geometry.pcz, geometry.detector_tilt_deg
+
+
+def _anchor(geometry, actuator: MeridianActuator, height_mm: float, *, calibrate: bool) -> dict:
+    """Where the screen's centre is relative to the source, in the vertical plane through the
+    beam and the actuator (``h`` towards the detector, ``v`` up), and where the actuator stood.
+    With ``calibrate`` the calibration is set so the detector distance is the centre's
+    horizontal distance from the beam axis."""
+    theta = math.radians(geometry.detector_tilt_deg)
+    z_axis = (math.cos(theta), -math.sin(theta))  # source to screen, along the screen normal
+    y_axis = (-math.sin(theta), -math.cos(theta))  # down the pattern
+    along_z = geometry.pcz * height_mm
+    along_y = (0.5 - geometry.pcy) * height_mm
+    centre_h = along_z * z_axis[0] + along_y * y_axis[0]
+    insertion = tilt_insertion_mm(actuator.tilt_deg())
+    if calibrate:
+        actuator.beam_axis_calibration_mm = centre_h + actuator.position_mm() + insertion
+    return {
+        "pattern_centre": _pattern_centre(geometry),
+        "centre_h": centre_h,
+        "centre_v": along_z * z_axis[1] + along_y * y_axis[1],
+        "position_mm": actuator.position_mm(),
+        "insertion_mm": insertion,
+        "tilt_deg": actuator.tilt_deg(),
+        "detector_tilt_deg": geometry.detector_tilt_deg,
+    }
+
+
+def _moved(geometry, anchor: dict, actuator: MeridianActuator, height_mm: float):
+    """``geometry`` with the screen moved as the actuator has moved since the anchor: its centre
+    in by the insertion and the tilt's extra insertion, turned by the tilt."""
     limits = type(geometry).describe()["detector_tilt_deg"]
     tilt = anchor["detector_tilt_deg"] + actuator.tilt_deg() - anchor["tilt_deg"]
     tilt = min(max(tilt, limits["lo"]), limits["hi"])
     theta = math.radians(tilt)
-    centre_h = actuator.detector_distance_mm()
+    centre_h = (
+        anchor["centre_h"]
+        - (actuator.position_mm() - anchor["position_mm"])
+        - (tilt_insertion_mm(actuator.tilt_deg()) - anchor["insertion_mm"])
+    )
     centre_v = anchor["centre_v"]
     along_z = centre_h * math.cos(theta) - centre_v * math.sin(theta)
     along_y = -centre_h * math.sin(theta) - centre_v * math.cos(theta)
-    return geometry.replace(
-        pcz=along_z / height_mm,
-        pcy=0.5 - along_y / height_mm,
-        detector_tilt_deg=tilt,
-    )
+    return geometry.replace(pcz=along_z / height_mm, pcy=0.5 - along_y / height_mm, detector_tilt_deg=tilt)

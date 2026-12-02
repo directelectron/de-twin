@@ -111,8 +111,17 @@ def test_a_tilt_passes_through_in_progress_and_moves_the_beam_axis(meridian, clo
     assert meridian.command_tilt("Maximum") and meridian.tilt_control() == "Maximum"
     clock.advance(30.0)
     assert meridian.tilt_deg() == pytest.approx(MAXIMUM_TILT_DEG)
-    assert meridian.command_tilt("Tilt Down")  # already at the safe maximum
+    # Tilt Down past the safe maximum goes on to 90 deg (MAX_TILT_DEG): it moves, while the
+    # reading stays at the safe maximum
+    assert meridian.command_tilt("Tilt Down")
+    assert meridian.tilt_control_status() == "In Progress"
+    assert meridian.tilt_deg() == pytest.approx(MAXIMUM_TILT_DEG)
+    clock.advance(1.0)
     assert meridian.tilt_control_status() == "Completed"
+    assert meridian.tilt_deg() == pytest.approx(MAXIMUM_TILT_DEG)
+    assert meridian.command_tilt("Tilt Up")  # from the reading, not from 90
+    clock.advance(1.0)
+    assert meridian.tilt_deg() == pytest.approx(MAXIMUM_TILT_DEG - 1.0)
     assert not meridian.command_tilt("Tilt Sideways")
 
 
@@ -161,3 +170,38 @@ def test_a_port_not_aligned_refuses_moves_towards_the_wall(meridian, clock):
     assert not meridian.command_position("Step Out")
     assert meridian.set_fault("None") and meridian.command_position("Step Out")
     assert not meridian.set_fault("Meltdown") and meridian.fault == "None"
+
+
+def test_the_control_reads_back_as_the_last_command_and_status_read_left_it(meridian, clock):
+    meridian.move_to_mm = 120.0
+    assert meridian.command_position("Move To")
+    assert meridian.position_control() == ""  # m_cameraPosition is "" after Move To
+    assert meridian.position_status() == "In Progress"
+    assert meridian.position_control() == ""  # the written value was already cleared
+    clock.advance(5.0)
+    assert meridian.command_position("Extend")
+    assert meridian.position_control() == "Extend"  # "Extended Far": the written value stays
+    clock.advance(5.0)
+    assert meridian.position_control() == "Extend"
+    assert meridian.command_position("Middle")
+    assert meridian.position_control() == ""
+
+
+def test_stop_stops_the_axis_in_use_and_a_waiting_tilt_goes_ahead(meridian, clock):
+    meridian.move_to_mm = 150.0
+    assert meridian.command_position("Move To")
+    meridian.tilt_to_deg = 4.0
+    assert meridian.command_tilt("Tilt To")  # waits for the insertion
+    clock.advance(1.0)
+    assert meridian.command_position("Stop")
+    assert meridian.position_mm() == pytest.approx(110.0)
+    clock.advance(1.0)
+    assert meridian.tilt_deg() == pytest.approx(4.0)  # went ahead once the insertion stopped
+    assert meridian.position_mm() == pytest.approx(110.0)
+    meridian.tilt_to_deg = 0.0
+    assert meridian.command_tilt("Tilt To")
+    clock.advance(0.5)
+    assert meridian.command_tilt("Stop")  # the tilt is the axis in use now
+    clock.advance(5.0)
+    assert meridian.tilt_deg() == pytest.approx(2.0)
+    assert meridian.tilt_control_status() == "Stopped"

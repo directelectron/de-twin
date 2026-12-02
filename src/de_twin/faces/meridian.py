@@ -15,8 +15,21 @@ axis is not homed, or a move towards the chamber wall while the port is not vert
 aligned), the twin answers No: the move is refused and the client sees nothing happen, as a
 deapi client of DE-Server does while the box is up.
 
-The twin moves in seconds, not at the Zaber's 3 mm/s: a client exercising its wait-for-ready
-path should not wait for real hardware.
+Where the twin differs from DE-Server, on purpose:
+
+* A command returns at once. DE-Server's property write blocks while it waits, up to 8 s for
+  an insertion under way (Grabber.cpp:4508-4518) and as long as it takes for the other axis
+  to go idle (ZaberActuator.cpp:276, 743); the twin queues the move to begin when DE-Server
+  would have sent it.
+* So a command waiting its turn already reads "In Progress": the tilt status of a tilt queued
+  behind an insertion, for example, where DE-Server's client would still be inside its write.
+* The twin moves in seconds, not at the Zaber's 3 mm/s: a client exercising its
+  wait-for-ready path should not wait for real hardware.
+* It starts homed and extended at the extend location, where DE-Server's simulated actuator
+  starts at home (ZaberActuator::InitSim): a fresh twin acquires at once.
+* Only the Engineering properties the model needs are served (the boundary, the beam-axis
+  calibration and reading, the tilt limits); speeds, calibration factors, the redefine and
+  safe-position properties are not.
 """
 
 from __future__ import annotations
@@ -56,6 +69,9 @@ POSITION_TOLERANCE_MM = 0.1
 #: VAC_SAFE_POSITION_UNIT (ZaberActuator.h, ZaberActuator.cpp:1318-1374).
 MINIMUM_TILT_DEG = 0.0
 MAXIMUM_TILT_DEG = 89.6998
+#: Where Tilt Down stops (MAX_TILT_DEG, ZaberActuator.cpp:847-849): past the safe maximum, which
+#: is as far as a reading goes.
+TILT_DOWN_LIMIT_DEG = 90.0
 TILT_STEP_DEG = 1.0
 TILT_STEP_LIMITS_DEG = (0.1, 5.0)
 TILT_TOLERANCE_DEG = 0.1
@@ -87,8 +103,8 @@ def tilt_insertion_mm(tilt_deg: float) -> float:
 
 
 class _Axis:
-    """One axis on the clock: a resting value and the moves queued after it, each
-    ``(begins, start, target, speed)``."""
+    """One axis on the clock: a resting value and the moves after it, each
+    ``(begins, start, target, speed)``; a later move takes over from an earlier one."""
 
     def __init__(self, value: float):
         self._rest = float(value)
@@ -113,6 +129,10 @@ class _Axis:
         begins, start, target, speed = self._moves[-1]
         return begins + abs(target - start) / speed
 
+    def began(self, now: float) -> float:
+        """When the latest move that has begun began (-inf for none)."""
+        return max((move[0] for move in self._moves if move[0] <= now), default=-math.inf)
+
     def busy(self, now: float) -> bool:
         return now < self.arrives()
 
@@ -126,6 +146,14 @@ class _Axis:
     def stop(self, now: float) -> None:
         self._rest = self.value(now)
         self._moves = []
+
+    def drop_waiting(self, now: float) -> None:
+        """Forget the moves that have not begun."""
+        self._moves = [move for move in self._moves if move[0] <= now]
+
+
+#: A move's plan: from the axis's value when it begins, its target and speed, or None to refuse.
+Plan = Callable[[float], "tuple[float, float] | None"]
 
 
 class MeridianActuator:
@@ -157,13 +185,16 @@ class MeridianActuator:
         self.tilt_to_deg = MINIMUM_TILT_DEG
         self.beam_axis_calibration_mm = BEAM_AXIS_CALIBRATION_MM
         self.fault = "None"
-        self._insertion = _Axis(position_mm)
-        self._tilt = _Axis(tilt_deg)
-        self._position_control = (
-            "Extend" if abs(position_mm - EXTEND_LOCATION_MM) < POSITION_TOLERANCE_MM else ""
-        )
-        self._tilt_command = ""
+        self._axes = {"insertion": _Axis(position_mm), "tilt": _Axis(tilt_deg)}
+        #: Moves waiting their turn, ``(begins, axis, plan)``, re-planned when a Stop frees them.
+        self._waiting: list[tuple[float, str, Plan]] = []
         self._lock = threading.RLock()
+        #: DE-Server's m_cameraPosition, which the control's read-back is made from, and the
+        #: control property's own value (Grabber.cpp:4555-4583, 4692-4718, 4743-4751).
+        self._camera_position = ""
+        self._position_control = ""
+        self.position_status()
+        self._tilt_command = ""
 
     # ------------------------------------------------------------ readings
     @property
@@ -178,47 +209,69 @@ class MeridianActuator:
     def vertically_aligned(self) -> bool:
         return self.fault != "Not Vertically Aligned"
 
+    def _position(self, now: float) -> float:
+        return self._axes["insertion"].value(now)
+
+    def _tilt(self, now: float) -> float:
+        """The tilt as DE-Server reads it: past the safe maximum reads the maximum
+        (ZaberActuator.cpp:1324-1335)."""
+        return min(self._axes["tilt"].value(now), MAXIMUM_TILT_DEG)
+
     def position_mm(self) -> float:
         """``Camera Position (mm)``: where the insertion axis is, read as it moves."""
         with self._lock:
-            return self._insertion.value(self.clock()) if self.position_homed else NOT_HOMED_MM
+            return self._position(self.clock()) if self.position_homed else NOT_HOMED_MM
 
     def tilt_deg(self) -> float:
         """``Sensor Tilt (deg)``. An axis that has not been homed reads past its safe maximum,
-        which DE-Server clamps to it (ZaberActuator.cpp:1324-1335)."""
+        so it reads the maximum."""
         with self._lock:
-            return self._tilt.value(self.clock()) if self.tilt_homed else MAXIMUM_TILT_DEG
+            return self._tilt(self.clock()) if self.tilt_homed else MAXIMUM_TILT_DEG
+
+    def moving(self) -> bool:
+        """Whether either axis is moving or has a move waiting."""
+        with self._lock:
+            now = self.clock()
+            return any(axis.busy(now) for axis in self._axes.values())
+
+    def _raw_status(self) -> str:
+        """ZaberActuator::GetPositionStatus (ZaberActuator.cpp:467-488)."""
+        if not self.position_homed:
+            return "Not Homed"
+        now = self.clock()
+        if self._axes["insertion"].busy(now):
+            return "In Progress"
+        position = self._position(now)
+        if position - self.boundary_mm < POSITION_TOLERANCE_MM:
+            return "Retracted"
+        if position <= EXTENDED_LIMIT_MM:
+            return "Extended Far"
+        return "Unknown"
 
     def position_status(self) -> str:
-        """``Camera Position Status`` (ZaberActuator::GetPositionStatus, then
-        Grabber::AdjustCameraPosStr): "Extended Far" is reported as "Extended"."""
+        """``Camera Position Status``: a read also refreshes what the control reads back
+        (Grabber.cpp:4743-4751), and "Extended Far" is reported as "Extended"
+        (Grabber::AdjustCameraPosStr)."""
         with self._lock:
-            if not self.position_homed:
-                return "Not Homed"
-            if self._insertion.busy(self.clock()):
-                return "In Progress"
-            position = self.position_mm()
-            if position - self.boundary_mm < POSITION_TOLERANCE_MM:
-                return "Retracted"
-            if position <= EXTENDED_LIMIT_MM:
-                return "Extended"
-            return "Unknown"
+            self._camera_position = self._raw_status()
+            return "Extended" if self._camera_position == "Extended Far" else self._camera_position
 
     def position_control(self) -> str:
-        """What DE-Server reads back from ``Camera Position Control`` (Grabber.cpp:4692-4718):
-        the resting position as a command where it has one, and otherwise the last value,
-        which is the command under way while the camera moves."""
+        """What DE-Server reads back from ``Camera Position Control`` (Grabber.cpp:4692-4718),
+        from m_cameraPosition as the last command or Status read left it: "Extend" at the
+        extend location, "Retract" at home, the value as written while extended elsewhere or
+        under way, and otherwise nothing."""
         with self._lock:
-            status = self.position_status()
-            position = self.position_mm()
-            if status == "Extended":
+            position = self._position(self.clock())
+            current = self._camera_position
+            if "Extended" in current:
                 if abs(position - self.boundary_mm) < POSITION_TOLERANCE_MM:
                     self._position_control = "Middle"
                 elif abs(position - self.extend_location_mm) < POSITION_TOLERANCE_MM:
                     self._position_control = "Extend"
-            elif status == "Retracted":
+            elif current == "Retracted":
                 self._position_control = "Retract" if abs(position - HOME_MM) < POSITION_TOLERANCE_MM else ""
-            elif status != "In Progress":
+            elif current != "In Progress":
                 self._position_control = ""
             return self._position_control
 
@@ -229,7 +282,7 @@ class MeridianActuator:
     def tilt_control_status(self) -> str:
         """``Sensor Tilt Control Status`` (Grabber::GetSensorTiltControlStatus)."""
         with self._lock:
-            if self._tilt.busy(self.clock()):
+            if self._axes["tilt"].busy(self.clock()):
                 return "In Progress"
             return "Stopped" if self._tilt_command == "Stop" else "Completed"
 
@@ -243,14 +296,41 @@ class MeridianActuator:
         (Grabber::GetDetectorDistanceMM)."""
         return self.beam_axis_mm() - self.position_mm()
 
-    # ------------------------------------------------------------ insertion
-    def _insertion_begins(self, now: float, *, queue: bool = True) -> float:
-        """DE-Server waits up to 8 s for an insertion under way, then for the tilt to finish,
-        before it sends an insertion command (Grabber.cpp:4508-4518, ZaberActuator.cpp:276)."""
-        begins = now
-        if queue and self._insertion.busy(now):
-            begins = min(self._insertion.arrives(), now + QUEUE_WAIT_S)
-        return max(begins, self._tilt.arrives())
+    # ------------------------------------------------------------ moves
+    def _schedule(self, axis: str, plan: Plan, now: float) -> bool:
+        """Begin a move when DE-Server would send it: an insertion after one under way (at
+        most 8 s) and after the tilt; a tilt after the insertion, taking over from a tilt under
+        way (Grabber.cpp:4508-4518; ZaberActuator.cpp:276, 743)."""
+        insertion, tilt = self._axes["insertion"], self._axes["tilt"]
+        if axis == "insertion":
+            begins = min(insertion.arrives(), now + QUEUE_WAIT_S) if insertion.busy(now) else now
+            begins = max(begins, tilt.arrives())
+        else:
+            begins = max(now, insertion.arrives())
+        mover = self._axes[axis]
+        planned = plan(mover.value(begins))
+        if planned is None:
+            return False
+        mover.move(*planned, begins, now)
+        if begins > now:
+            self._waiting.append((begins, axis, plan))
+        return True
+
+    def stop(self) -> None:
+        """Stop the axis in use, as ZaberActuator::Stop stops the activated axis
+        (ZaberActuator.cpp:188-194); a move waiting its turn goes ahead from where things
+        stopped."""
+        now = self.clock()
+        active = max(self._axes, key=lambda name: self._axes[name].began(now))
+        if self._axes[active].began(now) == -math.inf:
+            return
+        waiting = [job for job in self._waiting if job[0] > now]
+        for axis in self._axes.values():
+            axis.drop_waiting(now)
+        self._axes[active].stop(now)
+        self._waiting = []
+        for _, axis, plan in waiting:
+            self._schedule(axis, plan, now)
 
     def command_position(self, command: str) -> bool:
         """A ``Camera Position Control`` command. False for one DE-Server does not offer or does
@@ -260,36 +340,35 @@ class MeridianActuator:
             return False
         with self._lock:
             now = self.clock()
+            self._waiting = [job for job in self._waiting if job[0] > now]
+            self._position_control = command
             if command == "":
                 return True
+            # What SetCameraPosition leaves in m_cameraPosition (Grabber.cpp:4496-4583):
+            # Extend and Retract name their position, every other command nothing.
+            named = {"Extend": "Extended Far", "Retract": "Retracted"}.get(command, "")
+            if named and self._raw_status() == named:
+                position = self._position(now)
+                there = self.extend_location_mm if command == "Extend" else HOME_MM
+                if abs(position - there) < POSITION_TOLERANCE_MM:
+                    return True
+            self._camera_position = named
             if command == "Stop":
-                self._insertion.stop(now)
-                self._tilt.stop(now)
-                self._position_control = command
+                self.stop()
                 return True
             if command == "Rehome":
                 if not self.vertically_aligned:
                     return False
                 if not self.position_homed:
                     self.fault = "None"
-                begins = self._insertion_begins(now)
-                self._insertion.move(HOME_MM, self.speed_mm_per_s, begins, now)
-                self._position_control = command
-                return True
+                return self._schedule("insertion", lambda _: (HOME_MM, self.speed_mm_per_s), now)
             if not self.position_homed:
                 return False
-            begins = self._insertion_begins(now)
-            position = self._insertion.value(begins)
-            target, speed = self._insertion_target(command, position)
-            if target is None:
-                return False
-            if command in ("Extend", "Retract") and abs(position - target) < POSITION_TOLERANCE_MM:
-                return True
-            self._insertion.move(target, speed, begins, now)
-            self._position_control = command
-            return True
+            return self._schedule(
+                "insertion", lambda position: self._insertion_target(command, position), now
+            )
 
-    def _insertion_target(self, command: str, position: float) -> tuple[float | None, float]:
+    def _insertion_target(self, command: str, position: float) -> tuple[float, float] | None:
         """Where a command sends the insertion axis, and how fast; None where DE-Server asks
         about the wall and the twin answers Cancel (ZaberActuator.cpp:273-433, 855-910)."""
         speed = self.speed_mm_per_s
@@ -298,11 +377,11 @@ class MeridianActuator:
         if command == "Middle":
             return self.boundary_mm, speed
         if command == "Retract":
-            return (HOME_MM if self.vertically_aligned else None), speed
+            return (HOME_MM, speed) if self.vertically_aligned else None
         if command == "Move To":
             target = self.move_to_mm
             if not self.vertically_aligned and target < self.boundary_mm:
-                return None, speed
+                return None
             return target, speed
         step_speed = speed * STEP_SPEED_FRACTION
         if command == "Step In":
@@ -310,47 +389,48 @@ class MeridianActuator:
         # Step Out
         target = max(position - self.step_mm, HOME_MM)
         if not self.vertically_aligned and target < self.boundary_mm:
-            return None, step_speed
+            return None
         return target, step_speed
 
-    # ------------------------------------------------------------ tilt
     def command_tilt(self, command: str) -> bool:
-        """A ``Sensor Tilt Control`` command; False as :meth:`command_position`."""
+        """A ``Sensor Tilt Control`` command; False as :meth:`command_position`. DE-Server keeps
+        the command whether or not it was carried out (Grabber.cpp:2792-2815)."""
         command = str(command).strip()
         if command not in TILT_CONTROLS:
             return False
         with self._lock:
             now = self.clock()
+            self._waiting = [job for job in self._waiting if job[0] > now]
             if command == "":
                 return True
+            self._tilt_command = command
             if command == "Stop":
-                self._insertion.stop(now)
-                self._tilt.stop(now)
-                self._tilt_command = command
+                self.stop()
                 return True
-            begins = max(now, self._insertion.arrives())
+            speed = self.tilt_speed_deg_per_s
             if command == "Rehome":
                 if not self.vertically_aligned:
                     return False
                 if not self.tilt_homed:
                     self.fault = "None"
-                self._tilt.move(MINIMUM_TILT_DEG, self.tilt_speed_deg_per_s, begins, now)
-                self._tilt_command = command
-                return True
+                return self._schedule("tilt", lambda _: (MINIMUM_TILT_DEG, speed), now)
             if not self.tilt_homed:
                 return False
-            tilt = self._tilt.value(begins)
-            target = {
-                "Minimum": MINIMUM_TILT_DEG,
-                "Maximum": MAXIMUM_TILT_DEG,
-                "Tilt Up": max(tilt - self.tilt_step_deg, MINIMUM_TILT_DEG),
-                "Tilt Down": min(tilt + self.tilt_step_deg, MAXIMUM_TILT_DEG),
-                "Tilt To": self.tilt_to_deg,
-            }[command]
-            if abs(target - tilt) > TILT_TOLERANCE_DEG or command in ("Tilt Up", "Tilt Down"):
-                self._tilt.move(target, self.tilt_speed_deg_per_s, begins, now)
-            self._tilt_command = command
-            return True
+
+            def plan(raw: float) -> tuple[float, float]:
+                tilt = min(raw, MAXIMUM_TILT_DEG)  # what GetTilt reads
+                target = {
+                    "Minimum": MINIMUM_TILT_DEG,
+                    "Maximum": MAXIMUM_TILT_DEG,
+                    "Tilt Up": max(tilt - self.tilt_step_deg, MINIMUM_TILT_DEG),
+                    "Tilt Down": min(tilt + self.tilt_step_deg, TILT_DOWN_LIMIT_DEG),
+                    "Tilt To": self.tilt_to_deg,
+                }[command]
+                if command not in ("Tilt Up", "Tilt Down") and abs(target - tilt) <= TILT_TOLERANCE_DEG:
+                    return raw, speed  # within tolerance: TiltTo does not move (ZaberActuator.cpp:758-770)
+                return target, speed
+
+            return self._schedule("tilt", plan, now)
 
     # ------------------------------------------------------------ settings
     def set_fault(self, fault: str) -> bool:
