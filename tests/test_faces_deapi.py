@@ -679,7 +679,7 @@ def test_system_status_asks_for_the_references_the_settings_need(client, twin):
     _acquire(client)
     client["Exposure Mode"] = "Normal"
     assert client["System Status"] == "OK"
-    client["Frames Per Second"] = 20  # another frame time: its references are not taken
+    client["Frames Per Second"] = 20  # a dark matches its frame rate: none taken at this one
     assert client["System Status"] == STATUS_DARK_REFERENCE_MISSED
 
 
@@ -695,3 +695,158 @@ def test_an_injected_fault_reads_as_de_server_reports_it(client):
     assert client["Temperature - Chilled Water Status"] == "Too High"
     client["Simulator Camera Fault"] = "Meltdown"  # not an option
     assert client["Simulator Camera Fault"] == "Chilled Water Too High"
+
+
+def _reference(client, name):
+    """A reference report split into its state and file: ("None", "") or ("Valid", file)."""
+    report = client[f"Reference - {name}"]
+    if report == "None":
+        return "None", ""
+    state, _, rest = report.partition(" (")
+    assert rest.endswith(")"), report
+    return state, rest[:-1]
+
+
+def test_each_reference_report_goes_from_none_to_valid_to_applied(client, twin):
+    twin.processor = Processor(twin)
+    client["Simulator Auto References"] = "Off"
+    client["Frame Count"] = 2
+    assert _reference(client, "Dark") == _reference(client, "Integrating Gain") == ("None", "")
+    client["Exposure Mode"] = "Dark"
+    _acquire(client)
+    state, dark = _reference(client, "Dark")
+    assert state == "Valid" and dark.endswith("_dark_ref.tif")  # taken, not yet corrected with
+    assert _reference(client, "Integrating Gain") == ("None", "")
+    client["Exposure Mode"] = "Gain"
+    _acquire(client)
+    assert _reference(client, "Dark") == ("Applied", dark)  # a gain acquisition subtracts it
+    state, gain = _reference(client, "Integrating Gain")
+    assert state == "Valid" and gain.endswith("_gain_ref.tif")
+    client["Exposure Mode"] = "Normal"
+    _acquire(client)
+    assert _reference(client, "Dark") == ("Applied", dark)
+    assert _reference(client, "Integrating Gain") == ("Applied", gain)
+    client["Exposure Mode"] = "Dark"
+    _acquire(client)  # a new dark: the newest matching reference wins
+    state, newer = _reference(client, "Dark")
+    assert state == "Valid" and newer != dark
+    assert _reference(client, "Integrating Gain") == ("Valid", gain)  # a dark is not gain corrected
+
+
+def test_system_status_and_the_reports_read_the_same_references(client, twin):
+    twin.processor = Processor(twin)
+    client["Simulator Auto References"] = "Off"
+    client["Frame Count"] = 2
+    for mode in ("Dark", "Gain", "Normal"):
+        client["Exposure Mode"] = mode
+        assert (client["System Status"] == STATUS_DARK_REFERENCE_MISSED) == (
+            mode != "Dark" and client["Reference - Dark"] == "None"
+        )
+        _acquire(client)
+    assert client["System Status"] == "OK"
+    assert "None" not in (client["Reference - Dark"], client["Reference - Integrating Gain"])
+
+
+def test_a_dark_matches_the_frame_rate_within_one_frame_per_second_and_a_gain_any_rate(client, twin):
+    twin.processor = Processor(twin)
+    client["Simulator Auto References"] = "Off"
+    client["Frames Per Second"] = 40
+    client["Frame Count"] = 2
+    for mode in ("Dark", "Gain"):
+        client["Exposure Mode"] = mode
+        _acquire(client)
+    client["Exposure Mode"] = "Normal"
+    _, dark = _reference(client, "Dark")
+    _, gain = _reference(client, "Integrating Gain")
+    client["Frames Per Second"] = 40.5  # DE-Server allows a dark within 1 frame per second
+    assert _reference(client, "Dark")[1] == dark
+    assert client["System Status"] == "OK"
+    client["Frames Per Second"] = 20
+    assert _reference(client, "Dark") == ("None", "")
+    assert _reference(client, "Integrating Gain")[1] == gain  # a gain is not matched by rate
+    assert client["System Status"] == STATUS_DARK_REFERENCE_MISSED
+    client["Exposure Mode"] = "Dark"
+    client["Frame Count"] = 2
+    _acquire(client)
+    client["Exposure Mode"] = "Normal"
+    assert client["System Status"] == "OK"  # the 40 fps gain serves 20 fps: no 702
+
+
+def test_a_gain_matches_the_accelerating_voltage(client, twin):
+    twin.processor = Processor(twin)
+    client["Simulator Auto References"] = "Off"
+    client["Frame Count"] = 2
+    for mode in ("Dark", "Gain"):
+        client["Exposure Mode"] = mode
+        _acquire(client)
+    client["Exposure Mode"] = "Normal"
+    assert client["System Status"] == "OK"
+    dark = _reference(client, "Dark")
+    twin.column.allow_ht = True
+    twin.column.set_ht_kv(twin.column.state().ht_kv / 2)
+    assert _reference(client, "Integrating Gain") == ("None", "")
+    assert _reference(client, "Dark") == dark  # a dark does not depend on the voltage
+    assert client["System Status"] == STATUS_GAIN_REFERENCE_MISSED
+
+
+def test_auto_references_measure_what_the_reports_then_show_applied(client, twin):
+    twin.processor = Processor(twin)
+    twin.seed = 0  # a missing gain is synthesized from the detector's flat field
+    twin.detector.expected_gain = lambda request: np.ones(twin.detector.output_shape(request))
+    client["Frame Count"] = 2
+    assert client["Reference - Dark"] == "None"  # nothing measured until it is first used
+    assert client["System Status"] == "OK"
+    _acquire(client)
+    assert _reference(client, "Dark")[0] == _reference(client, "Integrating Gain")[0] == "Applied"
+
+
+def test_a_scan_without_the_camera_leaves_the_reports_as_they_were(client, twin):
+    twin.processor = Processor(twin)
+    client["Simulator Auto References"] = "Off"
+    client["Frame Count"] = 2
+    client["Exposure Mode"] = "Dark"
+    _acquire(client)
+    client["Exposure Mode"] = "Normal"
+    client["Scan - Use DE Camera"] = "Off"
+    assert client["System Status"] == "OK"  # DE-Server asks no references of a camera it skips
+    _scan(client, "Off")
+    assert _reference(client, "Dark")[0] == "Valid"  # no frame processor was set up
+
+
+def _property_names(twin, **kwargs):
+    with TwinDeapiServer(twin, port=0, pace=False, **kwargs) as srv:
+        c = deapi.Client()
+        c.usingMmf = False
+        c.connect(port=srv.port)
+        try:
+            return set(c.list_properties()), {
+                name: c[name] for name in c.list_properties() if "License" in name
+            }
+        finally:
+            c.disconnect()
+
+
+def test_the_reference_reports_follow_the_licenses(twin):
+    names, licenses = _property_names(twin)
+    assert {"Reference - Dark", "Reference - Integrating Gain"} <= names
+    assert {"Reference - Counting Gain", "Reference - Vacuum"} <= names  # every license is valid
+    assert "Reference - Status" not in names  # an engineering property
+    unlicensed = {"Event Counting": "Not Licensed", "4D STEM Workflow": "Not Licensed"}
+    names, licenses = _property_names(twin, licenses=unlicensed)
+    assert {"Reference - Dark", "Reference - Integrating Gain"} <= names
+    assert not {"Reference - Counting Gain", "Reference - Vacuum"} & names
+    assert licenses["License - Event Counting"] == "Not Licensed"
+    twin.detector.model.hardware_counting = True  # a counting camera has a counting gain anyway
+    names, _ = _property_names(twin, licenses=unlicensed)
+    assert "Reference - Counting Gain" in names and "Reference - Vacuum" not in names
+    with pytest.raises(ValueError):
+        TwinDeapiServer(twin, port=0, licenses={"Time Travel": "Valid (Perpetual)"})
+
+
+def test_the_twin_takes_no_counting_gain_or_vacuum_reference(client, twin):
+    twin.processor = Processor(twin)
+    client["Frame Count"] = 2
+    for mode in ("Dark", "Gain", "Vacuum", "Normal"):
+        client["Exposure Mode"] = mode
+        _acquire(client)
+    assert client["Reference - Counting Gain"] == client["Reference - Vacuum"] == "None"
