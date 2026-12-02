@@ -606,7 +606,41 @@ def test_an_xy_array_is_acknowledged_once_its_positions_are_in(client, twin):
 
 def test_a_frame_rate_beyond_the_camera_is_clamped(client):
     client["Frames Per Second"] = 1.0e6
-    assert client["Frames Per Second"] == pytest.approx(10 / 0.001)  # the stub's 1 ms full frame, x10
+    assert client["Frames Per Second"] == pytest.approx(1 / 0.001)  # the stub's 1 ms full frame
+
+
+def test_the_maximum_frame_rate_is_the_readouts_and_a_faster_rate_is_held_to_it(client):
+    assert client["Frames Per Second (Max)"] == pytest.approx(1000.0)
+    assert client.get_property_specifications("Frames Per Second (Max)").read_only
+    client["Frames Per Second"] = 100
+    client["Exposure Time (seconds)"] = 0.5
+    client["Frames Per Second"] = 5000
+    assert client["Frames Per Second"] == pytest.approx(1000.0)
+    assert client["Exposure Time (seconds)"] == pytest.approx(0.5)  # the frame count follows
+    client.set_hw_roi(0, 0, 96, 32)  # half the rows: read out in half the time
+    assert client["Frames Per Second (Max)"] == pytest.approx(2000.0)
+    assert client["Frames Per Second"] == pytest.approx(1000.0)  # held, not raised back
+    client["Frames Per Second"] = 1.0e6
+    assert client["Frames Per Second"] == pytest.approx(2000.0)
+    client.set_hw_roi(0, 0, 96, 64)
+    assert client["Frames Per Second"] == pytest.approx(1000.0)  # a slower readout pulls it down
+
+
+def test_the_minimum_frame_time_follows_de_servers_rules_per_camera():
+    from de_twin.detector.models import CAMERAS
+    from de_twin.faces.deapi_properties import minimum_frame_time_ns
+
+    de16 = CAMERAS["DE16"]
+    assert minimum_frame_time_ns(de16, 4096, (4096, 4096)) == 10_821_000  # rounded up to 1 us
+    assert minimum_frame_time_ns(de16, 1024, (1024, 4096)) == 2_706_000
+    celeritas = CAMERAS["Celeritas"]
+    assert minimum_frame_time_ns(celeritas, 1024, (1024, 1024)) == 1_000_000  # DE-Server's floor
+    assert minimum_frame_time_ns(celeritas, 256, (256, 256)) == 127_500
+    assert minimum_frame_time_ns(celeritas, 64, (64, 64)) == 62_500
+    apollo = CAMERAS["Apollo"]
+    assert minimum_frame_time_ns(apollo, 1024, (1024, 4096)) == round(0.418e-3 * 40 * 1e9)  # cycles
+    directview = CAMERAS["DirectView2"]
+    assert minimum_frame_time_ns(directview, 128, (128, 4096)) == 1_000_000
 
 
 def test_the_camera_health_properties_answer_like_de_server(client):

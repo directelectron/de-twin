@@ -1,0 +1,1 @@
+The deapi face reports ``Frames Per Second (Max)`` as DE-Server derives it, from the readout's minimum frame time (the hardware ROI's rows, and DE-Server's floors for Celeritas and DirectView2), and holds ``Frames Per Second`` to it, keeping the exposure. A rate above it used to be accepted up to ten times the camera's full-frame rate.

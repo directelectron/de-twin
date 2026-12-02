@@ -42,6 +42,9 @@ through Cooling), chilled water, ``Vacuum State``, ``Humidity (%RH)``, ``License
 ``System Status`` (204 while cooling, 206 heating, 701/702 for a reference the settings need,
 else OK). ``Simulator Camera Fault`` injects an interlock, hot chilled water or atmosphere.
 
+``Frames Per Second (Max)`` reports the fastest rate the current readout allows, and a faster
+``Frames Per Second`` reads back clamped to it, as DE-Server clamps the frame time.
+
 Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),
 ``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),
 ``GET_PROPERTY_SPECIFICATIONS`` (35) and ``GET_GPU_FRAMES`` (44): the twin's frames in
