@@ -66,6 +66,12 @@ class DynamicProperty(Property):  # type: ignore[misc]
         self._getter = getter
         self._setter = setter
 
+    @property
+    def read_only(self) -> bool:
+        """No setter: a client reads it, and a write is refused (a read-only status can still
+        list its options, as DE-Server's do)."""
+        return self._setter is None
+
     @property  # type: ignore[override]
     def value(self):
         v = self._getter()
