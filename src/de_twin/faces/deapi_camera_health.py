@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import logging
 
-from ..state import ExposureMode
 from .camera_health import (
     CHILLED_WATER_STATUSES,
     COOL_DOWN_LIMITS_C,
@@ -15,8 +14,6 @@ from .camera_health import (
     HEAT_SETPOINT_C,
     POSITION_CONTROLS,
     POSITION_STATUSES,
-    STATUS_DARK_REFERENCE_MISSED,
-    STATUS_GAIN_REFERENCE_MISSED,
     STATUS_OK,
     TEMPERATURE_CONTROLS,
     TEMPERATURE_STATUSES,
@@ -26,23 +23,13 @@ from .camera_health import (
     CameraHealth,
 )
 from .deapi_compat import DynamicProperty
-from .deapi_request import camera_in_scan
 
 log = logging.getLogger(__name__)
 
-#: The licenses DE-Server reports, all valid on the twin.
-LICENSE_PROPERTIES = (
-    "License - 4D STEM Workflow",
-    "License - Event Counting",
-    "License - HDR Readout Modes",
-    "License - In Situ Workflow",
-)
+#: The licenses DE-Server reports (``License - <name>``), all valid on the twin unless a face
+#: is made with others; a license DE-Server does not find reads "Not Licensed".
+LICENSES = ("4D STEM Workflow", "Event Counting", "HDR Readout Modes", "In Situ Workflow")
 LICENSE_VALID = "Valid (Perpetual)"
-#: The exposure modes that need a dark reference, and those that also need a gain reference,
-#: with DE-Server's default ``Image Processing - Flatfield Correction`` of "Dark and Gain"
-#: (``Params::NeedDarkRef`` / ``NeedGainRef``).
-NEEDS_DARK = (ExposureMode.TRIAL, ExposureMode.GAIN, ExposureMode.NORMAL, ExposureMode.VACUUM)
-NEEDS_GAIN = (ExposureMode.NORMAL, ExposureMode.VACUUM)
 
 
 def _set_options(values, default: str = "") -> str:
@@ -58,8 +45,14 @@ class CameraHealthMixin:
     """``Camera Position ...``, ``Temperature - ...``, ``Vacuum State``, ``Humidity (%RH)``,
     ``License - ...``, ``System Status`` and the twin's ``Simulator Camera Fault``."""
 
-    def _install_camera_health(self) -> None:
+    def _install_camera_health(self, licenses=None) -> None:
+        """``licenses`` maps a license name in :data:`LICENSES` to the value to report instead
+        of "Valid (Perpetual)"; the properties that depend on one are installed accordingly."""
         self.camera_health = CameraHealth()
+        licenses = dict(licenses or {})
+        if unknown := set(licenses) - set(LICENSES):
+            raise ValueError(f"unknown licenses {sorted(unknown)}; DE-Server reports {LICENSES}")
+        self.licenses = {name: LICENSE_VALID for name in LICENSES} | licenses
 
         def refusing(name, apply):
             def setter(value):
@@ -180,7 +173,10 @@ class CameraHealthMixin:
             ("Humidity (%RH)", lambda: health().humidity(), "String", (), "Engineering"),
             ("System Status", self.system_status, "String", (), "Basic"),
         ]
-        read_only += [(name, lambda: LICENSE_VALID, "String", (), "Basic") for name in LICENSE_PROPERTIES]
+        read_only += [
+            (f"License - {name}", (lambda name=name: self.licenses[name]), "String", (), "Basic")
+            for name in LICENSES
+        ]
         for name, getter, data_type, options, category in read_only:
             self._put(
                 DynamicProperty(
@@ -197,23 +193,7 @@ class CameraHealthMixin:
 
     def system_status(self) -> str:
         """DE-Server's ``System Status`` for what the twin models: the camera's own status
-        (its temperature), then a reference the current settings need and do not have, else OK."""
+        (its temperature), then a reference the current settings need and do not have
+        (:meth:`ReferenceReportsMixin._reference_status`), else OK."""
         status = self.camera_health.status()
         return status if status != STATUS_OK else self._reference_status()
-
-    def _reference_status(self) -> str:
-        """701/702 as ``Processor::GetSystemStatus`` composes them, against the references the
-        face corrects with. With ``Simulator Auto References`` On a missing one is measured on
-        first use, so none is ever missing."""
-        processor = getattr(self.twin, "processor", None)
-        if processor is None or self.auto_references or not camera_in_scan(self.__getitem__):
-            return STATUS_OK
-        request = self.request()
-        if request.exposure_mode not in NEEDS_DARK:
-            return STATUS_OK
-        references = processor.lookup(request)
-        if references is None:
-            return STATUS_DARK_REFERENCE_MISSED
-        if request.exposure_mode in NEEDS_GAIN and references.gain is None:
-            return STATUS_GAIN_REFERENCE_MISSED
-        return STATUS_OK

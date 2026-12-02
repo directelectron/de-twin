@@ -103,11 +103,12 @@ class _Acquisition:
         """Pick up (or measure) dark/gain references like DE-Server's RefFinder."""
         self.refs = None
         processor = getattr(self._server.twin, "processor", None)
-        if processor is None or self.request.exposure_mode in (ExposureMode.DARK, ExposureMode.GAIN):
-            return
-        self.refs = processor.lookup(self.request)
-        if getattr(self._server, "auto_references", False) and (self.refs is None or self.refs.gain is None):
-            self.refs = processor.references(self.request)
+        if processor is not None and self.request.exposure_mode not in (ExposureMode.DARK, ExposureMode.GAIN):
+            self.refs = processor.lookup(self.request)
+            missing = self.refs is None or self.refs.gain is None
+            if missing and getattr(self._server, "auto_references", False):
+                self.refs = processor.references(self.request)
+        self._server.apply_references(self.request)
 
     def _store_references(self) -> None:
         processor = getattr(self._server.twin, "processor", None)

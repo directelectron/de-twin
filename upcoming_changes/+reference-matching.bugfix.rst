@@ -1,0 +1,1 @@
+References are matched as DE-Server matches them by default: a dark reference serves any frame rate within 1 frame per second of its own, and a gain reference serves every frame rate but only the accelerating voltage it was taken at. A frame-rate change no longer reports a gain reference missing (702) that DE-Server would find.
