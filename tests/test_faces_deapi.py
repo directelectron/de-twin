@@ -954,3 +954,206 @@ def test_the_twin_takes_no_counting_gain_or_vacuum_reference(client, twin):
         client["Exposure Mode"] = mode
         _acquire(client)
     assert client["Reference - Counting Gain"] == client["Reference - Vacuum"] == "None"
+
+
+# ---------------------------------------------------------------------- Meridian
+class MeridianTwin(StubTwin):
+    """A stub twin whose camera is a Meridian (a 26.624 mm sensor, as DE-Server's), in EBSD mode
+    with the geometry a client sets."""
+
+    def __init__(self):
+        from de_twin.ebsd import EbsdGeometry
+
+        super().__init__()
+        self.detector = StubDetector(shape=(256, 256))
+        self.detector.model = SimpleNamespace(
+            name="Meridian",
+            de_model="MERIDIAN",
+            sensor_shape=(256, 256),
+            pixel_um=104.0,
+            full_frame_time_s=0.001,
+            sensor_family="ADELE",
+        )
+        self.ebsd = EbsdGeometry(pcy=0.3, pcz=0.6)
+
+    def configure_ebsd(self, geometry=None, *, beam_kv=None, **fields):
+        geometry = geometry or self.ebsd
+        self.ebsd = geometry.replace(**fields) if fields else geometry
+        return self.ebsd
+
+
+SENSOR_HEIGHT_MM = 256 * 104.0 / 1000.0
+
+ACTUATOR_PROPERTIES = {
+    "Camera Position Ready",
+    "Camera Position (mm)",
+    "Camera Position Extend Location (mm)",
+    "Camera Position Step Size (mm)",
+    "Camera Position ATM Move To (mm)",
+    "Camera Position Vertically Aligned",
+    "Sensor Tilt Ready",
+    "Sensor Tilt (deg)",
+    "Sensor Tilt To (deg)",
+    "Sensor Tilt Step Size (deg)",
+    "Sensor Tilt Control",
+    "Sensor Tilt Control Status",
+    "Electron Beam Axis (mm)",
+    "Detector Distance (mm)",
+    "Simulator Actuator Fault",
+}
+
+
+@pytest.fixture
+def meridian_server():
+    from de_twin.faces.meridian import MeridianActuator
+
+    srv = TwinDeapiServer(MeridianTwin(), port=0, pace=False).start()
+    srv.clock = ManualClock()
+    srv.fake.actuator = MeridianActuator(srv.clock, speed_mm_per_s=10.0, tilt_speed_deg_per_s=4.0)
+    yield srv
+    srv.stop()
+
+
+@pytest.fixture
+def meridian(meridian_server):
+    c = deapi.Client()
+    c.usingMmf = False
+    c.connect(port=meridian_server.port)
+    yield c
+    c.disconnect()
+
+
+def test_a_meridian_has_the_actuator_properties_and_a_tem_camera_does_not(client, meridian):
+    assert ACTUATOR_PROPERTIES <= set(meridian.list_properties())
+    assert not ACTUATOR_PROPERTIES & set(client.list_properties())
+    control = meridian.get_property_specifications("Camera Position Control")
+    assert control.values == [
+        "",
+        "Extend",
+        "Move To",
+        "Middle",
+        "Retract",
+        "Step In",
+        "Step Out",
+        "Stop",
+        "Rehome",
+    ]
+    assert set(client.get_property_specifications("Camera Position Control").values) == {
+        "",
+        "Retract",
+        "Extend",
+    }
+    tilt = meridian.get_property_specifications("Sensor Tilt Control")
+    assert tilt.values == ["", "Minimum", "Maximum", "Tilt Up", "Tilt Down", "Tilt To", "Stop", "Rehome"]
+    for name in ("Detector Distance (mm)", "Sensor Tilt (deg)", "Camera Position Status"):
+        assert meridian.get_property_specifications(name).read_only
+    assert meridian["Camera Position Status"] == "Extended"
+    assert meridian["Camera Position Vertically Aligned"] == "True"
+    assert meridian["Camera Position (mm)"] == pytest.approx(100.0)
+    assert meridian["Sensor Tilt Control Status"] == "Completed"
+
+
+def test_a_meridian_move_passes_through_in_progress(meridian, meridian_server):
+    clock = meridian_server.clock
+    distance = meridian["Detector Distance (mm)"]
+    meridian["Camera Position ATM Move To (mm)"] = 102.0
+    meridian["Camera Position Control"] = "Move To"
+    assert meridian["Camera Position Status"] == "In Progress"
+    assert meridian["Camera Position Control"] == "Move To"
+    clock.advance(0.1)
+    assert meridian["Camera Position (mm)"] == pytest.approx(101.0)
+    clock.advance(0.1)
+    assert meridian["Camera Position Status"] == "Extended"
+    assert meridian["Detector Distance (mm)"] == pytest.approx(distance - 2.0)
+    meridian["Sensor Tilt To (deg)"] = 8.0
+    meridian["Sensor Tilt Control"] = "Tilt To"
+    assert meridian["Sensor Tilt Control Status"] == "In Progress"
+    clock.advance(2.0)
+    assert meridian["Sensor Tilt Control Status"] == "Completed"
+    assert meridian["Sensor Tilt (deg)"] == pytest.approx(8.0)
+    meridian["Camera Position Step Size (mm)"] = 500.0  # held to the property's limits
+    assert meridian["Camera Position Step Size (mm)"] == pytest.approx(191.0)
+    meridian["Camera Position Control"] = "Park"  # not an option: refused
+    assert meridian["Camera Position Status"] == "Extended"
+
+
+def test_the_actuator_faults_read_as_de_server_reports_them(meridian, meridian_server):
+    meridian["Simulator Actuator Fault"] = "Position Not Homed"
+    assert meridian["Camera Position Status"] == "Not Homed"
+    assert meridian["Camera Position Ready"] == "False"
+    meridian["Camera Position Control"] = "Extend"  # refused: DE-Server would ask at the server
+    assert meridian["Camera Position Status"] == "Not Homed"
+    meridian["Camera Position Control"] = "Rehome"
+    assert meridian["Camera Position Status"] == "In Progress"
+    assert meridian["Simulator Actuator Fault"] == "None"
+    meridian_server.clock.advance(20.0)
+    assert meridian["Camera Position Status"] == "Retracted"
+    meridian["Simulator Actuator Fault"] = "Tilt Not Homed"
+    assert meridian["Sensor Tilt Ready"] == "False"
+    meridian["Simulator Actuator Fault"] = "Not Vertically Aligned"
+    assert meridian["Camera Position Vertically Aligned"] == "False"
+    assert meridian["Sensor Tilt Ready"] == "True"
+
+
+def test_the_pattern_centre_follows_the_meridian(meridian, meridian_server):
+    import math
+
+    twin = meridian_server.fake.twin
+    # anchored: the detector distance is the screen's distance from the beam axis
+    assert meridian["Detector Distance (mm)"] == pytest.approx(0.6 * SENSOR_HEIGHT_MM)
+    meridian["Camera Position ATM Move To (mm)"] = 103.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(1.0)
+    distance = meridian["Detector Distance (mm)"]
+    assert distance == pytest.approx(0.6 * SENSOR_HEIGHT_MM - 3.0)
+    assert meridian["Simulator EBSD Pattern Center Z"] == pytest.approx(distance / SENSOR_HEIGHT_MM)
+    assert meridian["Simulator EBSD Pattern Center Y"] == pytest.approx(0.3)  # upright: PCy stays
+    meridian["Sensor Tilt To (deg)"] = 10.0
+    meridian["Sensor Tilt Control"] = "Tilt To"
+    meridian_server.clock.advance(5.0)
+    distance = meridian["Detector Distance (mm)"]
+    theta = math.radians(10.0)
+    height = (0.3 - 0.5) * SENSOR_HEIGHT_MM  # the screen centre above the source
+    assert twin.ebsd.detector_tilt_deg == pytest.approx(10.0)
+    assert twin.ebsd.pcz == pytest.approx(
+        (distance * math.cos(theta) - height * math.sin(theta)) / SENSOR_HEIGHT_MM
+    )
+    assert twin.ebsd.pcy == pytest.approx(
+        0.5 + (distance * math.sin(theta) + height * math.cos(theta)) / SENSOR_HEIGHT_MM
+    )
+    # a pattern centre a client sets is the new anchor: the distance follows it
+    meridian["Simulator EBSD Detector Tilt (degrees)"] = 0.0
+    meridian["Simulator EBSD Pattern Center Z"] = 0.7
+    assert meridian["Detector Distance (mm)"] == pytest.approx(0.7 * SENSOR_HEIGHT_MM)
+    meridian["Camera Position ATM Move To (mm)"] = 100.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(1.0)
+    assert meridian["Simulator EBSD Pattern Center Z"] == pytest.approx(
+        (0.7 * SENSOR_HEIGHT_MM + 3.0) / SENSOR_HEIGHT_MM
+    )
+    # an axis that has lost its home reads nonsense, but the screen has not moved
+    pattern_centre_z = meridian["Simulator EBSD Pattern Center Z"]
+    meridian["Simulator Actuator Fault"] = "Position Not Homed"
+    assert meridian["Detector Distance (mm)"] < 0
+    assert meridian["Simulator EBSD Pattern Center Z"] == pytest.approx(pattern_centre_z)
+
+
+def test_a_meridian_twin_has_the_actuator_and_its_patterns_follow_it():
+    from de_twin.faces.deapi_server import TwinFakeServer
+    from de_twin.faces.meridian import MeridianActuator
+    from de_twin.twin import DigitalTwin
+
+    twin = DigitalTwin(camera="Meridian")
+    twin.configure_ebsd(pcz=0.6, pcy=0.3)
+    face = TwinFakeServer(twin=twin, pace=False)
+    assert face.actuator is not None  # by the camera's type, as DE-Server decides
+    clock = ManualClock()
+    face.actuator = MeridianActuator(clock)
+    height_mm = 4096 * 6.5e-3  # DE-Server's Meridian sensor width (ProcProp.cpp)
+    assert float(face["Detector Distance (mm)"]) == pytest.approx(0.6 * height_mm)
+    face["Camera Position ATM Move To (mm)"] = 105.0
+    face["Camera Position Control"] = "Move To"
+    clock.advance(10.0)
+    assert float(face["Detector Distance (mm)"]) == pytest.approx(0.6 * height_mm - 5.0)
+    assert twin.ebsd.pcz == pytest.approx(float(face["Detector Distance (mm)"]) / height_mm)  # what renders
+    assert not TwinFakeServer(twin=DigitalTwin(camera="DE16"), pace=False).actuator

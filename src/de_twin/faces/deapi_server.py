@@ -42,6 +42,12 @@ through Cooling), chilled water, ``Vacuum State``, ``Humidity (%RH)``, ``License
 ``System Status`` (204 while cooling, 206 heating, 701/702 for a reference the settings need,
 else OK). ``Simulator Camera Fault`` injects an interlock, hot chilled water or atmosphere.
 
+A Meridian's actuator (:mod:`de_twin.faces.deapi_meridian`): ``Camera Position Control`` takes
+the actuator's commands (Extend, Move To, Middle, Retract, Step In/Out, Stop, Rehome), ``Sensor
+Tilt Control`` tilts, a move passes through In Progress, ``Detector Distance (mm)`` follows,
+and in EBSD mode the twin's pattern centre moves with the camera. ``Simulator Actuator Fault``
+injects an axis that is not homed or a port that is not vertically aligned.
+
 ``Frames Per Second (Max)`` reports the fastest rate the current readout allows, and a faster
 ``Frames Per Second`` reads back clamped to it, as DE-Server clamps the frame time.
 
@@ -82,6 +88,7 @@ from ..state import AcquisitionRequest
 from .deapi_acquisition import _Acquisition
 from .deapi_camera_health import CameraHealthMixin
 from .deapi_compat import FakeServer, Property, add_parameter, commandVersion, pb
+from .deapi_meridian import MeridianMixin
 from .deapi_properties import PropertiesMixin
 from .deapi_protocol import (
     GET_GPU_FRAMES,
@@ -103,7 +110,9 @@ log = logging.getLogger(__name__)
 
 
 #: Read-only property naming the simulator behind the frames (``"de-twin <version>"``), so
-class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ReferenceReportsMixin, ResultsMixin, FakeServer):  # type: ignore[misc,valid-type]
+class TwinFakeServer(  # type: ignore[misc,valid-type]
+    PropertiesMixin, CameraHealthMixin, MeridianMixin, ReferenceReportsMixin, ResultsMixin, FakeServer
+):
     """deapi's FakeServer, rendering through a de_twin twin.
 
     ``twin`` needs: ``lock``, ``column``, ``detector`` (``.model`` with ``name``,
@@ -113,6 +122,8 @@ class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ReferenceReportsMixin, 
 
     ``licenses`` overrides the ``License - ...`` values (all "Valid (Perpetual)" otherwise),
     and with them which reference reports the face has, as DE-Server decides at start-up.
+    ``actuator`` gives the face a Meridian's actuator (True) or none (False); by default it has
+    one when the twin's camera is a Meridian, as DE-Server decides by the camera's type.
     """
 
     #: class-level default twin, for code that instantiates the class with
@@ -129,6 +140,7 @@ class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ReferenceReportsMixin, 
         pace: bool | None = None,
         default_fps: float = 40.0,
         licenses: dict[str, str] | None = None,
+        actuator: bool | None = None,
     ):
         if pb is None:
             raise ImportError("TwinFakeServer needs the deapi package")
@@ -148,6 +160,7 @@ class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ReferenceReportsMixin, 
         super().__init__(dataset=dataset, socket=socket)
         self._install_properties(default_fps)
         self._install_camera_health(licenses)
+        self._install_meridian(actuator)
         self._install_reference_reports()
 
     # ------------------------------------------------------------ socket
@@ -295,6 +308,7 @@ class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ReferenceReportsMixin, 
         if self._acq is not None and self._acq.running:
             self._acq.stop.set()
             self._acq.thread.join(timeout=5)
+        self._follow_actuator()
         req = self.request()
         if self._shared_frames is not None:
             self._shared_frames.new_acquisition()
@@ -343,12 +357,13 @@ class TwinDeapiServer:
         *,
         pace: bool = True,
         licenses: dict[str, str] | None = None,
+        actuator: bool | None = None,
     ):
         self.twin = twin
         self.host = host
         self._requested_port = int(port)
         self._port = int(port)
-        self.fake = TwinFakeServer(twin=twin, pace=pace, licenses=licenses)
+        self.fake = TwinFakeServer(twin=twin, pace=pace, licenses=licenses, actuator=actuator)
         self._stop = threading.Event()
         self._tcp: _socketmod.socket | None = None
         self._threads: list[threading.Thread] = []
