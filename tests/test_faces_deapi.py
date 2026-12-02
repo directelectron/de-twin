@@ -10,12 +10,19 @@ import pytest
 deapi = pytest.importorskip("deapi")
 pytestmark = pytest.mark.deapi
 
-from de_twin.clock import Clock
+from de_twin.clock import Clock, ManualClock
 from de_twin.column import Column
+from de_twin.faces.camera_health import (
+    STATUS_DARK_REFERENCE_MISSED,
+    STATUS_GAIN_REFERENCE_MISSED,
+    STATUS_WAIT_FOR_COOL_DOWN,
+    CameraHealth,
+)
 from de_twin.faces.deapi_protocol import TEMPERATURE_PROP
 from de_twin.faces.deapi_request import request_from_properties
 from de_twin.faces.deapi_server import TwinDeapiServer
 from de_twin.holder import NoHolder
+from de_twin.processing import Processor
 from de_twin.state import ExposureMode, FrameMeta, RenderMode, Roi
 
 
@@ -600,3 +607,91 @@ def test_an_xy_array_is_acknowledged_once_its_positions_are_in(client, twin):
 def test_a_frame_rate_beyond_the_camera_is_clamped(client):
     client["Frames Per Second"] = 1.0e6
     assert client["Frames Per Second"] == pytest.approx(10 / 0.001)  # the stub's 1 ms full frame, x10
+
+
+def test_the_camera_health_properties_answer_like_de_server(client):
+    assert client["Camera Position Status"] == "Extended"
+    assert client["Camera Position Control"] == "Extend"
+    assert client["Temperature - Control"] == "Cool Down"
+    assert client["Temperature - Detector Status"] == "Cooled"
+    assert client["Temperature - Detector (Celsius)"] == -30
+    assert client["Temperature - Cool Down Setpoint (Celsius)"] == -30
+    assert client["Temperature - Warm Up Setpoint (Celsius)"] == 25
+    assert client["Temperature - Heat Setpoint (Celsius)"] == 25
+    assert client["Temperature - Chilled Water Status"] == "OK"
+    assert client["Temperature - Chilled Water (Celsius)"] == pytest.approx(20.0)
+    assert client["Vacuum State"] == "Vacuum"
+    assert float(client["Humidity (%RH)"]) == pytest.approx(10.0)
+    for name in ("4D STEM Workflow", "Event Counting", "HDR Readout Modes", "In Situ Workflow"):
+        assert client[f"License - {name}"].startswith("Valid")
+    assert client["System Status"] == "OK"
+    assert client["Simulator Camera Fault"] == "None"
+    status = client.get_property_specifications("Camera Position Status")
+    assert status.read_only and "Interlocked" in status.values
+    control = client.get_property_specifications("Camera Position Control")
+    assert not control.read_only and {"Extend", "Retract"} <= set(control.values)
+    setpoint = client.get_property_specifications("Temperature - Cool Down Setpoint (Celsius)")
+    assert (setpoint.min_value, setpoint.max_value) == (-65, 20)
+    assert client.get_property_specifications("System Status").read_only
+
+
+def test_extend_goes_through_in_progress(client, server):
+    clock = ManualClock()
+    server.fake.camera_health = CameraHealth(clock, extended=False)
+    assert client["Camera Position Status"] == "Retracted"
+    client["Camera Position Control"] = "Extend"
+    assert client["Camera Position Status"] == "In Progress"
+    assert client["Camera Position Control"] == "Extend"
+    clock.advance(2.0)
+    assert client["Camera Position Status"] == "Extended"
+    client["Camera Position Control"] = "Middle"  # a Zaber command: not this camera's
+    client["Camera Position Status"] = "Retracted"  # read only
+    assert client["Camera Position Status"] == "Extended"
+
+
+def test_cool_down_reaches_cooled(client, server):
+    clock = ManualClock()
+    server.fake.camera_health = CameraHealth(clock, cooled=False)
+    assert client["Temperature - Detector Status"] == "Warmed"
+    client["Temperature - Control"] = "Cool Down"
+    assert client["Temperature - Detector Status"] == "Cooling"
+    assert client["System Status"] == STATUS_WAIT_FOR_COOL_DOWN
+    clock.advance(1.0)
+    assert -30 < client["Temperature - Detector (Celsius)"] < 25
+    clock.advance(10.0)
+    assert client["Temperature - Detector Status"] == "Cooled"
+    assert client["Temperature - Detector (Celsius)"] == -30
+    assert client["System Status"] == "OK"
+
+
+def test_system_status_asks_for_the_references_the_settings_need(client, twin):
+    twin.processor = Processor(twin)
+    client["Frame Count"] = 2
+    assert client["System Status"] == "OK"  # auto references: measured on first use
+    client["Simulator Auto References"] = "Off"
+    assert client["System Status"] == STATUS_DARK_REFERENCE_MISSED
+    client["Exposure Mode"] = "Dark"
+    assert client["System Status"] == "OK"  # a dark needs no reference
+    _acquire(client)
+    client["Exposure Mode"] = "Normal"
+    assert client["System Status"] == STATUS_GAIN_REFERENCE_MISSED
+    client["Exposure Mode"] = "Gain"
+    _acquire(client)
+    client["Exposure Mode"] = "Normal"
+    assert client["System Status"] == "OK"
+    client["Frames Per Second"] = 20  # another frame time: its references are not taken
+    assert client["System Status"] == STATUS_DARK_REFERENCE_MISSED
+
+
+def test_an_injected_fault_reads_as_de_server_reports_it(client):
+    client["Simulator Camera Fault"] = "Interlocked"
+    assert client["Camera Position Status"] == "Interlocked"
+    client["Camera Position Control"] = "Retract"  # refused while interlocked
+    client["Simulator Camera Fault"] = "None"
+    assert client["Camera Position Status"] == "Extended"
+    client["Simulator Camera Fault"] = "Atmosphere"
+    assert client["Vacuum State"] == "Atmosphere"
+    client["Simulator Camera Fault"] = "Chilled Water Too High"
+    assert client["Temperature - Chilled Water Status"] == "Too High"
+    client["Simulator Camera Fault"] = "Meltdown"  # not an option
+    assert client["Simulator Camera Fault"] == "Chilled Water Too High"

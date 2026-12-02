@@ -512,7 +512,9 @@ class PropertiesMixin:
                 opts = []
         elif vt == "Set" and raw:
             opts = [o.replace("*", "").replace("'", "").replace("`", "").strip() for o in raw.split(",")]
-        read_only = vt in ("ReadOnly", "READ_ONLY", "Read Only", "Server")
+        read_only = vt in ("ReadOnly", "READ_ONLY", "Read Only", "Server") or getattr(
+            prop, "read_only", False
+        )
         values = [
             str(prop.data_type),
             vt,
