@@ -32,21 +32,47 @@ from .deapi_request import (
 log = logging.getLogger(__name__)
 
 
-def minimum_frame_time_ns(model, roi_rows: int, frame_shape: tuple[int, int]) -> int:
-    """DE-Server's ``Grabber::GetMinFrameTimeNs`` for a twin camera (Grabber.cpp:3284-3386).
+#: A counting camera's cycles per frame (Grabber::SetHWQuanta, GetMinHWQuanta;
+#: ApolloConstants.h:100-105): at least CASPAR2_HWQUANTA_MIN, at most 64.
+FEWEST_CYCLES = 42
+MOST_CYCLES = 64
+#: Pixels per nanosecond the counting camera's link carries, by centroiding mode.
+PIXELS_PER_NS = {"Standard": 2.04, "Super-resolution": 4.08}
 
-    A counting (CASPAR2) camera's is its sensor cycle times the cycles per frame. Elsewhere
-    DE-Server reads the sensor's ``MainSensorMinFrameTime`` register; the twin's sensor reads
-    its rows out in turn, so the register is the full frame's time scaled by the hardware ROI's
-    rows. On ADELE cameras it is rounded up to a microsecond, and DE-Server's floors for
-    Celeritas (by the binned frame) and DirectView2 (by the ROI's rows) apply on top.
-    ``frame_shape`` is the binned hardware frame, (rows, columns).
+
+def fewest_cycles(model, frame_shape: tuple[int, int], centroiding: str = "Standard") -> int:
+    """``Grabber::GetMinHWQuanta`` (Grabber.cpp:6333-6370): the cycles a counting camera's
+    link needs per frame of this size, even, and never below CASPAR2_HWQUANTA_MIN. Centuri
+    cameras are held to 60 frames per second in their counting modes."""
+    cycle_ns = float(model.full_frame_time_s) * 1e9
+    if str(getattr(model, "de_model", "")).upper() in ("CENTURI", "CENTURIPLUS"):
+        cycles = int(0.5 + 1e9 / (2.0 * 60.0 * cycle_ns)) * 2
+    else:
+        rows, columns = frame_shape
+        per_ns = PIXELS_PER_NS.get(centroiding, PIXELS_PER_NS["Standard"])
+        cycles = int(0.5 + rows * columns / (2.0 * cycle_ns * per_ns)) * 2
+    return max(cycles, FEWEST_CYCLES)
+
+
+def minimum_frame_time_ns(
+    model, roi_rows: int, frame_shape: tuple[int, int], centroiding: str = "Standard"
+) -> int:
+    """The shortest frame time DE-Server allows the twin's camera (Grabber.cpp:3284-3386).
+
+    A counting (CASPAR2) camera's frame is a whole number of sensor cycles, at least
+    :func:`fewest_cycles` of them (Grabber.cpp:5620-5640, 3137-3141). Elsewhere DE-Server
+    reads the sensor's ``MainSensorMinFrameTime`` register; the twin's sensor reads its rows
+    out in turn, so the register is taken as the full frame's time scaled by the hardware ROI's
+    rows (an assumption: the register's value is the hardware's). On ADELE cameras it is
+    rounded up to a microsecond, and DE-Server's floors for Celeritas (by the binned frame) and
+    DirectView2 (by the ROI's rows) apply on top. ``frame_shape`` is the binned hardware
+    frame, (rows, columns).
     """
     family = str(getattr(model, "sensor_family", "ADELE"))
     camera = str(getattr(model, "de_model", "")).upper()
     full_frame_s = float(getattr(model, "full_frame_time_s", 0.01) or 0.01)
     if family == "CASPAR2":
-        return max(round(full_frame_s * max(1, int(getattr(model, "hw_quanta", 1))) * 1e9), 1000)
+        return round(full_frame_s * 1e9) * fewest_cycles(model, frame_shape, centroiding)
     nanoseconds = round(
         full_frame_s * 1e9 * min(int(roi_rows), int(model.sensor_shape[0])) / model.sensor_shape[0]
     )
@@ -68,6 +94,20 @@ def minimum_frame_time_ns(model, roi_rows: int, frame_shape: tuple[int, int]) ->
             fastest_fps = 42
         nanoseconds = max(int(1e9 / fastest_fps), nanoseconds)
     return max(nanoseconds, 1000)
+
+
+def frame_time_ns(
+    model, requested_ns: float, roi_rows: int, frame_shape: tuple[int, int], centroiding: str = "Standard"
+) -> int:
+    """The frame time DE-Server sets for a requested one: a counting camera's rounded to whole
+    cycles between the fewest and 64 (Grabber::SetHWQuanta, Grabber.cpp:5620-5640), any
+    other's held to the minimum (Grabber.cpp:3151-3155)."""
+    if str(getattr(model, "sensor_family", "ADELE")) == "CASPAR2":
+        cycle_ns = round(float(model.full_frame_time_s) * 1e9)
+        cycles = int(0.5 + requested_ns / cycle_ns)
+        cycles = min(max(cycles, fewest_cycles(model, frame_shape, centroiding)), MOST_CYCLES)
+        return cycle_ns * cycles
+    return max(int(requested_ns), minimum_frame_time_ns(model, roi_rows, frame_shape, centroiding))
 
 
 class PropertiesMixin:
@@ -99,6 +139,7 @@ class PropertiesMixin:
                     self._hw_bin[:] = [b, b]
                 else:
                     self._hw_bin[1] = b
+                self._apply_frame_rate()
 
             return setter
 
@@ -116,42 +157,37 @@ class PropertiesMixin:
                 )
             )
         # exposure: frames per second / frame count / exposure time stay consistent.
-        # DE-Server takes any rate in the property's range, then holds the frame time to the
-        # readout's minimum when it applies the settings (Camera.cpp:1676-1681 ->
-        # Grabber.cpp:3797-3806, 3151-3155), so a client reads the clamp back as the
-        # fastest rate (de_automate's maximise_frame_rate does). The clamp is kept: a later,
-        # faster readout does not bring the old rate back.
+        # DE-Server takes any rate in the property's range, then sets the frame time the
+        # camera can do as it applies the settings, at the write of the rate, the ROI, the
+        # binning or the centroiding (Camera.cpp:1676-1681 -> Grabber.cpp:3797-3806), so a
+        # client reads the clamp back as the fastest rate (de_automate's maximise_frame_rate
+        # does). The clamp is kept: a later, faster readout does not bring the old rate back.
         self._fps = float(default_fps)
         # A 0.5 s exposure to begin with, not one frame: a DE frame is sparse by
         # design (a pixel holds a few electrons), and an image is the sum of frames
         # over the exposure. One frame per image reads as pure noise.
         self._frame_count = max(1, round(DEFAULT_EXPOSURE_S * self._fps))
-        self._hold_frame_rate()
+        self._apply_frame_rate()
 
         def set_fps(value):
             exposure = self._frame_count / self._fps
             self._fps = min(max(float(value), 0.06), 1.0e6)
             self._frame_count = max(1, round(exposure * self._fps))
-            self._hold_frame_rate()
+            self._apply_frame_rate()
 
         def set_count(value):
             self._frame_count = max(1, int(float(value)))
 
         def set_exposure(value):
-            self._hold_frame_rate()
             self._frame_count = max(1, round(float(value) * self._fps))
 
-        def held(read):
-            def getter():
-                self._hold_frame_rate()
-                return read()
-
-            return getter
+        for axis in ("x", "y"):
+            self._apply_frame_rate_after(f"hardware_roi_size_{axis}")
 
         self._put(
             DynamicProperty(
                 "Frames Per Second",
-                held(lambda: self._fps),
+                lambda: self._fps,
                 set_fps,
                 data_type="Float",
                 value_type="Range",
@@ -168,10 +204,23 @@ class PropertiesMixin:
                 category="Basic",
             )
         )
+        # "On" for the cameras DE-Server builds with m_hwCounting (Camera.cpp:396; Apollo.h:72,
+        # ApolloXS.h:82, Artemis.h:82, Centuri.h:69, CenturiPlus.h:69).
+        counting = "On" if getattr(model, "hardware_counting", False) else "Off"
+        self._put(
+            DynamicProperty(
+                "Feature - Hardware Counting",
+                lambda: counting,
+                data_type="String",
+                value_type="Set",
+                options="'On', 'Off'",
+                category="Basic",
+            )
+        )
         self._put(
             DynamicProperty(
                 "Frame Count",
-                held(lambda: self._frame_count),
+                lambda: self._frame_count,
                 set_count,
                 data_type="Integer",
                 value_type="Range",
@@ -182,7 +231,7 @@ class PropertiesMixin:
         self._put(
             DynamicProperty(
                 "Exposure Time (seconds)",
-                held(lambda: self._frame_count / self._fps),
+                lambda: self._frame_count / self._fps,
                 set_exposure,
                 data_type="Float",
                 value_type="Range",
@@ -253,24 +302,49 @@ class PropertiesMixin:
         self._install_instrument_properties()
         self.virtual_masks = [np.ones((self._image_shape()), np.int8) for _ in range(5)]
 
-    def maximum_frame_rate(self) -> float:
-        """``Frames Per Second (Max)``: one over the readout's minimum frame time
-        (Camera::OnGetMaxFps, Camera.cpp:5428-5435)."""
+    def _readout(self) -> tuple[int, tuple[int, int], str]:
+        """The hardware ROI's rows, the binned hardware frame and the centroiding mode."""
         values = self._values
         rows = int(float(values["hardware_roi_size_y"].value))
         columns = int(float(values["hardware_roi_size_x"].value))
         binning_x, binning_y = self._hw_bin
         frame = (max(1, rows // binning_y), max(1, columns // binning_x))
-        return 1.0e9 / minimum_frame_time_ns(self.twin.detector.model, rows, frame)
+        return rows, frame, getattr(self, "_centroiding", "Standard")
 
-    def _hold_frame_rate(self) -> None:
-        """Hold the frame rate to the readout's fastest, keeping the exposure, as DE-Server
-        does when it applies the settings (Grabber.cpp:3801-3805)."""
-        fastest = self.maximum_frame_rate()
-        if self._fps > fastest:
+    def maximum_frame_rate(self) -> float:
+        """``Frames Per Second (Max)``: one over the readout's minimum frame time
+        (Camera::OnGetMaxFps, Camera.cpp:5428-5435)."""
+        return 1.0e9 / minimum_frame_time_ns(self.twin.detector.model, *self._readout())
+
+    def _apply_frame_rate(self) -> None:
+        """Set the frame rate the camera can do for the one asked for, keeping the exposure, as
+        DE-Server does when it applies the settings (Grabber.cpp:3801-3805)."""
+        actual = 1.0e9 / frame_time_ns(self.twin.detector.model, 1.0e9 / self._fps, *self._readout())
+        if actual != self._fps:
             exposure = self._frame_count / self._fps
-            self._fps = fastest
+            self._fps = actual
             self._frame_count = max(1, round(exposure * self._fps))
+
+    def _apply_frame_rate_after(self, key: str) -> None:
+        """Apply the frame rate after every write of a deapi-table property (the ROI's size)."""
+        original = self._values[key]
+
+        def write(value):
+            original.value = value
+            self._apply_frame_rate()
+
+        self._put(
+            DynamicProperty(
+                original.name,
+                lambda: original.value,
+                write,
+                data_type=original.data_type,
+                value_type=original.value_type,
+                options=original.options,
+                default_value=original.default_value,
+                category=original.category,
+            )
+        )
 
     def _install_ebsd_properties(self) -> None:
         """``Simulator EBSD ...``: the twin's EBSD geometry (``DigitalTwin.configure_ebsd``), so a
@@ -497,6 +571,7 @@ class PropertiesMixin:
                     log.warning("centroiding mode %s not supported", value)
                     return
                 self._centroiding = "Super-resolution" if "super" in v.lower() else "Standard"
+                self._apply_frame_rate()  # the link carries a super-resolution frame faster
 
             self._put(
                 DynamicProperty(
