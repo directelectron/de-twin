@@ -309,6 +309,7 @@ class TwinFakeServer(  # type: ignore[misc,valid-type]
             self._acq.stop.set()
             self._acq.thread.join(timeout=5)
         self._follow_actuator()
+        self._camera_starts_grabbing()
         req = self.request()
         if self._shared_frames is not None:
             self._shared_frames.new_acquisition()
@@ -399,6 +400,7 @@ class TwinDeapiServer:
     def stop(self) -> None:
         self._stop.set()
         self.fake.stop()
+        self.fake.close_meridian()
         shared = getattr(self.fake, "_shared_frames", None)
         if shared is not None:
             if self.fake._acq is not None:

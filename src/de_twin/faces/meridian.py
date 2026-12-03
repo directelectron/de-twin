@@ -256,6 +256,19 @@ class MeridianActuator:
             self._camera_position = self._raw_status()
             return "Extended" if self._camera_position == "Extended Far" else self._camera_position
 
+    def grabbing_status(self) -> str:
+        """The position DE-Server would cache for a grab: m_currCameraPos is the last position
+        read while idle (Grabber.cpp:4407-4415)."""
+        with self._lock:
+            return self._raw_status()
+
+    def position_status_while_grabbing(self, cached: str) -> str:
+        """``Camera Position Status`` while the camera grabs: DE-Server answers the cached
+        position, not the actuator (Grabber.cpp:4272-4275), and the control reads back from it."""
+        with self._lock:
+            self._camera_position = cached
+            return "Extended" if cached == "Extended Far" else cached
+
     def position_control(self) -> str:
         """What DE-Server reads back from ``Camera Position Control`` (Grabber.cpp:4692-4718),
         from m_cameraPosition as the last command or Status read left it: "Extend" at the

@@ -11,6 +11,8 @@ While the camera acquires, DE-Server refuses every write to these properties, St
 none of them is settable during an acquisition (Camera.cpp:1648-1652; the actuator's
 properties are added without ``writeableDuringAcqusition``, Grabber.cpp:1900-1961). The face
 refuses them too; only the twin's own ``Simulator Actuator Fault`` can be written.
+While it grabs, DE-Server answers ``Camera Position Status`` from the position it cached
+before the grab, not from the actuator (Grabber.cpp:4272-4275); so does the face.
 
 Pattern centre
 --------------
@@ -21,8 +23,9 @@ twin is in EBSD mode its pattern centre follows: the twin's
 :class:`~de_twin.ebsd.EbsdGeometry` (pattern centre and detector tilt) is anchored to the
 actuator where it stands when its pattern centre is first seen or set by a client, and every
 move changes it as the real screen would move. The geometry follows before any change to it
-(the face wraps the twin's ``configure_ebsd``), before an acquisition, and once a buffer while
-an acquisition runs with the camera moving; a change to other fields (the probe current, say)
+(the face wraps the twin's ``configure_ebsd``, once a twin whatever the faces on it, and
+``TwinDeapiServer.stop`` gives it back), before an acquisition, and once a buffer while an
+acquisition runs with the camera moving; a change to other fields (the probe current, say)
 keeps the anchor. Writing ``Electron Beam Axis Calibration EBSD (mm)`` moves no screen: as on
 DE-Server it shifts the distance and beam-axis readings only (Grabber.h:938,
 Grabber.cpp:2951-2965).
@@ -50,6 +53,8 @@ import logging
 import math
 import re
 import threading
+import weakref
+from contextlib import ExitStack
 
 from .deapi_compat import DynamicProperty
 from .meridian import (
@@ -258,7 +263,7 @@ class MeridianMixin:
             # Camera Position Status keeps the options camera health gave it (Grabber.cpp:1961).
             (
                 "Camera Position Status",
-                lambda: meridian().position_status(),
+                self._position_status,
                 "String",
                 position_statuses,
                 "Basic",
@@ -335,44 +340,98 @@ class MeridianMixin:
         return reading()
 
     def _wrap_configure_ebsd(self) -> None:
-        """Have the twin follow the actuator before any change to its EBSD geometry, so a change
-        made in process (a GUI, a test, a hosted twin) never takes a move the face has not yet
-        followed for a new anchor."""
-        twin = self.twin
-        original = getattr(twin, "configure_ebsd", None)
-        self._configure_ebsd = original
-        if not callable(original):
-            return
+        """Have the twin follow this face's actuator before any change to its EBSD geometry, so
+        a change made in process (a GUI, a test, a hosted twin) never takes a move the face has
+        not yet followed for a new anchor. One wrapper a twin, whatever the faces on it."""
+        self._configure_ebsd = _follow_before_configure(self.twin, self)
 
-        def configure_ebsd(*args, **kwargs):
-            self._follow_actuator()
-            return original(*args, **kwargs)
+    def close_meridian(self) -> None:
+        """Stop following: the twin's ``configure_ebsd`` is its own again once no face follows."""
+        _stop_following(self.twin, self)
 
-        twin.configure_ebsd = configure_ebsd
+    def _camera_starts_grabbing(self) -> None:
+        """Cache the position for the grab, as DE-Server does."""
+        if self.actuator is not None:
+            self._grabbing_position = self.actuator.grabbing_status()
+
+    def _position_status(self) -> str:
+        if self.acquisition_status == "Acquiring" and getattr(self, "_grabbing_position", None):
+            return self.actuator.position_status_while_grabbing(self._grabbing_position)
+        return self.actuator.position_status()
 
     def _follow_actuator(self) -> None:
         """Move the twin's EBSD pattern centre (and detector tilt) with the actuator, or anchor
         it to the actuator when a client has set a new pattern centre. Nothing without an
         actuator, outside EBSD mode, or while an axis is not homed (its readings say nothing of
-        where the screen is, and the screen has not moved)."""
+        where the screen is, and the screen has not moved).
+
+        The geometry is read and written under the anchor's lock and then the twin's, so no
+        other change to the geometry (a client's, or the column's working distance) lands in
+        between and is lost."""
         actuator = self.actuator
         twin = self.twin
-        geometry = getattr(twin, "ebsd", None)
-        if actuator is None or geometry is None or not getattr(geometry, "enabled", False):
+        if actuator is None or not callable(getattr(self, "_configure_ebsd", None)):
             return
-        if not (actuator.position_homed and actuator.tilt_homed) or not callable(self._configure_ebsd):
+        if not (actuator.position_homed and actuator.tilt_homed):
             return
         model = twin.detector.model
         height_mm = float(model.sensor_shape[0]) * float(model.pixel_um) / 1000.0
-        with self._anchor_lock:
+        with self._anchor_lock, twin.lock:
+            geometry = getattr(twin, "ebsd", None)
+            if geometry is None or not getattr(geometry, "enabled", False):
+                return
             anchor = self._anchor
             if anchor is None or _pattern_centre(geometry) != anchor["pattern_centre"]:
                 self._anchor = _anchor(geometry, actuator, height_mm, calibrate=not self._calibration_written)
                 return
             followed = _moved(geometry, anchor, actuator, height_mm)
-            if _pattern_centre(followed) != anchor["pattern_centre"]:
-                written = self._configure_ebsd(followed)
-                anchor["pattern_centre"] = _pattern_centre(written)
+            if _pattern_centre(followed) == anchor["pattern_centre"]:
+                return
+            # Read again just before writing: a pattern centre set meanwhile is a new anchor,
+            # and anything else set meanwhile is kept.
+            current = twin.ebsd
+            if _pattern_centre(current) != anchor["pattern_centre"]:
+                self._anchor = _anchor(current, actuator, height_mm, calibrate=not self._calibration_written)
+                return
+            pcy, pcz, detector_tilt = _pattern_centre(followed)
+            written = self._configure_ebsd(current.replace(pcy=pcy, pcz=pcz, detector_tilt_deg=detector_tilt))
+            anchor["pattern_centre"] = _pattern_centre(written)
+
+
+def _follow_before_configure(twin, face):
+    """Register ``face`` to follow before the twin's ``configure_ebsd``, wrapping it once; the
+    twin's own method, for the face to write with."""
+    followers = twin.__dict__.get("_ebsd_followers")
+    if followers is None:
+        original = getattr(twin, "configure_ebsd", None)
+        if not callable(original):
+            return None
+        followers = weakref.WeakSet()  # a face that is gone follows no more
+
+        def configure_ebsd(*args, **kwargs):
+            # every face's anchor lock, in one order, then the twin's (taken inside)
+            faces = sorted(followers, key=id)
+            with ExitStack() as held:
+                for each in faces:
+                    held.enter_context(each._anchor_lock)
+                for each in faces:
+                    each._follow_actuator()
+                return original(*args, **kwargs)
+
+        twin._ebsd_followers = followers
+        twin._ebsd_configure = original
+        twin.configure_ebsd = configure_ebsd
+    followers.add(face)
+    return twin._ebsd_configure
+
+
+def _stop_following(twin, face) -> None:
+    followers = twin.__dict__.get("_ebsd_followers")
+    if followers is None:
+        return
+    followers.discard(face)
+    if not followers:
+        del twin.configure_ebsd, twin._ebsd_followers, twin._ebsd_configure
 
 
 def _atof(value) -> float:

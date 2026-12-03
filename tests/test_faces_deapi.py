@@ -1273,3 +1273,85 @@ def test_an_insertion_moves_the_pattern_centre_along_the_horizontal(meridian, me
     assert (after.pcz - before.pcz) * SENSOR_HEIGHT_MM == pytest.approx(-3.0 * horizontal[2])
     assert (after.pcy - before.pcy) * SENSOR_HEIGHT_MM == pytest.approx(3.0 * horizontal[1])
     assert after.detector_tilt_deg == before.detector_tilt_deg
+
+
+def test_a_follow_does_not_lose_a_geometry_change_made_from_another_thread(meridian, meridian_server):
+    face = meridian_server.fake
+    twin = face.twin
+    assert meridian["Detector Distance (mm)"] == pytest.approx(0.6 * SENSOR_HEIGHT_MM)
+    meridian["Camera Position ATM Move To (mm)"] = 150.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(0.2)
+
+    def column_writes_a_working_distance():  # as DigitalTwin._follow_sem_column does
+        with twin.lock:
+            twin.ebsd = twin.ebsd.replace(working_distance_mm=20.0)
+
+    writer = threading.Thread(target=column_writes_a_working_distance)
+
+    class Racing(MeridianTwin):
+        armed = True
+
+        @property
+        def ebsd(self):
+            value = self.__dict__["ebsd"]
+            if Racing.armed:  # the follow has read the geometry: the column writes now
+                Racing.armed = False
+                writer.start()
+                writer.join(0.2)  # held off until the follow is done
+            return value
+
+        @ebsd.setter
+        def ebsd(self, value):
+            self.__dict__["ebsd"] = value
+
+    twin.__class__ = Racing
+    try:
+        face._follow_actuator()  # as the acquisition thread does between buffers
+        writer.join(5)
+    finally:
+        twin.__class__ = MeridianTwin
+    assert twin.ebsd.working_distance_mm == pytest.approx(20.0)  # kept
+    assert twin.ebsd.pcz < 0.6  # and the move followed
+
+
+def test_faces_on_one_twin_share_one_wrapper_and_give_it_back():
+    from de_twin.faces.deapi_server import TwinFakeServer
+    from de_twin.faces.meridian import MeridianActuator
+
+    twin = MeridianTwin()
+    own = type(twin).configure_ebsd
+    first = TwinFakeServer(twin=twin, pace=False)
+    second = TwinFakeServer(twin=twin, pace=False)
+    assert second._configure_ebsd.__func__ is own  # the twin's own method, not a wrapper
+    clock = ManualClock()
+    first.actuator, second.actuator = MeridianActuator(clock), MeridianActuator(ManualClock())
+    first["Detector Distance (mm)"], second["Detector Distance (mm)"]
+    first["Camera Position ATM Move To (mm)"] = 110.0
+    first["Camera Position Control"] = "Move To"
+    clock.advance(10)
+    first.close_meridian()  # the first face is done: its camera's moves no longer count
+    twin.configure_ebsd(probe_current_na=2.0)
+    assert twin.ebsd.pcz == pytest.approx(0.6)
+    second.close_meridian()
+    assert "configure_ebsd" not in twin.__dict__
+
+
+def test_the_position_status_is_the_cached_one_while_the_camera_grabs(meridian, meridian_server):
+    clock = meridian_server.clock
+    meridian["Camera Position ATM Move To (mm)"] = 105.0
+    meridian["Camera Position Control"] = "Move To"
+    meridian["Frame Count"] = 1
+    meridian.start_acquisition(0)  # live until stopped
+    try:
+        deadline = time.time() + 5
+        while not meridian.acquiring and time.time() < deadline:
+            time.sleep(0.01)
+        clock.advance(10.0)  # the move is done, but DE-Server answers what it cached
+        assert meridian["Camera Position Status"] == "In Progress"
+    finally:
+        meridian_server.fake.stop()
+        deadline = time.time() + 5
+        while meridian.acquiring and time.time() < deadline:
+            time.sleep(0.01)
+    assert meridian["Camera Position Status"] == "Extended"
