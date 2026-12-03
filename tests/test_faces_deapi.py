@@ -639,7 +639,7 @@ def test_a_frame_count_written_after_a_slower_readout_is_kept():
     assert float(face["Frames Per Second"]) == pytest.approx(1000.0)
 
 
-def test_a_counting_camera_runs_whole_cycles_and_reports_hardware_counting():
+def _apollo_face():
     from de_twin.faces.deapi_server import TwinFakeServer
 
     twin = StubTwin()
@@ -652,14 +652,44 @@ def test_a_counting_camera_runs_whole_cycles_and_reports_hardware_counting():
         sensor_family="CASPAR2",
         hardware_counting=True,
     )
-    face = TwinFakeServer(twin=twin, pace=False)
+    return TwinFakeServer(twin=twin, pace=False)
+
+
+def test_a_counting_camera_runs_whole_cycles_and_reports_hardware_counting():
+    from de_twin.faces.deapi_server import TwinFakeServer
+
+    face = _apollo_face()
     assert face["Feature - Hardware Counting"] == "On"
-    assert float(face["Frames Per Second (Max)"]) == pytest.approx(1e9 / (42 * 418_000))
+    face["Frames Per Second"] = 1.0e6  # the fewest cycles: 42
+    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (42 * 418_000), abs=1e-6)
     face["Frames Per Second"] = 40.0  # 59.8 cycles: 60 of them
-    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (60 * 418_000))
+    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (60 * 418_000), abs=1e-6)
     face["Frames Per Second"] = 10.0  # at most 64 cycles a frame
-    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (64 * 418_000))
+    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (64 * 418_000), abs=1e-6)
     assert TwinFakeServer(twin=StubTwin(), pace=False)["Feature - Hardware Counting"] == "Off"
+
+
+def test_a_counting_cameras_maximum_reads_its_current_rate(client):
+    face = _apollo_face()
+    face["Frames Per Second"] = 10.0  # held to 64 cycles: 37.38 frames per second
+    assert float(face["Frames Per Second (Max)"]) == pytest.approx(37.38, abs=0.01)
+    assert float(face["Frames Per Second (Max)"]) == float(face["Frames Per Second"])
+    face["Frames Per Second"] = 1.0e6
+    assert float(face["Frames Per Second (Max)"]) == pytest.approx(56.96, abs=0.01)
+    spec = client.get_property_specifications("Feature - Hardware Counting")
+    assert spec.read_only and not spec.values  # no option list, as on DE-Server
+
+
+def test_floats_read_back_on_de_servers_millionth_grid():
+    from de_twin.faces.deapi_compat import round_float
+    from de_twin.faces.deapi_server import TwinFakeServer
+
+    face = TwinFakeServer(twin=StubTwin(), pace=False)
+    face["Frames Per Second"] = 30
+    assert face["Frames Per Second"] == "30.0"  # not 30.000000300000004
+
+    assert round_float(30.000000300000004) == 30.0
+    assert round_float(0.8999995) == 0.9 and round_float(-0.8999995) == -0.9
 
 
 def test_the_minimum_frame_time_follows_de_servers_rules_per_camera():

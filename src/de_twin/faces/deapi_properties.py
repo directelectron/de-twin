@@ -7,7 +7,7 @@ import time
 
 import numpy as np
 
-from .deapi_compat import DynamicProperty
+from .deapi_compat import DynamicProperty, round_float
 from .deapi_protocol import (
     _PROJECT_NAMES,
     DEFAULT_EXPOSURE_S,
@@ -171,7 +171,7 @@ class PropertiesMixin:
 
         def set_fps(value):
             exposure = self._frame_count / self._fps
-            self._fps = min(max(float(value), 0.06), 1.0e6)
+            self._fps = round_float(min(max(float(value), 0.06), 1.0e6))
             self._frame_count = max(1, round(exposure * self._fps))
             self._apply_frame_rate()
 
@@ -212,8 +212,7 @@ class PropertiesMixin:
                 "Feature - Hardware Counting",
                 lambda: counting,
                 data_type="String",
-                value_type="Set",
-                options="'On', 'Off'",
+                value_type="AllowAll",  # read only, and like DE-Server's, with no option list
                 category="Basic",
             )
         )
@@ -312,9 +311,14 @@ class PropertiesMixin:
         return rows, frame, getattr(self, "_centroiding", "Standard")
 
     def maximum_frame_rate(self) -> float:
-        """``Frames Per Second (Max)``: one over the readout's minimum frame time
-        (Camera::OnGetMaxFps, Camera.cpp:5428-5435)."""
-        return 1.0e9 / minimum_frame_time_ns(self.twin.detector.model, *self._readout())
+        """``Frames Per Second (Max)``: one over ``Grabber::GetMinFrameTimeNs``
+        (Camera::OnGetMaxFps, Camera.cpp:5428-5435). On a counting camera DE-Server multiplies
+        the cycle time by the cycles a frame now takes, not the fewest (Grabber.cpp:3356-3359),
+        so there it reads the current frame rate; the fewest cycles only bound a rate written."""
+        model = self.twin.detector.model
+        if str(getattr(model, "sensor_family", "ADELE")) == "CASPAR2":
+            return 1.0e9 / frame_time_ns(model, 1.0e9 / self._fps, *self._readout())
+        return 1.0e9 / minimum_frame_time_ns(model, *self._readout())
 
     def _apply_frame_rate(self) -> None:
         """Set the frame rate the camera can do for the one asked for, keeping the exposure, as
@@ -322,7 +326,7 @@ class PropertiesMixin:
         actual = 1.0e9 / frame_time_ns(self.twin.detector.model, 1.0e9 / self._fps, *self._readout())
         if actual != self._fps:
             exposure = self._frame_count / self._fps
-            self._fps = actual
+            self._fps = round_float(actual)
             self._frame_count = max(1, round(exposure * self._fps))
 
     def _apply_frame_rate_after(self, key: str) -> None:
