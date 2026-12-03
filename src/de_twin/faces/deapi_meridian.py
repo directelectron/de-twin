@@ -39,12 +39,13 @@ Tilt is where the twin and DE-Server part. DE-Server keeps zstar at distance / 2
 every tilt, and never moves ``EBSD - Camera Elevation`` with the sensor: its position
 callback is only ever called with ``isTilt=false`` (Grabber.cpp:2968-2976, ProcProp.cpp:224),
 and on a Meridian the elevation is read only (ProcProp.cpp:180-190). The twin turns its screen
-instead: Sensor Tilt changes its detector tilt by the same angle, so a tilt moves its pattern
-centre's y and z, and its zstar is no longer DE-Server's. Questions the source does not
-settle: the sign (the twin takes a larger Sensor Tilt as a larger detector tilt), whether
-the sensor's centre also moves vertically as it tilts (the twin keeps its height; DE-Server
-gives only the horizontal insertion), and past the twin's +-30 deg detector-tilt range the
-twin's screen stops turning.
+instead, about the screen's own centre, which keeps its height: a larger Sensor Tilt turns the
+screen's face down, towards the sample, so it lowers the twin's detector tilt by the same
+angle (whose larger values turn the face up). A tilt so moves the pattern centre's y and z,
+as de_ebsd's ``pattern_center_after_move(..., screen_face_turns="down")`` predicts, and the
+twin's zstar is no longer DE-Server's. DE-Server gives only the horizontal insertion, so the
+sensor's centre keeping its height is the instrument's design, not the source's; past the
+twin's +-30 deg detector-tilt range the twin's screen stops turning.
 """
 
 from __future__ import annotations
@@ -471,9 +472,10 @@ def _anchor(geometry, actuator: MeridianActuator, height_mm: float, *, calibrate
 
 def _moved(geometry, anchor: dict, actuator: MeridianActuator, height_mm: float):
     """``geometry`` with the screen moved as the actuator has moved since the anchor: its centre
-    in by the insertion and the tilt's extra insertion, turned by the tilt."""
+    in by the insertion and the tilt's extra insertion, turned about itself by the tilt. A larger
+    Sensor Tilt turns the face down, towards the sample: a smaller detector tilt."""
     limits = type(geometry).describe()["detector_tilt_deg"]
-    tilt = anchor["detector_tilt_deg"] + actuator.tilt_deg() - anchor["tilt_deg"]
+    tilt = anchor["detector_tilt_deg"] - (actuator.tilt_deg() - anchor["tilt_deg"])
     tilt = min(max(tilt, limits["lo"]), limits["hi"])
     theta = math.radians(tilt)
     centre_h = (

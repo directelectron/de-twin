@@ -1123,13 +1123,15 @@ def test_the_pattern_centre_follows_the_meridian(meridian, meridian_server):
     distance = meridian["Detector Distance (mm)"]
     theta = math.radians(10.0)
     height = (0.3 - 0.5) * SENSOR_HEIGHT_MM  # the screen centre below the source
-    assert twin.ebsd.detector_tilt_deg == pytest.approx(10.0)
+    # the face turns down, towards the sample, about the screen's centre: PCy falls
+    assert twin.ebsd.detector_tilt_deg == pytest.approx(-10.0)
     assert twin.ebsd.pcz == pytest.approx(
-        (distance * math.cos(theta) - height * math.sin(theta)) / SENSOR_HEIGHT_MM
+        (distance * math.cos(theta) + height * math.sin(theta)) / SENSOR_HEIGHT_MM
     )
     assert twin.ebsd.pcy == pytest.approx(
-        0.5 + (distance * math.sin(theta) + height * math.cos(theta)) / SENSOR_HEIGHT_MM
+        0.5 + (-distance * math.sin(theta) + height * math.cos(theta)) / SENSOR_HEIGHT_MM
     )
+    assert twin.ebsd.pcy < 0.3
     # a pattern centre a client sets is the new anchor: the distance follows it
     meridian["Simulator EBSD Detector Tilt (degrees)"] = 0.0
     meridian["Simulator EBSD Pattern Center Z"] = 0.7
@@ -1145,6 +1147,51 @@ def test_the_pattern_centre_follows_the_meridian(meridian, meridian_server):
     meridian["Simulator Actuator Fault"] = "Position Not Homed"
     assert meridian["Detector Distance (mm)"] < 0
     assert meridian["Simulator EBSD Pattern Center Z"] == pytest.approx(pattern_centre_z)
+
+
+def _pattern_centre_after_move(pattern_centre, distance, tilt_deg, new_distance, new_tilt_deg, height_mm):
+    """de_ebsd's ``pattern_center_after_move(..., screen_face_turns="down",
+    screen_height_mm=height_mm)`` (de_ebsd/core/detector_move.py), which Autopilot predicts
+    the pattern centre with; written out here because de-twin does not depend on de_ebsd. The
+    screen's centre sits at ``(x, height)`` from the beam spot and turns about itself, its face
+    down as the sensor tilt grows."""
+    import math
+
+    sign = -1.0  # the face turns down
+    pattern_x, pattern_y, pattern_z = pattern_centre
+    angle, new_angle = math.radians(tilt_deg), math.radians(new_tilt_deg)
+    offset_y = pattern_y - 0.5
+    x = (pattern_z * math.cos(angle) + sign * offset_y * math.sin(angle)) * height_mm
+    height = (offset_y * math.cos(angle) - sign * pattern_z * math.sin(angle)) * height_mm
+    new_x = x + new_distance - distance
+    new_pattern_z = (new_x * math.cos(new_angle) - sign * height * math.sin(new_angle)) / height_mm
+    new_offset_y = (sign * new_x * math.sin(new_angle) + height * math.cos(new_angle)) / height_mm
+    return pattern_x, 0.5 + new_offset_y, new_pattern_z
+
+
+@pytest.mark.parametrize("position_mm", [100.0, 106.0])
+def test_the_followed_pattern_centre_is_the_one_autopilot_predicts(meridian, meridian_server, position_mm):
+    """Autopilot carries a calibrated pattern centre across a move with de_ebsd's formula, the
+    screen's face turning down as the sensor tilt grows; the twin's screen must move the same."""
+    twin = meridian_server.fake.twin
+    meridian["Simulator EBSD Detector Tilt (degrees)"] = 0.0  # the anchor: upright, face level
+    calibrated = (twin.ebsd.pcx, twin.ebsd.pcy, twin.ebsd.pcz)
+    calibrated_distance = meridian["Detector Distance (mm)"]
+    meridian["Camera Position ATM Move To (mm)"] = position_mm
+    meridian["Camera Position Control"] = "Move To"
+    meridian_server.clock.advance(2.0)
+    for tilt_deg in (0.0, 10.0, 20.0):
+        meridian["Sensor Tilt To (deg)"] = tilt_deg
+        meridian["Sensor Tilt Control"] = "Tilt To"
+        meridian_server.clock.advance(10.0)
+        assert meridian["Sensor Tilt (deg)"] == pytest.approx(tilt_deg)
+        distance = meridian["Detector Distance (mm)"]
+        expected = _pattern_centre_after_move(
+            calibrated, calibrated_distance, 0.0, distance, tilt_deg, SENSOR_HEIGHT_MM
+        )
+        followed = (twin.ebsd.pcx, twin.ebsd.pcy, twin.ebsd.pcz)
+        assert followed == pytest.approx(expected, abs=1e-4)
+        assert twin.ebsd.detector_tilt_deg == pytest.approx(-tilt_deg)
 
 
 def test_a_meridian_twin_has_the_actuator_and_its_patterns_follow_it():
