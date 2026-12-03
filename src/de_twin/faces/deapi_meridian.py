@@ -65,11 +65,11 @@ from .meridian import (
     HOME_MM,
     MAXIMUM_TILT_DEG,
     MINIMUM_TILT_DEG,
+    ON_OFF,
     POSITION_CONTROLS,
     TILT_CONTROL_STATUSES,
     TILT_CONTROLS,
     TILT_STEP_LIMITS_DEG,
-    TRUE_FALSE,
     MeridianActuator,
     tilt_insertion_mm,
 )
@@ -255,8 +255,8 @@ class MeridianMixin:
                 )
             )
 
-        def true_false(flag):
-            return lambda: "True" if flag() else "False"
+        def on_off(flag):
+            return lambda: "On" if flag() else "Off"
 
         position_statuses = self._values["camera_position_status"].options
         tilt_range = _range_options(MINIMUM_TILT_DEG, MAXIMUM_TILT_DEG)
@@ -271,24 +271,24 @@ class MeridianMixin:
             ),
             (
                 "Camera Position Ready",
-                true_false(lambda: meridian().position_homed),
+                on_off(lambda: meridian().position_homed),
                 "String",
-                _set_options(TRUE_FALSE),
+                _set_options(ON_OFF),
                 "Advanced",
             ),
             ("Camera Position (mm)", lambda: meridian().position_mm(), "Float", "", "Advanced"),
             (
                 "Camera Position Vertically Aligned",
-                true_false(lambda: meridian().vertically_aligned),
+                on_off(lambda: meridian().vertically_aligned),
                 "String",
-                _set_options(TRUE_FALSE),
+                _set_options(ON_OFF),
                 "Advanced",
             ),
             (
                 "Sensor Tilt Ready",
-                true_false(lambda: meridian().tilt_homed),
+                on_off(lambda: meridian().tilt_homed),
                 "String",
-                _set_options(TRUE_FALSE),
+                _set_options(ON_OFF),
                 "Advanced",
             ),
             # a read-only range (Grabber.cpp:1930)

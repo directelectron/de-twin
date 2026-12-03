@@ -1057,9 +1057,20 @@ def test_a_meridian_has_the_actuator_properties_and_a_tem_camera_does_not(client
     for name in ("Detector Distance (mm)", "Sensor Tilt (deg)", "Camera Position Status"):
         assert meridian.get_property_specifications(name).read_only
     assert meridian["Camera Position Status"] == "Extended"
-    assert meridian["Camera Position Vertically Aligned"] == "True"
+    assert meridian["Camera Position Vertically Aligned"] == "On"
     assert meridian["Camera Position (mm)"] == pytest.approx(100.0)
     assert meridian["Sensor Tilt Control Status"] == "Completed"
+
+
+def test_the_meridian_flags_read_on_and_off_as_deserver_serves_them(meridian):
+    """DE-Server holds the actuator's flags as "True"/"False" (Grabber.cpp:1902, 1909, 1925) but
+    serves them through Property::ToOnOff to any client at command version 2 or later
+    (Camera.cpp:1464-1465, 2585-2591, 2641-2646; Property.cpp:23-31), as deapi is."""
+    for name in ("Camera Position Ready", "Camera Position Vertically Aligned", "Sensor Tilt Ready"):
+        assert meridian[name] == "On"
+        specification = meridian.get_property_specifications(name)
+        assert specification.values == ["On", "Off"]
+        assert specification.current_value == "On"
 
 
 def test_a_meridian_move_passes_through_in_progress(meridian, meridian_server):
@@ -1089,7 +1100,7 @@ def test_a_meridian_move_passes_through_in_progress(meridian, meridian_server):
 def test_the_actuator_faults_read_as_de_server_reports_them(meridian, meridian_server):
     meridian["Simulator Actuator Fault"] = "Position Not Homed"
     assert meridian["Camera Position Status"] == "Not Homed"
-    assert meridian["Camera Position Ready"] == "False"
+    assert meridian["Camera Position Ready"] == "Off"
     meridian["Camera Position Control"] = "Extend"  # refused: DE-Server would ask at the server
     assert meridian["Camera Position Status"] == "Not Homed"
     meridian["Camera Position Control"] = "Rehome"
@@ -1098,10 +1109,10 @@ def test_the_actuator_faults_read_as_de_server_reports_them(meridian, meridian_s
     meridian_server.clock.advance(20.0)
     assert meridian["Camera Position Status"] == "Retracted"
     meridian["Simulator Actuator Fault"] = "Tilt Not Homed"
-    assert meridian["Sensor Tilt Ready"] == "False"
+    assert meridian["Sensor Tilt Ready"] == "Off"
     meridian["Simulator Actuator Fault"] = "Not Vertically Aligned"
-    assert meridian["Camera Position Vertically Aligned"] == "False"
-    assert meridian["Sensor Tilt Ready"] == "True"
+    assert meridian["Camera Position Vertically Aligned"] == "Off"
+    assert meridian["Sensor Tilt Ready"] == "On"
 
 
 def test_the_pattern_centre_follows_the_meridian(meridian, meridian_server):
@@ -1276,7 +1287,7 @@ def test_actuator_writes_are_refused_while_the_camera_acquires(meridian, meridia
         assert meridian["Camera Position ATM Move To (mm)"] == 0.0
         assert meridian["Sensor Tilt Control Status"] == "Completed"
         meridian["Simulator Actuator Fault"] = "Not Vertically Aligned"  # the twin's own: allowed
-        assert meridian["Camera Position Vertically Aligned"] == "False"
+        assert meridian["Camera Position Vertically Aligned"] == "Off"
     finally:
         meridian_server.fake.stop()  # not over UDP: its port may be taken while the suite runs
         deadline = time.time() + 5

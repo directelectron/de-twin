@@ -45,7 +45,10 @@ POSITION_CONTROLS = ("", "Extend", "Move To", "Middle", "Retract", "Step In", "S
 TILT_CONTROLS = ("", "Minimum", "Maximum", "Tilt Up", "Tilt Down", "Tilt To", "Stop", "Rehome")
 TILT_CONTROL_STATUSES = ("Stopped", "Completed", "In Progress")
 #: ``Camera Position Ready``, ``Sensor Tilt Ready`` and ``Camera Position Vertically Aligned``.
-TRUE_FALSE = ("True", "False")
+#: DE-Server holds them as "True"/"False" (Grabber.cpp:1902, 1909, 1925) but serves every value
+#: through Property::ToOnOff to a client at command version 2 or later, as deapi is
+#: (Camera.cpp:1464-1465, 2589, 2641-2646; Property.cpp:23-31): on the wire they are On/Off.
+ON_OFF = ("On", "Off")
 
 #: Insertion, millimetres. Home, and the limit every insertion property is held to
 #: (ZaberActuator.h: m_atmHomePosMM, ATM_MAX_EXT_POSITION_MM; Grabber.cpp:1904-1911).
