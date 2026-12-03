@@ -12,7 +12,7 @@ pytestmark = pytest.mark.deapi
 
 from de_twin.clock import Clock
 from de_twin.column import Column
-from de_twin.faces.deapi_protocol import TEMPERATURE_PROP
+from de_twin.faces.deapi_protocol import TEMPERATURE_PROP, _property_key
 from de_twin.faces.deapi_request import request_from_properties
 from de_twin.faces.deapi_server import TwinDeapiServer
 from de_twin.holder import NoHolder
@@ -600,3 +600,83 @@ def test_an_xy_array_is_acknowledged_once_its_positions_are_in(client, twin):
 def test_a_frame_rate_beyond_the_camera_is_clamped(client):
     client["Frames Per Second"] = 1.0e6
     assert client["Frames Per Second"] == pytest.approx(10 / 0.001)  # the stub's 1 ms full frame, x10
+
+
+# ── the in-situ modes: Intervals, and Continuous with a pre-record ────────────
+
+
+def _wait_idle(client, timeout=30.0):
+    deadline = time.time() + timeout
+    while client.acquiring and time.time() < deadline:
+        time.sleep(0.01)
+    assert not client.acquiring
+
+
+def test_the_in_situ_modes_and_their_properties_are_offered(client):
+    spec = client.get_property_spec("Exposure Mode")
+    # The simulated server puts the option list in the category slot.
+    assert "Intervals" in str(spec) and "Continuous" in str(spec)
+    assert float(client["Interval Time (seconds)"]) == 4.0
+    assert float(client["In Situ - Pre-Record Duration Max (seconds)"]) == 15.0
+    assert float(client["In Situ - Pre-Record Duration (seconds)"]) == 0.0
+
+
+def test_intervals_starts_each_exposure_one_interval_after_the_last(client, server, monkeypatch):
+    # The twin's own range starts at DE-Server's 4 s; a short interval keeps the test quick.
+    client["Frame Count"] = 1
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "0.3"
+    started = time.time()
+    client.start_acquisition(3)
+    _wait_idle(client)
+    took = time.time() - started
+    assert took == pytest.approx(0.6, abs=0.25)
+    assert server.fake._acq.count == 3
+
+
+def test_a_stop_between_intervals_ends_at_once(client, server):
+    client["Frame Count"] = 1
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "30"
+    client.start_acquisition(5)
+    time.sleep(0.2)
+    started = time.time()
+    assert client.stop_acquisition()
+    _wait_idle(client, 5)
+    assert time.time() - started < 1.0
+
+
+def _continuous(client, pre_record_s):
+    client["Frames Per Second"] = 100
+    client["Exposure Mode"] = "Continuous"
+    client["Exposure Time (seconds)"] = 7200
+    client["In Situ - Pre-Record Duration (seconds)"] = pre_record_s
+
+
+def test_a_manual_movie_save_in_continuous_starts_from_the_pre_record(client, server):
+    _continuous(client, 2.0)
+    client.start_acquisition(1)
+    time.sleep(0.5)
+    acquisition = server.fake._acq
+    before = acquisition.count
+    assert client.start_manual_movie_saving()
+    assert client.stop_manual_movie_saving()
+    written = int(client["Autosave Movie Frames Written"])
+    # Every frame so far is inside the 2 s (200-frame) pre-record when the save starts.
+    assert written >= min(before, 200)
+    assert client.stop_acquisition()
+    _wait_idle(client)
+
+
+def test_without_a_pre_record_a_manual_save_starts_at_the_press(client, server):
+    _continuous(client, 0.0)
+    client.start_acquisition(1)
+    time.sleep(0.3)
+    assert client.start_manual_movie_saving()
+    time.sleep(0.2)
+    assert client.stop_manual_movie_saving()
+    acquisition = server.fake._acq
+    assert acquisition.saving_from >= 1
+    assert int(client["Autosave Movie Frames Written"]) == acquisition.saving_to - acquisition.saving_from
+    assert client.stop_acquisition()
+    _wait_idle(client)

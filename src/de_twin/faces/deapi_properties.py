@@ -12,6 +12,12 @@ from .deapi_protocol import (
     _PROJECT_NAMES,
     DEFAULT_EXPOSURE_S,
     EBSD_PROPERTIES,
+    INTERVAL_TIME_PROPERTY,
+    INTERVAL_TIME_RANGE,
+    MOVIE_FRAMES_WRITTEN_PROPERTY,
+    PRE_RECORD_LIMIT_S,
+    PRE_RECORD_MAX_PROPERTY,
+    PRE_RECORD_PROPERTY,
     TEMPERATURE_PROP,
     _property_key,
     _to_bool,
@@ -49,7 +55,8 @@ class PropertiesMixin:
             v[f"hardware_roi_size_{axis}"]._value = str(n)
             v[f"hardware_roi_size_{axis}"].options = f"1.0, {float(n)}, '1 - {n}'"
             v[f"hardware_roi_offset_{axis}"].options = f"0.0, {float(n - 1)}, '0 - {n - 1}'"
-        v["exposure_mode"].options = "'Dark', 'Gain', 'Normal*', 'Trial', 'Vacuum'"
+        v["exposure_mode"].options = "'Dark', 'Gain', 'Normal*', 'Trial', 'Vacuum', 'Intervals', 'Continuous'"
+        self._install_in_situ_properties()
         # hardware binning: X also sets Y (deapi's set_also passes a sympy float that its
         # own Set check then rejects, so the coupling is done here)
         self._hw_bin = [1, 1]
@@ -196,6 +203,35 @@ class PropertiesMixin:
         self._install_ebsd_properties()
         self._install_instrument_properties()
         self.virtual_masks = [np.ones((self._image_shape()), np.int8) for _ in range(5)]
+
+    def _install_in_situ_properties(self) -> None:
+        """Intervals' interval, Continuous' pre-record, and what a manual movie save wrote."""
+        low, high = INTERVAL_TIME_RANGE
+        self._plain(
+            INTERVAL_TIME_PROPERTY,
+            low,
+            "Float",
+            value_type="Range",
+            options=f"{low}, {high}, '{low:g} - {high:g}'",
+            category="Basic",
+        )
+        self._plain(
+            PRE_RECORD_PROPERTY,
+            0.0,
+            "Float",
+            value_type="Range",
+            options=f"0.0, {PRE_RECORD_LIMIT_S}, '0 - {PRE_RECORD_LIMIT_S:g}'",
+            category="Basic",
+        )
+        self._put(DynamicProperty(PRE_RECORD_MAX_PROPERTY, lambda: PRE_RECORD_LIMIT_S, data_type="Float"))
+        self._put(
+            DynamicProperty(
+                MOVIE_FRAMES_WRITTEN_PROPERTY,
+                lambda: self._acq.movie_written if self._acq is not None else 0,
+                data_type="Integer",
+                category="Basic",
+            )
+        )
 
     def _install_ebsd_properties(self) -> None:
         """``Simulator EBSD ...``: the twin's EBSD geometry (``DigitalTwin.configure_ebsd``), so a

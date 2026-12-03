@@ -14,7 +14,13 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ..state import AcquisitionRequest, ExposureMode
-from .deapi_protocol import GPU_BUFFER_FRAMES, GPU_PUBLISH_S, PIXEL_DTYPES
+from .deapi_protocol import (
+    GPU_BUFFER_FRAMES,
+    GPU_PUBLISH_S,
+    INTERVAL_TIME_PROPERTY,
+    PIXEL_DTYPES,
+    PRE_RECORD_PROPERTY,
+)
 from .deapi_request import (
     _CoilTimeline,
     camera_in_scan,
@@ -89,6 +95,17 @@ class _Acquisition:
             nx, ny = scan.size
             self.virtual = np.zeros((5, ny, nx), np.float64)
         self._server = server
+        mode = request.exposure_mode
+        #: Intervals: each exposure starts this long after the one before (Camera.cpp:3210-3243).
+        self.interval_s = float(server[INTERVAL_TIME_PROPERTY]) if mode == ExposureMode.INTERVALS else 0.0
+        #: Continuous keeps this many of its newest frames for a manual movie save to start from
+        #: (ProcessorSaving.cpp:727-783); any other mode saves from the frame the save starts on.
+        fps = 1.0 / max(float(request.frame_time_s), 1e-9)
+        pre_record_s = float(server[PRE_RECORD_PROPERTY] or 0) if mode == ExposureMode.CONTINUOUS else 0.0
+        self.pre_record_frames = round(pre_record_s * fps)
+        #: The frames a manual movie save covers: from, and up to (None while it goes on).
+        self.saving_from: int | None = None
+        self.saving_to: int | None = None
         self.thread = threading.Thread(target=self._run, name="TwinFakeServer-acq", daemon=True)
 
     def start(self) -> _Acquisition:
@@ -98,6 +115,24 @@ class _Acquisition:
     @property
     def running(self) -> bool:
         return self.thread.is_alive()
+
+    def manual_movie(self, start: bool) -> None:
+        """A client's manual movie save, started or stopped mid-acquisition. Started in
+        Continuous with a pre-record, it covers the pre-recorded frames as well."""
+        with self.cond:
+            if start and (self.saving_from is None or self.saving_to is not None):
+                self.saving_from = max(0, self.count - min(self.count, self.pre_record_frames))
+                self.saving_to = None
+            elif not start and self.saving_from is not None and self.saving_to is None:
+                self.saving_to = self.count
+
+    @property
+    def movie_written(self) -> int:
+        """The frames a manual movie save has covered so far (the twin writes no file)."""
+        with self.cond:
+            if self.saving_from is None:
+                return 0
+            return (self.count if self.saving_to is None else self.saving_to) - self.saving_from
 
     def _prepare_references(self) -> None:
         """Pick up (or measure) dark/gain references like DE-Server's RefFinder."""
@@ -129,6 +164,12 @@ class _Acquisition:
             self._prepare_references()
             for a in itertools.count() if self.continuous else range(self.n_acq):
                 self.index = a
+                if self.interval_s and a:
+                    # Each exposure stands alone, and starts one interval after the last began.
+                    if self.stop.wait(max(0.0, self.started + a * self.interval_s - time.time())):
+                        break
+                    with self.cond:
+                        self.sum = None
                 if self.continuous and a:
                     with self.cond:
                         self.sum = None  # the sum is per repetition, like one live buffer
@@ -161,6 +202,8 @@ class _Acquisition:
             log.error("twin acquisition failed:\n%s", traceback.format_exc())
         finally:
             with self.cond:
+                if self.saving_from is not None and self.saving_to is None:
+                    self.saving_to = self.count
                 self.done = True
                 self.cond.notify_all()
 

@@ -32,6 +32,12 @@ twin clock/holder read-outs and DE-Server's read-only ``Instrument ...``
 properties mirroring the column (``Instrument Stage Position X (micrometers)``,
 ``Instrument Project Magnification``, ``Instrument Metadata``, ...).
 
+The in-situ modes, as an In Situ license gives them: ``Exposure Mode`` Intervals starts each
+exposure ``Interval Time (seconds)`` after the one before, and Continuous keeps ``In Situ -
+Pre-Record Duration (seconds)`` of its newest frames, so a manual movie save (the UDP words
+``ManualMovieStart`` / ``ManualMovieStop``) covers them too. The twin writes no file: ``Autosave
+Movie Frames Written`` counts the frames the save covered.
+
 Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),
 ``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),
 ``GET_PROPERTY_SPECIFICATIONS`` (35) and ``GET_GPU_FRAMES`` (44): the twin's frames in
@@ -72,6 +78,8 @@ from .deapi_properties import PropertiesMixin
 from .deapi_protocol import (
     GET_GPU_FRAMES,
     GET_PROPERTY_SPECIFICATIONS,
+    MANUAL_MOVIE_START,
+    MANUAL_MOVIE_STOP,
     SET_HW_ROI,
     SET_SCAN_ROI,
     SET_SCAN_SIZE,
@@ -185,6 +193,12 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
     def stop(self):
         if self._acq is not None:
             self._acq.stop.set()
+
+    def manual_movie(self, start: bool) -> None:
+        """A manual movie save started or stopped (the UDP control words, Server.cpp:241-256):
+        only an acquisition that is running has one."""
+        if self._acq is not None and self._acq.running:
+            self._acq.manual_movie(start)
 
     # ------------------------------------------------------------ commands
     def _ack(self, command, *values, error: bool = False):
@@ -385,6 +399,11 @@ class TwinDeapiServer:
                 try:
                     message, addr = udp.recvfrom(64)
                 except (TimeoutError, OSError):
+                    continue
+                if MANUAL_MOVIE_START in message or MANUAL_MOVIE_STOP in message:
+                    start = MANUAL_MOVIE_START in message
+                    self.fake.manual_movie(start)
+                    udp.sendto(MANUAL_MOVIE_START if start else MANUAL_MOVIE_STOP, addr)
                     continue
                 if message.startswith(b"PyClientStopAcq"):
                     self.fake.stop()
