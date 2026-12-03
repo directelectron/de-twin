@@ -163,6 +163,27 @@ class TwinFakeServer(  # type: ignore[misc,valid-type]
         self._install_meridian(actuator)
         self._install_reference_reports()
 
+    # ------------------------------------------------------------ listing
+    #: The category DE-Server lists only to its own GUI: a socket client asking for the
+    #: property names gets the rest (Server.cpp:876 processes it with isGui=false, and
+    #: PropertyCollection::GetNames lists an Engineering property only for eng or "all",
+    #: Property.cpp:659-663). A read by name answers whatever the category
+    #: (Camera::GetProperty, Camera.cpp:1451-1479), and so does the face's.
+    UNLISTED_CATEGORY = "Engineering"
+
+    def _fake_list_properties(self, command):
+        acknowledge = pb.DEPacket()
+        acknowledge.type = pb.DEPacket.P_ACKNOWLEDGE
+        ack = acknowledge.acknowledge.add()
+        ack.command_id = command.command[0].command_id
+        for prop in self._values.values():
+            if getattr(prop, "category", None) == self.UNLISTED_CATEGORY:
+                continue
+            name = ack.parameter.add()
+            name.type = pb.AnyParameter.P_STRING
+            name.p_string = prop.name
+        return (acknowledge,)
+
     # ------------------------------------------------------------ socket
     @property
     def socket(self):

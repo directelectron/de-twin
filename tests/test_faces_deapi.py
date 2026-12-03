@@ -1006,9 +1006,15 @@ ACTUATOR_PROPERTIES = {
     "Sensor Tilt Step Size (deg)",
     "Sensor Tilt Control",
     "Sensor Tilt Control Status",
-    "Electron Beam Axis (mm)",
     "Detector Distance (mm)",
     "Simulator Actuator Fault",
+}
+#: Engineering: DE-Server lists them to its GUI only, and answers a read by name.
+ENGINEERING_PROPERTIES = {
+    "Camera Position Boundary (mm)",
+    "Sensor Tilt Minimum (deg)",
+    "Sensor Tilt Maximum (deg)",
+    "Electron Beam Axis (mm)",
 }
 
 
@@ -1030,6 +1036,18 @@ def meridian(meridian_server):
     c.connect(port=meridian_server.port)
     yield c
     c.disconnect()
+
+
+def test_engineering_properties_are_not_listed_to_a_client_but_answer_by_name(meridian):
+    """As DE-Server: Server.cpp:876 (isGui=false), Property.cpp:659-663, Camera.cpp:1451-1479."""
+    listed = set(meridian.list_properties())
+    assert not ENGINEERING_PROPERTIES & listed
+    assert meridian["Camera Position Boundary (mm)"] == pytest.approx(80.0)
+    assert meridian["Sensor Tilt Maximum (deg)"] == pytest.approx(89.6998)
+    assert meridian["Sensor Tilt Minimum (deg)"] == pytest.approx(0.0)
+    assert meridian["Electron Beam Axis (mm)"] > 0
+    # the connection is still good after them
+    assert meridian["Camera Position Ready"] == "On"
 
 
 def test_a_meridian_has_the_actuator_properties_and_a_tem_camera_does_not(client, meridian):
