@@ -1231,7 +1231,7 @@ def test_actuator_writes_are_refused_while_the_camera_acquires(meridian, meridia
         meridian["Simulator Actuator Fault"] = "Not Vertically Aligned"  # the twin's own: allowed
         assert meridian["Camera Position Vertically Aligned"] == "False"
     finally:
-        meridian.stop_acquisition()
+        meridian_server.fake.stop()  # not over UDP: its port may be taken while the suite runs
         deadline = time.time() + 5
         while meridian.acquiring and time.time() < deadline:
             time.sleep(0.01)
