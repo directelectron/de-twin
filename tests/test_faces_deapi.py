@@ -12,7 +12,7 @@ pytestmark = pytest.mark.deapi
 
 from de_twin.clock import Clock
 from de_twin.column import Column
-from de_twin.faces.deapi_protocol import TEMPERATURE_PROP
+from de_twin.faces.deapi_protocol import TEMPERATURE_PROP, _property_key
 from de_twin.faces.deapi_request import request_from_properties
 from de_twin.faces.deapi_server import TwinDeapiServer
 from de_twin.holder import NoHolder
@@ -44,6 +44,8 @@ class StubTwin:
         self.holder = NoHolder(clock=self.clock)
         self.requests = []
         self.specimen_name = None
+        #: Seconds each frame takes, for a test that needs an exposure to last.
+        self.frame_delay_s = 0.0
 
     def set_specimen(self, name):
         self.specimen_name = name
@@ -55,6 +57,8 @@ class StubTwin:
         for i in range(request.total_frames):
             if stop is not None and stop.is_set():
                 return
+            if self.frame_delay_s:
+                time.sleep(self.frame_delay_s)
             state = self.column.state()
             blanked = not request.beam_reaches_detector or state.beam_blanked
             frame = 100.0 + rng.normal(0, 2, (h, w))
@@ -600,3 +604,228 @@ def test_an_xy_array_is_acknowledged_once_its_positions_are_in(client, twin):
 def test_a_frame_rate_beyond_the_camera_is_clamped(client):
     client["Frames Per Second"] = 1.0e6
     assert client["Frames Per Second"] == pytest.approx(10 / 0.001)  # the stub's 1 ms full frame, x10
+
+
+# ── the in-situ modes: Intervals, and Continuous with a pre-record ────────────
+
+
+def _wait_idle(client, timeout=30.0):
+    deadline = time.time() + timeout
+    while client.acquiring and time.time() < deadline:
+        time.sleep(0.01)
+    assert not client.acquiring
+
+
+def test_the_in_situ_modes_and_their_properties_are_offered(client):
+    spec = client.get_property_spec("Exposure Mode")
+    # The simulated server puts the option list in the category slot.
+    assert "Intervals" in str(spec) and "Continuous" in str(spec)
+    assert float(client["Interval Time (seconds)"]) == 4.0
+    assert float(client["In Situ - Pre-Record Duration Max (seconds)"]) == 15.0
+    assert float(client["In Situ - Pre-Record Duration (seconds)"]) == 0.0
+
+
+def test_intervals_waits_out_the_interval_after_every_exposure_the_last_one_too(client, server):
+    # The twin's own range starts at DE-Server's 4 s; a short interval keeps the test quick.
+    client["Frame Count"] = 1
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "0.3"
+    started = time.time()
+    client.start_acquisition(3)
+    _wait_idle(client)
+    took = time.time() - started
+    # Three intervals, not two: DE-Server waits after the last exposure as well.
+    assert took == pytest.approx(0.9, abs=0.25)
+    assert server.fake._acq.count == 3
+
+
+def test_a_stop_between_intervals_ends_at_once(client, server):
+    client["Frame Count"] = 1
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "30"
+    client.start_acquisition(5)
+    time.sleep(0.2)
+    started = time.time()
+    assert client.stop_acquisition()
+    _wait_idle(client, 5)
+    assert time.time() - started < 1.0
+
+
+def _continuous(client, pre_record_s):
+    client["Frames Per Second"] = 100
+    client["Exposure Mode"] = "Continuous"
+    client["Exposure Time (seconds)"] = 7200
+    client["In Situ - Pre-Record Duration (seconds)"] = pre_record_s
+
+
+def test_a_manual_movie_save_in_continuous_starts_from_the_pre_record(client, server):
+    _continuous(client, 2.0)
+    client.start_acquisition(1)
+    time.sleep(0.5)
+    acquisition = server.fake._acq
+    before = acquisition.count
+    assert client.start_manual_movie_saving()
+    assert client.stop_manual_movie_saving()
+    written = int(client["Autosave Movie Frames Written"])
+    # Every frame so far is inside the 2 s (200-frame) pre-record when the save starts.
+    assert written >= min(before, 200)
+    assert client.stop_acquisition()
+    _wait_idle(client)
+
+
+def test_without_a_pre_record_a_manual_save_starts_at_the_press(client, server):
+    _continuous(client, 0.0)
+    client.start_acquisition(1)
+    time.sleep(0.3)
+    assert client.start_manual_movie_saving()
+    time.sleep(0.2)
+    assert client.stop_manual_movie_saving()
+    acquisition = server.fake._acq
+    assert acquisition.saving_from >= 1
+    assert int(client["Autosave Movie Frames Written"]) == acquisition.saving_to - acquisition.saving_from
+    assert client.stop_acquisition()
+    _wait_idle(client)
+
+
+def test_a_stop_in_intervals_lets_the_exposure_under_way_finish(client, server):
+    client["Frame Count"] = 5
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "30"
+    client.start_acquisition(3)
+    time.sleep(0.2)
+    assert client.stop_acquisition()
+    _wait_idle(client, 5)
+    assert server.fake._acq.count == 5  # the whole first exposure, and no second
+
+
+def test_a_manual_stop_sent_while_idle_stays_pending_and_ends_the_next_movie(client, server):
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+    assert client.stop_manual_movie_saving()
+    assert client["Simulator Manual Movie Saving"] == "Stop"
+    client["Frame Count"] = 3
+    client["Autosave Movie"] = "On"
+    client.start_acquisition(1)
+    _wait_idle(client)
+    acquisition = server.fake._acq
+    assert (acquisition.saving_from, acquisition.saving_to) == (0, 0)  # ended at its first frame
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+
+
+def test_a_manual_start_sent_while_idle_saves_the_next_movie(client, server):
+    assert client.start_manual_movie_saving()
+    client["Frame Count"] = 3
+    client.start_acquisition(1)
+    _wait_idle(client)
+    assert server.fake._acq.saving_from == 0
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+
+
+def test_an_intervals_acquisition_leaves_no_manual_word_pending(client, server):
+    assert client.start_manual_movie_saving()
+    client["Frame Count"] = 1
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "0.05"
+    client.start_acquisition(2)
+    _wait_idle(client)
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+
+
+def test_a_stop_in_intervals_reads_stopped_at_once_while_the_exposure_finishes(client, server, twin):
+    twin.frame_delay_s = 0.05
+    client["Frame Count"] = 20  # a 1 s exposure
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "30"
+    client.start_acquisition(3)
+    time.sleep(0.2)
+    assert client["Remaining Number of Acquisitions"] == 1  # one acquisition, the series
+    assert client.stop_acquisition()
+    # Stopped at once (Camera.cpp:3383), the loop not yet ended (Camera.cpp:3246).
+    assert client["Acquisition Status"] == "Stopped"
+    assert client["Remaining Number of Acquisitions"] == 1
+    deadline = time.time() + 5
+    while client["Remaining Number of Acquisitions"] != 0 and time.time() < deadline:
+        time.sleep(0.02)
+    assert client["Remaining Number of Acquisitions"] == 0
+    assert server.fake._acq.count == 20
+
+
+def _echoes(port):
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+        udp.settimeout(2.0)
+        udp.sendto(b"PyClientManualMovieStart", ("127.0.0.1", port))
+        return udp.recv(64) == b"ManualMovieStart"
+
+
+def test_a_pinned_port_udp_cannot_have_is_refused_loudly(twin):
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as taken:
+        taken.bind(("127.0.0.1", 0))
+        port = taken.getsockname()[1]
+        with pytest.raises(OSError):
+            TwinDeapiServer(twin, port=port, pace=False).start()
+
+
+def test_an_ephemeral_port_taken_for_udp_is_passed_over_beside_another_twin(twin, monkeypatch):
+    first = TwinDeapiServer(StubTwin(), port=0, pace=False).start()
+    try:
+        bind = TwinDeapiServer._bind_udp
+        refused = []
+
+        def taken_once(self, port):
+            if not refused:
+                refused.append(port)
+                raise OSError("taken for UDP")
+            return bind(self, port)
+
+        monkeypatch.setattr(TwinDeapiServer, "_bind_udp", taken_once)
+        second = TwinDeapiServer(twin, port=0, pace=False).start()
+        try:
+            assert refused and second.port != refused[0]
+            assert _echoes(first.port) and _echoes(second.port)
+        finally:
+            second.stop()
+    finally:
+        first.stop()
+
+
+def test_an_ephemeral_port_is_chosen_where_udp_may_listen(twin, monkeypatch):
+    """Windows keeps ranges of ports from UDP that TCP may still have (Hyper-V's
+    excluded ranges); a port picked for TCP first can land in one, and so can
+    every port after it. A port UDP chose is one UDP may have."""
+    bind = TwinDeapiServer._bind_udp
+
+    def excluded(self, port):
+        if port != 0:
+            raise OSError(10013, "excluded for UDP")
+        return bind(self, port)
+
+    monkeypatch.setattr(TwinDeapiServer, "_bind_udp", excluded)
+    server = TwinDeapiServer(twin, port=0, pace=False).start()
+    try:
+        assert _echoes(server.port)
+    finally:
+        server.stop()
+
+
+def test_a_port_tcp_may_not_have_is_passed_over_too(twin, monkeypatch):
+    """Windows keeps ranges from TCP as well, and the system hands UDP its
+    ports in order too: a block of refusals is left behind, not retried in."""
+    bind = TwinDeapiServer._bind_tcp
+    refused = []
+
+    def excluded(self, port):
+        if len(refused) < 30:
+            refused.append(port)
+            raise OSError(10013, "excluded for TCP")
+        return bind(self, port)
+
+    monkeypatch.setattr(TwinDeapiServer, "_bind_tcp", excluded)
+    server = TwinDeapiServer(twin, port=0, pace=False).start()
+    try:
+        assert len(refused) == 30 and server.port not in refused
+        assert _echoes(server.port)
+    finally:
+        server.stop()

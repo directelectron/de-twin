@@ -15,6 +15,8 @@ EXPOSURE_MODES = {
     "normal": ExposureMode.NORMAL,
     "raw": ExposureMode.RAW,
     "vacuum": ExposureMode.VACUUM,
+    "intervals": ExposureMode.INTERVALS,
+    "continuous": ExposureMode.CONTINUOUS,
 }
 PIXEL_DTYPES = {1: np.uint8, 5: np.uint16, 13: np.float32}
 
@@ -32,6 +34,28 @@ GPU_BUFFER_FRAMES = 64
 GPU_PUBLISH_S = 0.02
 
 TEMPERATURE_PROP = "Simulator Virtual Specimen Temperature (C)"
+
+# DE-Server's in-situ modes (the twin is licensed for In Situ, Camera.cpp:937-945).
+#: The time from one Intervals exposure's start to the next one's (Camera.cpp:939, a range of
+#: 4 s to 10^6 s; DE-Server registers it at 2 s, below its own minimum, so the twin starts at 4).
+INTERVAL_TIME_PROPERTY = "Interval Time (seconds)"
+INTERVAL_TIME_RANGE = (4.0, 1_000_000.0)
+#: How much of a Continuous acquisition is kept from before a manual movie save starts
+#: (ProcProp.cpp:173, 0 by default, Processor.h:1439), and its ceiling: DE-Server works the
+#: maximum out from its movie buffers and never lets it past 15 s (Processor.cpp:2512-2516,
+#: Processor.h:1447). The twin keeps the ceiling.
+PRE_RECORD_PROPERTY = "In Situ - Pre-Record Duration (seconds)"
+PRE_RECORD_MAX_PROPERTY = "In Situ - Pre-Record Duration Max (seconds)"
+PRE_RECORD_LIMIT_S = 15.0
+#: The movie frames a manual save has written, as DE-Server reports its autosave.
+MOVIE_FRAMES_WRITTEN_PROPERTY = "Autosave Movie Frames Written"
+MOVIE_PATH_PROPERTY = "Autosave Movie Frames File Path"
+#: The twin's own: the manual movie word DE-Server would hold pending (Idle, Start, Stop).
+MANUAL_MOVIE_PENDING_PROPERTY = "Simulator Manual Movie Saving"
+#: The UDP control words a client sends to start and stop a manual movie save during an
+#: acquisition (Server.cpp:241-256; deapi's ``start_manual_movie_saving``), each echoed back.
+MANUAL_MOVIE_START = b"ManualMovieStart"
+MANUAL_MOVIE_STOP = b"ManualMovieStop"
 
 #: ``Simulator EBSD <label>`` deapi properties -> EbsdGeometry fields.
 EBSD_PROPERTIES = {

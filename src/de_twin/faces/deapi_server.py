@@ -32,6 +32,20 @@ twin clock/holder read-outs and DE-Server's read-only ``Instrument ...``
 properties mirroring the column (``Instrument Stage Position X (micrometers)``,
 ``Instrument Project Magnification``, ``Instrument Metadata``, ...).
 
+The in-situ modes, as an In Situ license gives them: ``Exposure Mode`` Intervals starts each
+exposure ``Interval Time (seconds)`` after the one before and waits the interval out after the
+last one too; a stop lets the exposure under way finish and ends a wait at once. Continuous
+keeps ``In Situ - Pre-Record Duration (seconds)`` of its newest frames, so a manual movie save
+(the UDP words ``ManualMovieStart`` / ``ManualMovieStop``) covers them too. A word is pending
+until a frame takes it up, across acquisitions, as DE-Server keeps it: a start only when the
+movie is not being saved, a stop only when it is (``Simulator Manual Movie Saving`` shows it).
+
+Simplifications: the twin writes no file, so ``Autosave Movie Frames Written`` counts the frames
+a save covered and ``Autosave Movie Frames File Path`` stays empty; the pre-record maximum is
+DE-Server's 15 s ceiling, not worked out from buffers and the readout; Intervals takes up no
+manual word mid-series. As on DE-Server, a stop reads Stopped at once while an Intervals
+exposure finishes, and Remaining Number of Acquisitions reads 1 until the loop has ended.
+
 Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),
 ``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),
 ``GET_PROPERTY_SPECIFICATIONS`` (35) and ``GET_GPU_FRAMES`` (44): the twin's frames in
@@ -57,6 +71,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import random
 import socket as _socketmod
 import struct
 import sys
@@ -72,6 +87,8 @@ from .deapi_properties import PropertiesMixin
 from .deapi_protocol import (
     GET_GPU_FRAMES,
     GET_PROPERTY_SPECIFICATIONS,
+    MANUAL_MOVIE_START,
+    MANUAL_MOVIE_STOP,
     SET_HW_ROI,
     SET_SCAN_ROI,
     SET_SCAN_SIZE,
@@ -171,20 +188,39 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
     # ------------------------------------------------------------ status
     @property
     def acquisition_status(self):
-        return "Acquiring" if (self._acq is not None and self._acq.running) else "Idle"
+        """Acquiring while it runs; Stopped from the moment a stop is asked, as DE-Server
+        sets it before an Intervals exposure under way has finished (Camera.cpp:3376-3383)."""
+        a = self._acq
+        if a is None or not a.running:
+            return "Idle"
+        return "Stopped" if a.stop.is_set() else "Acquiring"
 
     @property
     def remaining_number_of_acquisitions(self):
+        """0 only once the acquisition loop has ended (Camera.cpp:3246). DE-Server runs a
+        whole Intervals series as one acquisition and reads 1 throughout it
+        (Camera.cpp:3441-3444)."""
         a = self._acq
         if a is None or not a.running:
             return 0
-        if a.continuous:
-            return 1  # until stopped
-        return max(0, a.n_acq - a.index)
+        if a.continuous or a.interval_s:
+            return 1
+        return max(1, a.n_acq - a.index)
 
     def stop(self):
         if self._acq is not None:
             self._acq.stop.set()
+
+    #: The manual movie word waiting for a frame to act on, as DE-Server keeps it
+    #: (``m_manualMovieSaving``, Processor.h:1364): "start", "stop" or None (IDLE). It is
+    #: set whether or not an acquisition runs (Processor.cpp:3850-3854) and kept across
+    #: acquisitions until a frame takes it up.
+    manual_movie_pending: str | None = None
+
+    def manual_movie(self, start: bool) -> None:
+        """A manual movie save started or stopped (the UDP control words, Server.cpp:241-256):
+        pending until a frame takes it up (`_Acquisition.take_up_manual_movie`)."""
+        self.manual_movie_pending = "start" if start else "stop"
 
     # ------------------------------------------------------------ commands
     def _ack(self, command, *values, error: bool = False):
@@ -306,6 +342,10 @@ def make_factory(twin, *, pace: bool = True):
     return factory
 
 
+#: Windows' dynamic port range, where a port the twin picks itself is looked for.
+DYNAMIC_PORTS = (49152, 65535)
+
+
 class TwinDeapiServer:
     """The deapi protocol on a TCP port (plus the UDP stop listener), for one twin.
 
@@ -322,6 +362,7 @@ class TwinDeapiServer:
         self.fake = TwinFakeServer(twin=twin, pace=pace)
         self._stop = threading.Event()
         self._tcp: _socketmod.socket | None = None
+        self._udp: _socketmod.socket | None = None
         self._threads: list[threading.Thread] = []
 
     @property
@@ -329,14 +370,42 @@ class TwinDeapiServer:
         """The bound TCP port (cached at `start`: the socket may be closed by now)."""
         return self._port
 
+    #: How many ports are tried for one free for TCP and UDP both.
+    PORT_TRIES = 200
+
     def start(self) -> TwinDeapiServer:
-        tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
-        tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
-        tcp.bind((self.host, self._requested_port))
+        """Listen for TCP and UDP on the SAME port, as DE-Server does: a client sends its
+        stop and manual save words by UDP to the port it dialled. With no port asked for,
+        UDP chooses it and TCP takes the same number: Windows keeps ranges of ports from
+        UDP that TCP may still have (Hyper-V's excluded ranges), and the system hands TCP
+        its ports in order, so a TCP-first choice can land in one and stay there. A port
+        asked for by number that either cannot have is an error, not a warning: the
+        camera would never stop."""
+        failure: OSError | None = None
+        for attempt in range(self.PORT_TRIES if self._requested_port == 0 else 1):
+            # The system's own choice first; after a refusal, anywhere in the dynamic
+            # range, so a whole excluded block is left behind rather than walked.
+            asked = self._requested_port or (0 if attempt == 0 else random.randint(*DYNAMIC_PORTS))
+            try:
+                udp = self._bind_udp(asked)
+            except OSError as e:
+                failure = e
+                continue
+            port = int(udp.getsockname()[1])
+            try:
+                tcp = self._bind_tcp(port)
+            except OSError as e:
+                udp.close()
+                failure = e
+                continue
+            break
+        else:
+            raise OSError(f"no port free for both TCP and UDP on {self.host}: {failure}")
         tcp.listen()
         tcp.settimeout(0.25)
-        self._port = int(tcp.getsockname()[1])
+        self._port = port
         self._tcp = tcp
+        self._udp = udp
         for target in (self._accept_loop, self._udp_loop):
             t = threading.Thread(target=target, daemon=True, name=f"TwinDeapi-{target.__name__}")
             t.start()
@@ -373,18 +442,37 @@ class TwinDeapiServer:
     def __exit__(self, *exc):
         self.stop()
 
+    def _bind_tcp(self, port: int):
+        tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
+        tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
+        try:
+            tcp.bind((self.host, port))
+        except OSError:
+            tcp.close()
+            raise
+        return tcp
+
+    def _bind_udp(self, port: int):
+        udp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_DGRAM)
+        try:
+            udp.bind((self.host, port))
+        except OSError:
+            udp.close()
+            raise
+        udp.settimeout(0.25)
+        return udp
+
     def _udp_loop(self) -> None:
-        with _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_DGRAM) as udp:
-            try:
-                udp.bind((self.host, self.port))
-            except OSError as e:
-                log.warning("stop_acquisition will not be answered (UDP %d: %s)", self.port, e)
-                return
-            udp.settimeout(0.25)
+        with self._udp as udp:
             while not self._stop.is_set():
                 try:
                     message, addr = udp.recvfrom(64)
                 except (TimeoutError, OSError):
+                    continue
+                if MANUAL_MOVIE_START in message or MANUAL_MOVIE_STOP in message:
+                    start = MANUAL_MOVIE_START in message
+                    self.fake.manual_movie(start)
+                    udp.sendto(MANUAL_MOVIE_START if start else MANUAL_MOVIE_STOP, addr)
                     continue
                 if message.startswith(b"PyClientStopAcq"):
                     self.fake.stop()
