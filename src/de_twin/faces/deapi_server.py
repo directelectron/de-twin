@@ -71,6 +71,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import random
 import socket as _socketmod
 import struct
 import sys
@@ -341,6 +342,10 @@ def make_factory(twin, *, pace: bool = True):
     return factory
 
 
+#: Windows' dynamic port range, where a port the twin picks itself is looked for.
+DYNAMIC_PORTS = (49152, 65535)
+
+
 class TwinDeapiServer:
     """The deapi protocol on a TCP port (plus the UDP stop listener), for one twin.
 
@@ -365,8 +370,8 @@ class TwinDeapiServer:
         """The bound TCP port (cached at `start`: the socket may be closed by now)."""
         return self._port
 
-    #: How many ephemeral ports are tried for one free for TCP and UDP both.
-    PORT_TRIES = 20
+    #: How many ports are tried for one free for TCP and UDP both.
+    PORT_TRIES = 200
 
     def start(self) -> TwinDeapiServer:
         """Listen for TCP and UDP on the SAME port, as DE-Server does: a client sends its
@@ -377,19 +382,19 @@ class TwinDeapiServer:
         asked for by number that either cannot have is an error, not a warning: the
         camera would never stop."""
         failure: OSError | None = None
-        for _ in range(self.PORT_TRIES if self._requested_port == 0 else 1):
+        for attempt in range(self.PORT_TRIES if self._requested_port == 0 else 1):
+            # The system's own choice first; after a refusal, anywhere in the dynamic
+            # range, so a whole excluded block is left behind rather than walked.
+            asked = self._requested_port or (0 if attempt == 0 else random.randint(*DYNAMIC_PORTS))
             try:
-                udp = self._bind_udp(self._requested_port)
+                udp = self._bind_udp(asked)
             except OSError as e:
                 failure = e
                 continue
             port = int(udp.getsockname()[1])
-            tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
-            tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
             try:
-                tcp.bind((self.host, port))
+                tcp = self._bind_tcp(port)
             except OSError as e:
-                tcp.close()
                 udp.close()
                 failure = e
                 continue
@@ -436,6 +441,16 @@ class TwinDeapiServer:
 
     def __exit__(self, *exc):
         self.stop()
+
+    def _bind_tcp(self, port: int):
+        tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
+        tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
+        try:
+            tcp.bind((self.host, port))
+        except OSError:
+            tcp.close()
+            raise
+        return tcp
 
     def _bind_udp(self, port: int):
         udp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_DGRAM)

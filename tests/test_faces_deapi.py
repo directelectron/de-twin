@@ -808,3 +808,24 @@ def test_an_ephemeral_port_is_chosen_where_udp_may_listen(twin, monkeypatch):
         assert _echoes(server.port)
     finally:
         server.stop()
+
+
+def test_a_port_tcp_may_not_have_is_passed_over_too(twin, monkeypatch):
+    """Windows keeps ranges from TCP as well, and the system hands UDP its
+    ports in order too: a block of refusals is left behind, not retried in."""
+    bind = TwinDeapiServer._bind_tcp
+    refused = []
+
+    def excluded(self, port):
+        if len(refused) < 30:
+            refused.append(port)
+            raise OSError(10013, "excluded for TCP")
+        return bind(self, port)
+
+    monkeypatch.setattr(TwinDeapiServer, "_bind_tcp", excluded)
+    server = TwinDeapiServer(twin, port=0, pace=False).start()
+    try:
+        assert len(refused) == 30 and server.port not in refused
+        assert _echoes(server.port)
+    finally:
+        server.stop()
