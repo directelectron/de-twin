@@ -33,10 +33,17 @@ properties mirroring the column (``Instrument Stage Position X (micrometers)``,
 ``Instrument Project Magnification``, ``Instrument Metadata``, ...).
 
 The in-situ modes, as an In Situ license gives them: ``Exposure Mode`` Intervals starts each
-exposure ``Interval Time (seconds)`` after the one before, and Continuous keeps ``In Situ -
-Pre-Record Duration (seconds)`` of its newest frames, so a manual movie save (the UDP words
-``ManualMovieStart`` / ``ManualMovieStop``) covers them too. The twin writes no file: ``Autosave
-Movie Frames Written`` counts the frames the save covered.
+exposure ``Interval Time (seconds)`` after the one before and waits the interval out after the
+last one too; a stop lets the exposure under way finish and ends a wait at once. Continuous
+keeps ``In Situ - Pre-Record Duration (seconds)`` of its newest frames, so a manual movie save
+(the UDP words ``ManualMovieStart`` / ``ManualMovieStop``) covers them too. A word is pending
+until a frame takes it up, across acquisitions, as DE-Server keeps it: a start only when the
+movie is not being saved, a stop only when it is (``Simulator Manual Movie Saving`` shows it).
+
+Simplifications: the twin writes no file, so ``Autosave Movie Frames Written`` counts the frames
+a save covered and ``Autosave Movie Frames File Path`` stays empty; the pre-record maximum is
+DE-Server's 15 s ceiling, not worked out from buffers and the readout; Intervals takes up no
+manual word mid-series and counts acquisitions as the other modes do, where DE-Server reads 1.
 
 Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),
 ``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),
@@ -194,11 +201,16 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
         if self._acq is not None:
             self._acq.stop.set()
 
+    #: The manual movie word waiting for a frame to act on, as DE-Server keeps it
+    #: (``m_manualMovieSaving``, Processor.h:1364): "start", "stop" or None (IDLE). It is
+    #: set whether or not an acquisition runs (Processor.cpp:3850-3854) and kept across
+    #: acquisitions until a frame takes it up.
+    manual_movie_pending: str | None = None
+
     def manual_movie(self, start: bool) -> None:
         """A manual movie save started or stopped (the UDP control words, Server.cpp:241-256):
-        only an acquisition that is running has one."""
-        if self._acq is not None and self._acq.running:
-            self._acq.manual_movie(start)
+        pending until a frame takes it up (`_Acquisition.take_up_manual_movie`)."""
+        self.manual_movie_pending = "start" if start else "stop"
 
     # ------------------------------------------------------------ commands
     def _ack(self, command, *values, error: bool = False):

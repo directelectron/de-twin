@@ -49,6 +49,9 @@ PRE_RECORD_MAX_PROPERTY = "In Situ - Pre-Record Duration Max (seconds)"
 PRE_RECORD_LIMIT_S = 15.0
 #: The movie frames a manual save has written, as DE-Server reports its autosave.
 MOVIE_FRAMES_WRITTEN_PROPERTY = "Autosave Movie Frames Written"
+MOVIE_PATH_PROPERTY = "Autosave Movie Frames File Path"
+#: The twin's own: the manual movie word DE-Server would hold pending (Idle, Start, Stop).
+MANUAL_MOVIE_PENDING_PROPERTY = "Simulator Manual Movie Saving"
 #: The UDP control words a client sends to start and stop a manual movie save during an
 #: acquisition (Server.cpp:241-256; deapi's ``start_manual_movie_saving``), each echoed back.
 MANUAL_MOVIE_START = b"ManualMovieStart"

@@ -621,7 +621,7 @@ def test_the_in_situ_modes_and_their_properties_are_offered(client):
     assert float(client["In Situ - Pre-Record Duration (seconds)"]) == 0.0
 
 
-def test_intervals_starts_each_exposure_one_interval_after_the_last(client, server, monkeypatch):
+def test_intervals_waits_out_the_interval_after_every_exposure_the_last_one_too(client, server):
     # The twin's own range starts at DE-Server's 4 s; a short interval keeps the test quick.
     client["Frame Count"] = 1
     client["Exposure Mode"] = "Intervals"
@@ -630,7 +630,8 @@ def test_intervals_starts_each_exposure_one_interval_after_the_last(client, serv
     client.start_acquisition(3)
     _wait_idle(client)
     took = time.time() - started
-    assert took == pytest.approx(0.6, abs=0.25)
+    # Three intervals, not two: DE-Server waits after the last exposure as well.
+    assert took == pytest.approx(0.9, abs=0.25)
     assert server.fake._acq.count == 3
 
 
@@ -680,3 +681,46 @@ def test_without_a_pre_record_a_manual_save_starts_at_the_press(client, server):
     assert int(client["Autosave Movie Frames Written"]) == acquisition.saving_to - acquisition.saving_from
     assert client.stop_acquisition()
     _wait_idle(client)
+
+
+def test_a_stop_in_intervals_lets_the_exposure_under_way_finish(client, server):
+    client["Frame Count"] = 5
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "30"
+    client.start_acquisition(3)
+    time.sleep(0.2)
+    assert client.stop_acquisition()
+    _wait_idle(client, 5)
+    assert server.fake._acq.count == 5  # the whole first exposure, and no second
+
+
+def test_a_manual_stop_sent_while_idle_stays_pending_and_ends_the_next_movie(client, server):
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+    assert client.stop_manual_movie_saving()
+    assert client["Simulator Manual Movie Saving"] == "Stop"
+    client["Frame Count"] = 3
+    client["Autosave Movie"] = "On"
+    client.start_acquisition(1)
+    _wait_idle(client)
+    acquisition = server.fake._acq
+    assert (acquisition.saving_from, acquisition.saving_to) == (0, 0)  # ended at its first frame
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+
+
+def test_a_manual_start_sent_while_idle_saves_the_next_movie(client, server):
+    assert client.start_manual_movie_saving()
+    client["Frame Count"] = 3
+    client.start_acquisition(1)
+    _wait_idle(client)
+    assert server.fake._acq.saving_from == 0
+    assert client["Simulator Manual Movie Saving"] == "Idle"
+
+
+def test_an_intervals_acquisition_leaves_no_manual_word_pending(client, server):
+    assert client.start_manual_movie_saving()
+    client["Frame Count"] = 1
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "0.05"
+    client.start_acquisition(2)
+    _wait_idle(client)
+    assert client["Simulator Manual Movie Saving"] == "Idle"

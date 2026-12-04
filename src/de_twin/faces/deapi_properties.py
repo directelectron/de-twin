@@ -14,7 +14,9 @@ from .deapi_protocol import (
     EBSD_PROPERTIES,
     INTERVAL_TIME_PROPERTY,
     INTERVAL_TIME_RANGE,
+    MANUAL_MOVIE_PENDING_PROPERTY,
     MOVIE_FRAMES_WRITTEN_PROPERTY,
+    MOVIE_PATH_PROPERTY,
     PRE_RECORD_LIMIT_S,
     PRE_RECORD_MAX_PROPERTY,
     PRE_RECORD_PROPERTY,
@@ -205,7 +207,10 @@ class PropertiesMixin:
         self.virtual_masks = [np.ones((self._image_shape()), np.int8) for _ in range(5)]
 
     def _install_in_situ_properties(self) -> None:
-        """Intervals' interval, Continuous' pre-record, and what a manual movie save wrote."""
+        """Intervals' interval, Continuous' pre-record, what a manual movie save wrote, and
+        the twin's own word on the manual save waiting for a frame."""
+        # DE-Server's movie autosave starts at Discard (Camera.cpp:953); deapi's table has On.
+        self._values[_property_key("Autosave Movie")]._value = "Off"
         low, high = INTERVAL_TIME_RANGE
         self._plain(
             INTERVAL_TIME_PROPERTY,
@@ -230,6 +235,16 @@ class PropertiesMixin:
                 lambda: self._acq.movie_written if self._acq is not None else 0,
                 data_type="Integer",
                 category="Basic",
+            )
+        )
+        # DE-Server lists the movie's path (PropertiesName.h:38); the twin writes no file,
+        # so it stays empty.
+        self._plain(MOVIE_PATH_PROPERTY, "", category="Basic")
+        self._put(
+            DynamicProperty(
+                MANUAL_MOVIE_PENDING_PROPERTY,
+                lambda: {"start": "Start", "stop": "Stop"}.get(self.manual_movie_pending, "Idle"),
+                category="Simulator",
             )
         )
 
