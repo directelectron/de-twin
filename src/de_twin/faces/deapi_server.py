@@ -370,18 +370,27 @@ class TwinDeapiServer:
 
     def start(self) -> TwinDeapiServer:
         """Listen for TCP and UDP on the SAME port, as DE-Server does: a client sends its
-        stop and manual save words by UDP to the port it dialled. A port the system offers
-        free for TCP may be taken for UDP; another is tried. A port asked for by number
-        that UDP cannot have is an error, not a warning: the camera would never stop."""
+        stop and manual save words by UDP to the port it dialled. With no port asked for,
+        UDP chooses it and TCP takes the same number: Windows keeps ranges of ports from
+        UDP that TCP may still have (Hyper-V's excluded ranges), and the system hands TCP
+        its ports in order, so a TCP-first choice can land in one and stay there. A port
+        asked for by number that either cannot have is an error, not a warning: the
+        camera would never stop."""
+        failure: OSError | None = None
         for _ in range(self.PORT_TRIES if self._requested_port == 0 else 1):
+            try:
+                udp = self._bind_udp(self._requested_port)
+            except OSError as e:
+                failure = e
+                continue
+            port = int(udp.getsockname()[1])
             tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
             tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
-            tcp.bind((self.host, self._requested_port))
-            port = int(tcp.getsockname()[1])
             try:
-                udp = self._bind_udp(port)
+                tcp.bind((self.host, port))
             except OSError as e:
                 tcp.close()
+                udp.close()
                 failure = e
                 continue
             break

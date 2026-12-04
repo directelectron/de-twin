@@ -789,3 +789,22 @@ def test_an_ephemeral_port_taken_for_udp_is_passed_over_beside_another_twin(twin
             second.stop()
     finally:
         first.stop()
+
+
+def test_an_ephemeral_port_is_chosen_where_udp_may_listen(twin, monkeypatch):
+    """Windows keeps ranges of ports from UDP that TCP may still have (Hyper-V's
+    excluded ranges); a port picked for TCP first can land in one, and so can
+    every port after it. A port UDP chose is one UDP may have."""
+    bind = TwinDeapiServer._bind_udp
+
+    def excluded(self, port):
+        if port != 0:
+            raise OSError(10013, "excluded for UDP")
+        return bind(self, port)
+
+    monkeypatch.setattr(TwinDeapiServer, "_bind_udp", excluded)
+    server = TwinDeapiServer(twin, port=0, pace=False).start()
+    try:
+        assert _echoes(server.port)
+    finally:
+        server.stop()
