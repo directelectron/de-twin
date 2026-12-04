@@ -43,7 +43,8 @@ movie is not being saved, a stop only when it is (``Simulator Manual Movie Savin
 Simplifications: the twin writes no file, so ``Autosave Movie Frames Written`` counts the frames
 a save covered and ``Autosave Movie Frames File Path`` stays empty; the pre-record maximum is
 DE-Server's 15 s ceiling, not worked out from buffers and the readout; Intervals takes up no
-manual word mid-series and counts acquisitions as the other modes do, where DE-Server reads 1.
+manual word mid-series. As on DE-Server, a stop reads Stopped at once while an Intervals
+exposure finishes, and Remaining Number of Acquisitions reads 1 until the loop has ended.
 
 Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),
 ``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),
@@ -186,16 +187,24 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
     # ------------------------------------------------------------ status
     @property
     def acquisition_status(self):
-        return "Acquiring" if (self._acq is not None and self._acq.running) else "Idle"
+        """Acquiring while it runs; Stopped from the moment a stop is asked, as DE-Server
+        sets it before an Intervals exposure under way has finished (Camera.cpp:3376-3383)."""
+        a = self._acq
+        if a is None or not a.running:
+            return "Idle"
+        return "Stopped" if a.stop.is_set() else "Acquiring"
 
     @property
     def remaining_number_of_acquisitions(self):
+        """0 only once the acquisition loop has ended (Camera.cpp:3246). DE-Server runs a
+        whole Intervals series as one acquisition and reads 1 throughout it
+        (Camera.cpp:3441-3444)."""
         a = self._acq
         if a is None or not a.running:
             return 0
-        if a.continuous:
-            return 1  # until stopped
-        return max(0, a.n_acq - a.index)
+        if a.continuous or a.interval_s:
+            return 1
+        return max(1, a.n_acq - a.index)
 
     def stop(self):
         if self._acq is not None:
@@ -348,6 +357,7 @@ class TwinDeapiServer:
         self.fake = TwinFakeServer(twin=twin, pace=pace)
         self._stop = threading.Event()
         self._tcp: _socketmod.socket | None = None
+        self._udp: _socketmod.socket | None = None
         self._threads: list[threading.Thread] = []
 
     @property
@@ -355,14 +365,33 @@ class TwinDeapiServer:
         """The bound TCP port (cached at `start`: the socket may be closed by now)."""
         return self._port
 
+    #: How many ephemeral ports are tried for one free for TCP and UDP both.
+    PORT_TRIES = 20
+
     def start(self) -> TwinDeapiServer:
-        tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
-        tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
-        tcp.bind((self.host, self._requested_port))
+        """Listen for TCP and UDP on the SAME port, as DE-Server does: a client sends its
+        stop and manual save words by UDP to the port it dialled. A port the system offers
+        free for TCP may be taken for UDP; another is tried. A port asked for by number
+        that UDP cannot have is an error, not a warning: the camera would never stop."""
+        for _ in range(self.PORT_TRIES if self._requested_port == 0 else 1):
+            tcp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_STREAM)
+            tcp.setsockopt(_socketmod.SOL_SOCKET, _socketmod.SO_REUSEADDR, 1)
+            tcp.bind((self.host, self._requested_port))
+            port = int(tcp.getsockname()[1])
+            try:
+                udp = self._bind_udp(port)
+            except OSError as e:
+                tcp.close()
+                failure = e
+                continue
+            break
+        else:
+            raise OSError(f"no port free for both TCP and UDP on {self.host}: {failure}")
         tcp.listen()
         tcp.settimeout(0.25)
-        self._port = int(tcp.getsockname()[1])
+        self._port = port
         self._tcp = tcp
+        self._udp = udp
         for target in (self._accept_loop, self._udp_loop):
             t = threading.Thread(target=target, daemon=True, name=f"TwinDeapi-{target.__name__}")
             t.start()
@@ -399,14 +428,18 @@ class TwinDeapiServer:
     def __exit__(self, *exc):
         self.stop()
 
+    def _bind_udp(self, port: int):
+        udp = _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_DGRAM)
+        try:
+            udp.bind((self.host, port))
+        except OSError:
+            udp.close()
+            raise
+        udp.settimeout(0.25)
+        return udp
+
     def _udp_loop(self) -> None:
-        with _socketmod.socket(_socketmod.AF_INET, _socketmod.SOCK_DGRAM) as udp:
-            try:
-                udp.bind((self.host, self.port))
-            except OSError as e:
-                log.warning("stop_acquisition will not be answered (UDP %d: %s)", self.port, e)
-                return
-            udp.settimeout(0.25)
+        with self._udp as udp:
             while not self._stop.is_set():
                 try:
                     message, addr = udp.recvfrom(64)

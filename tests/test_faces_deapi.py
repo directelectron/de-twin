@@ -44,6 +44,8 @@ class StubTwin:
         self.holder = NoHolder(clock=self.clock)
         self.requests = []
         self.specimen_name = None
+        #: Seconds each frame takes, for a test that needs an exposure to last.
+        self.frame_delay_s = 0.0
 
     def set_specimen(self, name):
         self.specimen_name = name
@@ -55,6 +57,8 @@ class StubTwin:
         for i in range(request.total_frames):
             if stop is not None and stop.is_set():
                 return
+            if self.frame_delay_s:
+                time.sleep(self.frame_delay_s)
             state = self.column.state()
             blanked = not request.beam_reaches_detector or state.beam_blanked
             frame = 100.0 + rng.normal(0, 2, (h, w))
@@ -724,3 +728,64 @@ def test_an_intervals_acquisition_leaves_no_manual_word_pending(client, server):
     client.start_acquisition(2)
     _wait_idle(client)
     assert client["Simulator Manual Movie Saving"] == "Idle"
+
+
+def test_a_stop_in_intervals_reads_stopped_at_once_while_the_exposure_finishes(client, server, twin):
+    twin.frame_delay_s = 0.05
+    client["Frame Count"] = 20  # a 1 s exposure
+    client["Exposure Mode"] = "Intervals"
+    server.fake._values[_property_key("Interval Time (seconds)")]._value = "30"
+    client.start_acquisition(3)
+    time.sleep(0.2)
+    assert client["Remaining Number of Acquisitions"] == 1  # one acquisition, the series
+    assert client.stop_acquisition()
+    # Stopped at once (Camera.cpp:3383), the loop not yet ended (Camera.cpp:3246).
+    assert client["Acquisition Status"] == "Stopped"
+    assert client["Remaining Number of Acquisitions"] == 1
+    deadline = time.time() + 5
+    while client["Remaining Number of Acquisitions"] != 0 and time.time() < deadline:
+        time.sleep(0.02)
+    assert client["Remaining Number of Acquisitions"] == 0
+    assert server.fake._acq.count == 20
+
+
+def _echoes(port):
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+        udp.settimeout(2.0)
+        udp.sendto(b"PyClientManualMovieStart", ("127.0.0.1", port))
+        return udp.recv(64) == b"ManualMovieStart"
+
+
+def test_a_pinned_port_udp_cannot_have_is_refused_loudly(twin):
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as taken:
+        taken.bind(("127.0.0.1", 0))
+        port = taken.getsockname()[1]
+        with pytest.raises(OSError):
+            TwinDeapiServer(twin, port=port, pace=False).start()
+
+
+def test_an_ephemeral_port_taken_for_udp_is_passed_over_beside_another_twin(twin, monkeypatch):
+    first = TwinDeapiServer(StubTwin(), port=0, pace=False).start()
+    try:
+        bind = TwinDeapiServer._bind_udp
+        refused = []
+
+        def taken_once(self, port):
+            if not refused:
+                refused.append(port)
+                raise OSError("taken for UDP")
+            return bind(self, port)
+
+        monkeypatch.setattr(TwinDeapiServer, "_bind_udp", taken_once)
+        second = TwinDeapiServer(twin, port=0, pace=False).start()
+        try:
+            assert refused and second.port != refused[0]
+            assert _echoes(first.port) and _echoes(second.port)
+        finally:
+            second.stop()
+    finally:
+        first.stop()
