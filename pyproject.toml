@@ -35,6 +35,8 @@ dependencies = [
     "orix>=0.13",
     "diffpy.structure>=3.2",
     "numba>=0.60",
+    # specimen files (de_twin.specimen.io)
+    "pyyaml>=6",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +44,11 @@ dependencies = [
 deapi = ["deapi>=5.3b6"]
 # follow a real DENS Impulse holder (or DENS's own simulator)
 impulse = ["impulsePy"]
+# the control panel in Jupyter (de_twin.widget.TwinPanel). de_microscope (not on PyPI yet)
+# adds the stage map and the clickable column to it, and de_twin.microscope.connect("host:port")
+gui = ["anywidget>=0.9", "pillow>=10.0"]
+# staged actions for de-shell apps (Ground Crew, Autopilot): de_twin.shell_actions
+shell = ["de-shell>=0.2"]
 # GPU rendering
 gpu = ["cupy-cuda12x"]
 docs = [

@@ -109,7 +109,7 @@ class Specimen:
     def nearest_feature(self, x_um, y_um) -> Feature | None
     def overview(self, shape=(1024, 1024)) -> np.ndarray   # whole-holder thickness image (debug)
 
-PRESETS: dict[str, SpecimenConfig]       # the 12 VirtualSpecimen presets
+PRESETS: dict[str, SpecimenConfig]       # the VirtualSpecimen presets (+ CALIBRATION_STANDARDS, PATTERNS)
 PATTERNS: dict[str, SpecimenConfig]      # the 6 "Virtual Specimen - ..." test patterns
 def from_name(name: str) -> SpecimenConfig
 ```

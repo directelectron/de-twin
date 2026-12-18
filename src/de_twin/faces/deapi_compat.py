@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -24,6 +25,13 @@ except ImportError:  # pragma: no cover - exercised only without deapi
     _SERVER_VERSION = "2.8.0.11901"
 
 log = logging.getLogger(__name__)
+
+
+def round_float(value: float) -> float:
+    """A float as DE-Server stores every float property: rounded to 1e-6, half away from zero
+    (FloatProperty::Round, Property.cpp:364-369, applied by FloatProperty::Set)."""
+    value = float(value)
+    return math.copysign(math.floor(abs(value) * 1e6 + 0.5), value) / 1e6
 
 
 def _sends_scan_pattern_index(server_version: str) -> bool:
@@ -66,13 +74,19 @@ class DynamicProperty(Property):  # type: ignore[misc]
         self._getter = getter
         self._setter = setter
 
+    @property
+    def read_only(self) -> bool:
+        """No setter: a client reads it, and a write is refused (a read-only status can still
+        list its options, as DE-Server's do)."""
+        return self._setter is None
+
     @property  # type: ignore[override]
     def value(self):
         v = self._getter()
         if self.data_type == "Integer":
             return str(round(float(v)))
         if self.data_type == "Float":
-            return str(float(v))
+            return str(round_float(v))
         return str(v)
 
     @value.setter

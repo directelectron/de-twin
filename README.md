@@ -58,6 +58,21 @@ de-twin serve --soap 5002 --deapi 13240 --shm
 | DE-TEM-Channel SOAP (`--soap`) | DE-Server, de_microscope, de_autopilot, de_ground_crew |
 | deapi fake DE-Server (`--deapi`) | any deapi client |
 | shared memory (`--shm`) | a real DE-Server with the test pattern *External Frame Source (Shared Memory)* |
+| control (`--control`, `--gui`) | you: a browser panel to change the sample, replay a dataset and drive the stage |
+
+## Common jobs
+
+| I want to… | Start with |
+|---|---|
+| replay a recorded dataset as the camera | `de-twin serve --deapi --recording D:/data/run_0042` |
+| test automation without a microscope | `de-twin serve --deapi --soap` (or `de_twin.testing.served_twin` in pytest) |
+| drive around a fake sample | `de-twin gui --specimen "Ted Pella 607"` |
+| design my own sample | `de-twin specimen new my.yaml --from 607`, then `--specimen my.yaml` |
+| run DE-MC on the twin | `de-twin serve --shm --soap 5002 --control --gui` + DE-Server's `server_twin.xml` |
+
+`de-twin list` prints every camera, preset, calibration standard and preparation. The
+[workflow guides](https://directelectron.github.io/de-twin/dev/workflows/index.html) walk
+through each job.
 
 Each part can also follow real hardware instead of simulating it: `--mirror-temchannel HOST`
 for a real (or Dummy) DE-TEM-Channel, `--holder impulse` for a DENS Impulse holder.
