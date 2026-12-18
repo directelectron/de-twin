@@ -472,6 +472,28 @@ def test_a_region_scan_over_deapi_forms_the_recordings_virtual_image(twin, movie
         twin.unload_recording()
 
 
+def test_a_recording_loaded_under_a_running_server_sets_its_hardware_roi(twin, movie):
+    deapi = pytest.importorskip("deapi")
+    from de_twin.faces.deapi_server import TwinDeapiServer
+
+    server = TwinDeapiServer(twin, port=0, pace=False).start()
+    client = deapi.Client()
+    client.usingMmf = False
+    try:
+        client.connect(port=server.port)
+        full = int(client["Sensor Size X (pixels)"])
+        assert int(client["Hardware ROI Size X"]) == full > PX
+        twin.load_recording(movie)
+        assert int(client["Sensor Size X (pixels)"]) == PX
+        assert int(client["Hardware ROI Size X"]) == int(client["Hardware ROI Size Y"]) == PX
+        twin.unload_recording()
+        assert int(client["Hardware ROI Size X"]) == full
+    finally:
+        client.disconnect()
+        server.stop()
+        twin.unload_recording()
+
+
 def test_the_feed_serves_the_recording_where_de_servers_voltages_put_the_beam(twin, movie):
     from de_twin.faces.shm_face import ShmFace
     from de_twin.transport import scan_output as S

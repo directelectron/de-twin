@@ -312,8 +312,10 @@ class PropertiesMixin:
         for axis, n in (("x", int(w)), ("y", int(h))):
             v[f"sensor_size_{axis}_pixels"]._value = str(n)
             v[f"sensor_size_{axis}_pixels"].default_value = str(n)
-            v[f"hardware_roi_size_{axis}"]._value = str(n)
-            v[f"hardware_roi_size_{axis}"].options = f"1.0, {float(n)}, '1 - {n}'"
+            # the property itself, under `_apply_frame_rate_after`'s wrapper
+            for size in {v[f"hardware_roi_size_{axis}"], self._unwrapped(f"hardware_roi_size_{axis}")}:
+                size.options = f"1.0, {float(n)}, '1 - {n}'"
+            self._unwrapped(f"hardware_roi_size_{axis}")._value = str(n)
             v[f"hardware_roi_offset_{axis}"]._value = "0"
             v[f"hardware_roi_offset_{axis}"].options = f"0.0, {float(n - 1)}, '0 - {n - 1}'"
 
@@ -324,15 +326,18 @@ class PropertiesMixin:
         if shape != getattr(self, "_sensor", shape):
             self._set_sensor(*shape)
             self._mask_cache = {}
-        self._clamp_roi()
+        if self._clamp_roi():
+            self._apply_frame_rate()  # a smaller window reads out faster
 
-    def _clamp_roi(self) -> None:
+    def _clamp_roi(self) -> bool:
         """Keep the hardware ROI on the sensor, as DE-Server does: a window larger than
         the sensor (a preset made for a larger camera, a recording's smaller frame) is the
-        sensor, and its offset keeps it on it."""
+        sensor, and its offset keeps it on it. Whether it changed the window."""
         v = self._values
+        changed = False
         for axis, n in (("x", self._sensor[1]), ("y", self._sensor[0])):
-            size_prop, offset_prop = v[f"hardware_roi_size_{axis}"], v[f"hardware_roi_offset_{axis}"]
+            size_prop = self._unwrapped(f"hardware_roi_size_{axis}")
+            offset_prop = v[f"hardware_roi_offset_{axis}"]
             try:
                 size, offset = int(float(size_prop._value)), int(float(offset_prop._value))
             except (TypeError, ValueError):
@@ -341,6 +346,8 @@ class PropertiesMixin:
             placed = min(max(0, offset), n - fitted)
             if (fitted, placed) != (size, offset):
                 size_prop._value, offset_prop._value = str(fitted), str(placed)
+                changed = True
+        return changed
 
     def _readout(self) -> tuple[int, tuple[int, int], str]:
         """The hardware ROI's rows, the binned hardware frame and the centroiding mode."""
@@ -370,9 +377,14 @@ class PropertiesMixin:
             self._fps = round_float(actual)
             self._frame_count = max(1, round(exposure * self._fps))
 
+    def _unwrapped(self, key: str):
+        """The deapi-table property *key*, under the frame rate's wrapper if it has one."""
+        return self.__dict__.get("_wrapped", {}).get(key, self._values[key])
+
     def _apply_frame_rate_after(self, key: str) -> None:
         """Apply the frame rate after every write of a deapi-table property (the ROI's size)."""
         original = self._values[key]
+        self.__dict__.setdefault("_wrapped", {})[key] = original
 
         def write(value):
             original.value = value
