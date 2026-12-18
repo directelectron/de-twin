@@ -35,6 +35,9 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+#: While a Meridian moves, how much of an acquisition renders before its pattern centre follows.
+BUFFER_S = 0.1
+
 
 def _resample(image: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
     """Nearest-neighbour resize to (h, w), preserving dtype."""
@@ -162,11 +165,12 @@ class _Acquisition:
         """Pick up (or measure) dark/gain references like DE-Server's RefFinder."""
         self.refs = None
         processor = getattr(self._server.twin, "processor", None)
-        if processor is None or self.request.exposure_mode in (ExposureMode.DARK, ExposureMode.GAIN):
-            return
-        self.refs = processor.lookup(self.request)
-        if getattr(self._server, "auto_references", False) and (self.refs is None or self.refs.gain is None):
-            self.refs = processor.references(self.request)
+        if processor is not None and self.request.exposure_mode not in (ExposureMode.DARK, ExposureMode.GAIN):
+            self.refs = processor.lookup(self.request)
+            missing = self.refs is None or self.refs.gain is None
+            if missing and getattr(self._server, "auto_references", False):
+                self.refs = processor.references(self.request)
+        self._server.apply_references(self.request)
 
     def _store_references(self) -> None:
         processor = getattr(self._server.twin, "processor", None)
@@ -215,7 +219,7 @@ class _Acquisition:
                     for raw, meta in srv.twin.frames(self.request, pace=srv.pace, stop=None):
                         self._add(raw, meta)
                 else:
-                    for raw, meta in srv.twin.frames(self.request, pace=srv.pace, stop=self.stop):
+                    for raw, meta in self._frames(self.request):
                         self._add(raw, meta)
                         if self.stop.is_set():
                             break
@@ -239,6 +243,29 @@ class _Acquisition:
                     self.saving_to = self.count
                 self.done = True
                 self.cond.notify_all()
+
+    def _frames(self, request: AcquisitionRequest):
+        """``request``'s frames. While a Meridian's actuator moves, the twin renders a buffer
+        at a time and its EBSD geometry follows the camera between buffers (the twin holds the
+        geometry for the frames of one request); once the camera rests, the rest in one go."""
+        srv = self._server
+        actuator = getattr(srv, "actuator", None)
+        if actuator is None or request.seed is not None:  # a pinned request is seeded by index
+            yield from srv.twin.frames(request, pace=srv.pace, stop=self.stop)
+            return
+        buffer = max(int(request.frames_per_buffer), round(BUFFER_S / max(request.frame_time_s, 1e-9)), 1)
+        done, total = 0, int(request.total_frames)
+        while total <= 0 or done < total:
+            srv._follow_actuator()
+            count = 0 if not actuator.moving() else buffer
+            if total > 0:
+                count = total - done if count == 0 else min(count, total - done)
+            part = replace(request, total_frames=count)
+            for raw, meta in srv.twin.frames(part, pace=srv.pace, stop=self.stop):
+                yield raw, replace(meta, frame_index=done + meta.frame_index)
+            done += count
+            if self.stop.is_set() or count <= 0:
+                return
 
     def _scan(self) -> None:
         """One scan acquisition, a repeat at a time, each repeat with the coil settings

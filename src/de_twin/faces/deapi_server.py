@@ -10,8 +10,11 @@ answers keeps working) and replaces the synthetic data with the twin:
   ``Exposure Mode`` (Dark -> blanked frames, Gain/Vacuum -> flood, both done
   by the twin), ROI/binning, frames per second, frame count and STEM scans.
 * References work like DE-Server: an acquisition in ``Exposure Mode`` Dark or
-  Gain stores a dark/gain reference (keyed by ROI, binning and frame time), and
-  every other acquisition is dark/gain corrected with the matching references.
+  Gain stores a dark/gain reference (matched as DE-Server matches them by default:
+  a dark by ROI, binning and frame rate to within 1 fps, a gain by ROI, binning and
+  accelerating voltage), and every other acquisition is dark/gain corrected with
+  the matching references. ``Reference - Dark`` / ``Integrating Gain`` report them
+  as DE-Server does (None, Valid (file), Applied (file); :mod:`.deapi_references`).
   ``Simulator Auto References`` (default On) measures missing references on
   first use. Turn it Off to exercise reference workflows.
 * ``get_result``: single-frame types (2..8) return the latest (corrected) frame,
@@ -31,6 +34,22 @@ Extra properties merged into the property table (like Ground Crew's launcher):
 twin clock/holder read-outs and DE-Server's read-only ``Instrument ...``
 properties mirroring the column (``Instrument Stage Position X (micrometers)``,
 ``Instrument Project Magnification``, ``Instrument Metadata``, ...).
+
+The camera's health, as DE-Server reports it (:mod:`de_twin.faces.camera_health`):
+``Camera Position Control/Status`` (an Extend passes through In Progress), ``Temperature -
+Control``, ``Detector Status``, ``Detector (Celsius)`` and setpoints (a Cool Down passes
+through Cooling), chilled water, ``Vacuum State``, ``Humidity (%RH)``, ``License - ...`` and
+``System Status`` (204 while cooling, 206 heating, 701/702 for a reference the settings need,
+else OK). ``Simulator Camera Fault`` injects an interlock, hot chilled water or atmosphere.
+
+A Meridian's actuator (:mod:`de_twin.faces.deapi_meridian`): ``Camera Position Control`` takes
+the actuator's commands (Extend, Move To, Middle, Retract, Step In/Out, Stop, Rehome), ``Sensor
+Tilt Control`` tilts, a move passes through In Progress, ``Detector Distance (mm)`` follows,
+and in EBSD mode the twin's pattern centre moves with the camera. ``Simulator Actuator Fault``
+injects an axis that is not homed or a port that is not vertically aligned.
+
+``Frames Per Second (Max)`` reports the fastest rate the current readout allows, and a faster
+``Frames Per Second`` reads back clamped to it, as DE-Server clamps the frame time.
 
 The in-situ modes, as an In Situ license gives them: ``Exposure Mode`` Intervals starts each
 exposure ``Interval Time (seconds)`` after the one before and waits the interval out after the
@@ -82,7 +101,9 @@ import numpy as np
 
 from ..state import AcquisitionRequest
 from .deapi_acquisition import _Acquisition
+from .deapi_camera_health import CameraHealthMixin
 from .deapi_compat import FakeServer, Property, add_parameter, commandVersion, pb
+from .deapi_meridian import MeridianMixin
 from .deapi_properties import PropertiesMixin
 from .deapi_protocol import (
     GET_GPU_FRAMES,
@@ -96,6 +117,7 @@ from .deapi_protocol import (
     _property_key,
     _recv_exact,
 )
+from .deapi_references import ReferenceReportsMixin
 from .deapi_request import (
     request_from_properties,
 )
@@ -105,13 +127,20 @@ log = logging.getLogger(__name__)
 
 
 #: Read-only property naming the simulator behind the frames (``"de-twin <version>"``), so
-class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore[misc,valid-type]
+class TwinFakeServer(  # type: ignore[misc,valid-type]
+    PropertiesMixin, CameraHealthMixin, MeridianMixin, ReferenceReportsMixin, ResultsMixin, FakeServer
+):
     """deapi's FakeServer, rendering through a de_twin twin.
 
     ``twin`` needs: ``lock``, ``column``, ``detector`` (``.model`` with ``name``,
     ``sensor_shape``; optionally ``output_shape(request)``), ``holder``,
     ``frames(request, pace=, stop=)``; optionally ``virtual_image``,
-    ``set_specimen``, ``calibration``, ``clock``.
+    ``set_specimen``, ``calibration``, ``clock``, ``processor``.
+
+    ``licenses`` overrides the ``License - ...`` values (all "Valid (Perpetual)" otherwise),
+    and with them which reference reports the face has, as DE-Server decides at start-up.
+    ``actuator`` gives the face a Meridian's actuator (True) or none (False); by default it has
+    one when the twin's camera is a Meridian, as DE-Server decides by the camera's type.
     """
 
     #: class-level default twin, for code that instantiates the class with
@@ -127,6 +156,8 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
         twin=None,
         pace: bool | None = None,
         default_fps: float = 40.0,
+        licenses: dict[str, str] | None = None,
+        actuator: bool | None = None,
     ):
         if pb is None:
             raise ImportError("TwinFakeServer needs the deapi package")
@@ -145,6 +176,30 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
         self._cmd_lock = threading.RLock()
         super().__init__(dataset=dataset, socket=socket)
         self._install_properties(default_fps)
+        self._install_camera_health(licenses)
+        self._install_meridian(actuator)
+        self._install_reference_reports()
+
+    # ------------------------------------------------------------ listing
+    #: The category DE-Server lists only to its own GUI: a socket client asking for the
+    #: property names gets the rest (Server.cpp:876 processes it with isGui=false, and
+    #: PropertyCollection::GetNames lists an Engineering property only for eng or "all",
+    #: Property.cpp:659-663). A read by name answers whatever the category
+    #: (Camera::GetProperty, Camera.cpp:1451-1479), and so does the face's.
+    UNLISTED_CATEGORY = "Engineering"
+
+    def _fake_list_properties(self, command):
+        acknowledge = pb.DEPacket()
+        acknowledge.type = pb.DEPacket.P_ACKNOWLEDGE
+        ack = acknowledge.acknowledge.add()
+        ack.command_id = command.command[0].command_id
+        for prop in self._values.values():
+            if getattr(prop, "category", None) == self.UNLISTED_CATEGORY:
+                continue
+            name = ack.parameter.add()
+            name.type = pb.AnyParameter.P_STRING
+            name.p_string = prop.name
+        return (acknowledge,)
 
     # ------------------------------------------------------------ socket
     @property
@@ -310,6 +365,8 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
         if self._acq is not None and self._acq.running:
             self._acq.stop.set()
             self._acq.thread.join(timeout=5)
+        self._follow_actuator()
+        self._camera_starts_grabbing()
         req = self.request()
         if self._shared_frames is not None:
             self._shared_frames.new_acquisition()
@@ -354,12 +411,21 @@ class TwinDeapiServer:
     stopped, which is what tests and ``de-twin serve`` need.
     """
 
-    def __init__(self, twin, port: int = 13240, host: str = "127.0.0.1", *, pace: bool = True):
+    def __init__(
+        self,
+        twin,
+        port: int = 13240,
+        host: str = "127.0.0.1",
+        *,
+        pace: bool = True,
+        licenses: dict[str, str] | None = None,
+        actuator: bool | None = None,
+    ):
         self.twin = twin
         self.host = host
         self._requested_port = int(port)
         self._port = int(port)
-        self.fake = TwinFakeServer(twin=twin, pace=pace)
+        self.fake = TwinFakeServer(twin=twin, pace=pace, licenses=licenses, actuator=actuator)
         self._stop = threading.Event()
         self._tcp: _socketmod.socket | None = None
         self._udp: _socketmod.socket | None = None
@@ -424,6 +490,7 @@ class TwinDeapiServer:
     def stop(self) -> None:
         self._stop.set()
         self.fake.stop()
+        self.fake.close_meridian()
         shared = getattr(self.fake, "_shared_frames", None)
         if shared is not None:
             if self.fake._acq is not None:
