@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:39.171** total execution time for 7 files **from auto_examples**:
+**00:48.826** total execution time for 7 files **from auto_examples**:
 
 .. container::
 
@@ -33,23 +33,23 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_auto_examples_plot_detector_references.py` (``plot_detector_references.py``)
-     - 00:28.458
+     - 00:34.714
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_magnification.py` (``plot_magnification.py``)
-     - 00:03.905
+     - 00:05.141
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_tilt_series.py` (``plot_tilt_series.py``)
-     - 00:02.667
+     - 00:03.732
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_insitu_heating.py` (``plot_insitu_heating.py``)
-     - 00:01.479
+     - 00:01.877
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_convergence.py` (``plot_convergence.py``)
-     - 00:01.154
+     - 00:01.486
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_focus_ctf.py` (``plot_focus_ctf.py``)
-     - 00:00.888
+     - 00:01.101
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_custom_specimen.py` (``plot_custom_specimen.py``)
-     - 00:00.620
+     - 00:00.774
      - 0.0
