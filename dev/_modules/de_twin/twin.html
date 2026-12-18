@@ -487,6 +487,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
@@ -498,6 +499,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.state</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">AcquisitionRequest</span><span class="p">,</span>
     <span class="n">ExposureMode</span><span class="p">,</span>
+    <span class="n">FrameChunk</span><span class="p">,</span>
     <span class="n">FrameMeta</span><span class="p">,</span>
     <span class="n">HolderState</span><span class="p">,</span>
     <span class="n">MicroscopeState</span><span class="p">,</span>
@@ -565,6 +567,10 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_frame_serial</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># frames exposed so far; seeds the detector noise</span>
+        <span class="c1">#: The recording served in place of rendered frames (`load_recording`), or None.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">recording</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_rendered_sensor</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_searching</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">clock</span> <span class="o">=</span> <span class="n">clock</span> <span class="ow">or</span> <span class="n">Clock</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">flood_for_gain</span> <span class="o">=</span> <span class="n">flood_for_gain</span>
@@ -917,7 +923,14 @@
 <span class="sd">        follows stage moves); diffraction and STEM freeze the optics for the</span>
 <span class="sd">        whole acquisition, like DE-Server's VirtualSpecimen.</span>
 <span class="sd">        ``total_frames == 0`` means "until ``stop`` is set".</span>
+<span class="sd">        With a recording loaded (:meth:`load_recording`) the frames are the recording's.</span>
 <span class="sd">        """</span>
+        <span class="n">replay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span>
+        <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">replay</span><span class="o">.</span><span class="n">chunks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">pace</span><span class="o">=</span><span class="n">pace</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">stop</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chunk</span><span class="p">)):</span>
+                    <span class="k">yield</span> <span class="n">chunk</span><span class="o">.</span><span class="n">frames</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">chunk</span><span class="o">.</span><span class="n">meta</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+            <span class="k">return</span>
         <span class="n">frame_time</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">frame_time_s</span><span class="p">),</span> <span class="mf">1e-6</span><span class="p">)</span>
         <span class="n">fpb</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">frames_per_buffer</span><span class="p">))</span>
         <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="o">.</span><span class="n">state</span><span class="p">()</span>
@@ -972,6 +985,111 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">sleep_until</span><span class="p">(</span><span class="n">t_start</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">frame_time</span><span class="p">)</span>
             <span class="k">yield</span> <span class="n">raw</span><span class="p">,</span> <span class="n">meta</span>
             <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="DigitalTwin.frame_chunks">
+<a class="viewcode-back" href="../../api/generated/de_twin.twin.DigitalTwin.html#de_twin.twin.DigitalTwin.frame_chunks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">frame_chunks</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">pace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">stop</span><span class="p">:</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">FrameChunk</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">""":meth:`frames`, as :class:`~de_twin.state.FrameChunk` s: a recording's frames many</span>
+<span class="sd">        at a time (a consumer then works on a stack, not frame by frame), a rendered frame</span>
+<span class="sd">        one at a time."""</span>
+        <span class="n">replay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span>
+        <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">yield from</span> <span class="n">replay</span><span class="o">.</span><span class="n">chunks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">pace</span><span class="o">=</span><span class="n">pace</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">stop</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">raw</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">frames</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">pace</span><span class="o">=</span><span class="n">pace</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">stop</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">FrameChunk</span><span class="o">.</span><span class="n">of_frame</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">meta</span><span class="p">)</span></div>
+
+
+    <span class="c1"># ------------------------------------------------------------- recordings</span>
+<div class="viewcode-block" id="DigitalTwin.load_recording">
+<a class="viewcode-back" href="../../api/generated/de_twin.twin.DigitalTwin.html#de_twin.twin.DigitalTwin.load_recording">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_recording</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">side</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Serve a recorded dataset in place of rendered frames, and return its</span>
+<span class="sd">        :class:`~de_twin.recording.Replay`.</span>
+
+<span class="sd">        *source*: a path (an Autopilot run folder, a DE-Server ``.mrc`` movie with its</span>
+<span class="sd">        ``_info.txt``, a ``.up1``/``.up2`` file; see :mod:`de_twin.recording.formats`) or an</span>
+<span class="sd">        opened :class:`~de_twin.recording.Recording`. *side*: the square scan's side where</span>
+<span class="sd">        the files do not say it (else :class:`~de_twin.recording.SideNeeded`).</span>
+
+<span class="sd">        The sensor becomes the recording's frame; the column, holder and specimen stay, and</span>
+<span class="sd">        are what the column reports. :meth:`unload_recording` goes back to rendering."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.recording</span><span class="w"> </span><span class="kn">import</span> <span class="n">Recording</span><span class="p">,</span> <span class="n">Replay</span><span class="p">,</span> <span class="n">open_recording</span>
+
+        <span class="n">recording</span> <span class="o">=</span> <span class="n">source</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">Recording</span><span class="p">)</span> <span class="k">else</span> <span class="n">open_recording</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="n">side</span><span class="p">)</span>
+        <span class="n">replay</span> <span class="o">=</span> <span class="n">Replay</span><span class="p">(</span><span class="n">recording</span><span class="p">)</span>
+        <span class="n">replay</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">set_searching</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_searching</span><span class="p">)</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="n">old</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span><span class="p">,</span> <span class="n">replay</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rendered_sensor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_rendered_sensor</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">sensor_shape</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_sensor</span><span class="p">(</span><span class="n">recording</span><span class="o">.</span><span class="n">frame_shape</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">old</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">old</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">replay</span></div>
+
+
+<div class="viewcode-block" id="DigitalTwin.unload_recording">
+<a class="viewcode-back" href="../../api/generated/de_twin.twin.DigitalTwin.html#de_twin.twin.DigitalTwin.unload_recording">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">unload_recording</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Back to rendering the specimen, on the camera's own sensor."""</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="n">replay</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span><span class="p">,</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rendered_sensor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_set_sensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rendered_sensor</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_rendered_sensor</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">replay</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_sensor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">detector</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">detector</span>
+        <span class="n">detector</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">with_</span><span class="p">(</span><span class="n">sensor_shape</span><span class="o">=</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])))</span>
+        <span class="n">detector</span><span class="o">.</span><span class="n">_maps_built</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># the sensor maps are per pixel of the old shape</span>
+        <span class="n">detector</span><span class="o">.</span><span class="n">_binned_cache</span> <span class="o">=</span> <span class="p">{}</span>
+
+<div class="viewcode-block" id="DigitalTwin.series_started">
+<a class="viewcode-back" href="../../api/generated/de_twin.twin.DigitalTwin.html#de_twin.twin.DigitalTwin.series_started">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">series_started</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""A series starts: a recording's time goes back to its beginning (the series' first</span>
+<span class="sd">        acquisition starts it). Nothing without a recording."""</span>
+        <span class="n">replay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span>
+        <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">replay</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">series_started</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="DigitalTwin.searching">
+<a class="viewcode-back" href="../../api/generated/de_twin.twin.DigitalTwin.html#de_twin.twin.DigitalTwin.searching">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">searching</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">on</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the acquisitions begun from now on are searches, which look without</span>
+<span class="sd">        starting (or moving) a recording's time. The twin only sees acquisitions, so the</span>
+<span class="sd">        driver says."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_searching</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">on</span><span class="p">)</span>
+        <span class="n">replay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span>
+        <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">replay</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">set_searching</span><span class="p">(</span><span class="n">on</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="DigitalTwin.acquiring">
+<a class="viewcode-back" href="../../api/generated/de_twin.twin.DigitalTwin.html#de_twin.twin.DigitalTwin.acquiring">[docs]</a>
+    <span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">acquiring</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Wrap one acquisition (a face's start to its end): a recording's time is driven by</span>
+<span class="sd">        its frames while it runs, by the wall clock between."""</span>
+        <span class="n">replay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recording</span>
+        <span class="n">kind</span> <span class="o">=</span> <span class="n">replay</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">begin</span><span class="p">()</span> <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">yield</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">replay</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">replay</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">end</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="DigitalTwin.noise_serial">

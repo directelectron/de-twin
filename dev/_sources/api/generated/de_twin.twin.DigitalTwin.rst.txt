@@ -15,6 +15,7 @@
    
       ~DigitalTwin.__init__
       ~DigitalTwin.acquire
+      ~DigitalTwin.acquiring
       ~DigitalTwin.beam_on_detector
       ~DigitalTwin.calibration_truth
       ~DigitalTwin.clear_master_patterns
@@ -24,10 +25,12 @@
       ~DigitalTwin.ebsd_frame_source
       ~DigitalTwin.ebsd_patterns
       ~DigitalTwin.flux
+      ~DigitalTwin.frame_chunks
       ~DigitalTwin.frames
       ~DigitalTwin.ground_truth
       ~DigitalTwin.ground_truth_ptychography
       ~DigitalTwin.holder_state
+      ~DigitalTwin.load_recording
       ~DigitalTwin.master_patterns
       ~DigitalTwin.microscope_state
       ~DigitalTwin.noise_serial
@@ -37,11 +40,14 @@
       ~DigitalTwin.reset_serial
       ~DigitalTwin.safe_dose_e_per_px_s
       ~DigitalTwin.scan_point
+      ~DigitalTwin.searching
+      ~DigitalTwin.series_started
       ~DigitalTwin.set_master_pattern
       ~DigitalTwin.set_specimen
       ~DigitalTwin.snap
       ~DigitalTwin.start_on_specimen
       ~DigitalTwin.stem_model
+      ~DigitalTwin.unload_recording
       ~DigitalTwin.virtual_image
    
    
@@ -56,5 +62,6 @@
       ~DigitalTwin.camera_model
       ~DigitalTwin.ebsd
       ~DigitalTwin.processor
+      ~DigitalTwin.recording
    
    

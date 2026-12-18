@@ -771,6 +771,66 @@
     <span class="n">microscope</span><span class="p">:</span> <span class="n">MicroscopeState</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">holder</span><span class="p">:</span> <span class="n">HolderState</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
 
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">FrameChunk</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Consecutive frames of one acquisition, made together: ``frames`` (n, h, w), frame</span>
+<span class="sd">    ``first_index`` onwards, with ``points`` the scan point of each, an (n, 2) array of</span>
+<span class="sd">    (x, y) (None outside a scan). The rest is shared by every frame of the chunk, as in</span>
+<span class="sd">    :class:`FrameMeta`. ``frames`` may be a buffer the twin reuses once it is let go."""</span>
+
+    <span class="n">frames</span><span class="p">:</span> <span class="nb">object</span>
+    <span class="n">first_index</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">points</span><span class="p">:</span> <span class="nb">object</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">time_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">exposure_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">render_mode</span><span class="p">:</span> <span class="n">RenderMode</span>
+    <span class="n">blanked</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">electrons_per_pixel</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">microscope</span><span class="p">:</span> <span class="n">MicroscopeState</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">holder</span><span class="p">:</span> <span class="n">HolderState</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">of_frame</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="n">meta</span><span class="p">:</span> <span class="n">FrameMeta</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FrameChunk</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""One frame and its :class:`FrameMeta` as a chunk of one."""</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
+            <span class="n">frames</span><span class="o">=</span><span class="n">raw</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span>
+            <span class="n">first_index</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">frame_index</span><span class="p">,</span>
+            <span class="n">points</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">meta</span><span class="o">.</span><span class="n">scan_point</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">meta</span><span class="o">.</span><span class="n">scan_point</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+            <span class="n">time_s</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">time_s</span><span class="p">,</span>
+            <span class="n">exposure_s</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">exposure_s</span><span class="p">,</span>
+            <span class="n">render_mode</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">render_mode</span><span class="p">,</span>
+            <span class="n">blanked</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">blanked</span><span class="p">,</span>
+            <span class="n">electrons_per_pixel</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">electrons_per_pixel</span><span class="p">,</span>
+            <span class="n">microscope</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">microscope</span><span class="p">,</span>
+            <span class="n">holder</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">holder</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">frames</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">point</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">points</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">points</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">meta</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FrameMeta</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Frame *i*'s :class:`FrameMeta`."""</span>
+        <span class="k">return</span> <span class="n">FrameMeta</span><span class="p">(</span>
+            <span class="n">frame_index</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">first_index</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span>
+            <span class="n">time_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">time_s</span><span class="p">,</span>
+            <span class="n">exposure_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">exposure_s</span><span class="p">,</span>
+            <span class="n">electrons_per_pixel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">electrons_per_pixel</span><span class="p">,</span>
+            <span class="n">render_mode</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span><span class="p">,</span>
+            <span class="n">blanked</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">blanked</span><span class="p">,</span>
+            <span class="n">scan_point</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">i</span><span class="p">),</span>
+            <span class="n">microscope</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">microscope</span><span class="p">,</span>
+            <span class="n">holder</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="p">,</span>
+        <span class="p">)</span>
 </pre></div>
 
                 </article>
