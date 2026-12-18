@@ -360,6 +360,7 @@ class PropertiesMixin:
         from ..ebsd import EbsdGeometry
 
         def current():
+            self._follow_actuator()  # a Meridian's moves have moved the pattern centre
             return twin.ebsd or EbsdGeometry(enabled=False)
 
         def setter(field):
