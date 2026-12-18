@@ -131,7 +131,10 @@ def _add_twin_args(p: argparse.ArgumentParser) -> None:
     )
     p.add_argument("--camera", default="DE16", help="camera model (see `de-twin list`)")
     p.add_argument(
-        "--seed", type=int, default=0, help="the instrument's seed: detector noise and column, not the specimen"
+        "--seed",
+        type=int,
+        default=0,
+        help="the instrument's seed: detector noise and column, not the specimen",
     )
     p.add_argument("--holder", default="none", help="none | sim-heating | impulse")
     p.add_argument("--time-scale", type=float, default=1.0, help="simulated seconds per wall second")
@@ -442,7 +445,9 @@ def _add_control_args(p: argparse.ArgumentParser, gui_flag: bool = True) -> None
         help="the control face drives this DE-TEM-Channel (through de_microscope) instead of the twin's column",
     )
     if gui_flag:
-        p.add_argument("--gui", action="store_true", help="open the control panel in a browser (implies --control)")
+        p.add_argument(
+            "--gui", action="store_true", help="open the control panel in a browser (implies --control)"
+        )
     else:
         p.set_defaults(gui=True)
 
@@ -558,9 +563,13 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("gui", help="open the control panel (on its own twin, or --connect to a running one)")
     _add_twin_args(p)
-    p.add_argument("--connect", metavar="HOST[:PORT]", help="open the panel of a running `de-twin serve --control`")
+    p.add_argument(
+        "--connect", metavar="HOST[:PORT]", help="open the panel of a running `de-twin serve --control`"
+    )
     p.add_argument("--host", default="0.0.0.0", help="bind address for the SOAP face")
-    p.add_argument("--soap", type=int, nargs="?", const=5002, default=None, help="also serve DE-TEM-Channel SOAP")
+    p.add_argument(
+        "--soap", type=int, nargs="?", const=5002, default=None, help="also serve DE-TEM-Channel SOAP"
+    )
     p.add_argument("--deapi", type=int, nargs="?", const=13240, default=None, help="also serve deapi")
     p.add_argument(
         "--shm",

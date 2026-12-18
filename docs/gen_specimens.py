@@ -99,8 +99,13 @@ def generate(out: Path) -> None:
     for name, spec in SpecimenOptions.describe().items():
         if spec.get("group") != group:
             group = spec.get("group")
-            lines += ["", f"### {group.replace('_', ' ').capitalize()}", "",
-                      "| Option | Default | Range | Live | Meaning |", "|---|---|---|---|---|"]
+            lines += [
+                "",
+                f"### {group.replace('_', ' ').capitalize()}",
+                "",
+                "| Option | Default | Range | Live | Meaning |",
+                "|---|---|---|---|---|",
+            ]
         if spec.get("choices"):
             rng = " / ".join(f"`{c}`" for c in spec["choices"])
         elif spec.get("lo") is not None or spec.get("hi") is not None:

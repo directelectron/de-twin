@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 # The specimen reference is generated from the code, so it lists exactly what the twin accepts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_specimens import generate as _generate_specimens  # noqa: E402
+from gen_specimens import generate as _generate_specimens
 
 _generate_specimens(Path(__file__).resolve().parent / "reference" / "specimens.md")
 

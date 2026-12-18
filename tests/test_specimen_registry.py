@@ -137,7 +137,12 @@ def test_thickness_map_from_an_array(tmp_path):
     cfg = SpecimenConfig(
         preparation="thickness_map",
         film="none",
-        options={"map_path": str(path), "map_pixel_nm": 5.0, "map_thickness_nm": 50.0, "map_material": "platinum"},
+        options={
+            "map_path": str(path),
+            "map_pixel_nm": 5.0,
+            "map_thickness_nm": 50.0,
+            "map_material": "platinum",
+        },
     )
     sp = Specimen(cfg)
     x, y = sp.home_um()

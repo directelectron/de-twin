@@ -48,7 +48,7 @@ from de_twin import DigitalTwin
 from de_twin.widget import TwinPanel
 
 twin = DigitalTwin("Dense Au on holey C", camera="DESim")
-TwinPanel(twin)                         # or TwinPanel(twin, microscope="10.0.0.5:5002")
+TwinPanel(twin)  # or TwinPanel(twin, microscope="10.0.0.5:5002")
 ```
 
 ## Inside Ground Crew / Autopilot (de-shell apps)
@@ -60,7 +60,8 @@ answers with the same router the HTTP face uses:
 ```python
 # sidecar, at import
 from de_twin.shell_actions import register
-register()          # staged actions twin_open / twin_call / twin_close
+
+register()  # staged actions twin_open / twin_call / twin_close
 ```
 
 ```ts
@@ -98,6 +99,6 @@ from de_twin.control import TwinControl
 
 tc = TwinControl("127.0.0.1:5010")
 tc.set_specimen("Ted Pella 607")
-tc.go_to(0)                              # the first feature
+tc.go_to(0)  # the first feature
 png = tc.snap_png(0.1)
 ```

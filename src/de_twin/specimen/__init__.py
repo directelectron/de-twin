@@ -10,7 +10,9 @@ specimen: :func:`register_preparation` (see :mod:`.registry` and :mod:`.custom`)
 """
 
 from .bulk import BULK_PRESETS, BulkPhase, BulkSurface, BulkSurfaceConfig, bulk_from_name
+from .custom import ThicknessMapPreparation, ThicknessPreparation, load_map
 from .fieldmap import FieldMap, GrainTable, ViewWindow
+from .io import SpecimenFileError, load_specimen, save_specimen
 from .materials import MaterialId, material_by_name, material_names, register_material
 from .model import Specimen, advance_thermal_budget, crystalline_fraction
 from .options import (
@@ -27,8 +29,6 @@ from .options import (
     known_names,
 )
 from .preparations import Preparation
-from .custom import ThicknessMapPreparation, ThicknessPreparation, load_map
-from .io import SpecimenFileError, load_specimen, save_specimen
 from .registry import (
     discover_plugins,
     get_preparation,

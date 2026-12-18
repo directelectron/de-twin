@@ -195,8 +195,12 @@ def material_by_name(name: str | int) -> int:
     for mid in MaterialId:
         if key == mid.name.lower():
             return int(mid)
-    aliases = {"carbon": MaterialId.AMORPHOUS_CARBON, "ice": MaterialId.VITREOUS_ICE,
-               "aluminium": MaterialId.ALUMINUM, "sin": MaterialId.SILICON_NITRIDE}
+    aliases = {
+        "carbon": MaterialId.AMORPHOUS_CARBON,
+        "ice": MaterialId.VITREOUS_ICE,
+        "aluminium": MaterialId.ALUMINUM,
+        "sin": MaterialId.SILICON_NITRIDE,
+    }
     if key in aliases:
         return int(aliases[key])
     raise KeyError(f"unknown material {name!r}; known: {material_names()}")

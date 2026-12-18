@@ -55,8 +55,11 @@ class TwinControl:
         else:
             from .faces.control import TwinController
 
-            self._local = target if hasattr(target, "set_specimen") and hasattr(target, "catalogue") \
+            self._local = (
+                target
+                if hasattr(target, "set_specimen") and hasattr(target, "catalogue")
                 else TwinController(target)
+            )
             self.url = ""
 
     # -- transport -----------------------------------------------------------------------------
@@ -123,8 +126,11 @@ class TwinControl:
         body = {"path": os.path.abspath(os.fspath(path))}
         if name:
             body["name"] = name
-        out = self._local_call(self._local.save_specimen, body) if self._local else \
-            self._call("POST", "/api/specimen/save", body)
+        out = (
+            self._local_call(self._local.save_specimen, body)
+            if self._local
+            else self._call("POST", "/api/specimen/save", body)
+        )
         return out["path"]
 
     # -- data ----------------------------------------------------------------------------------
@@ -155,7 +161,9 @@ class TwinControl:
             return self._local_call(self._local.column_control, body)
         return self._call("POST", "/api/column", body)
 
-    def move_stage(self, x: float | None = None, y: float | None = None, *, alpha: float | None = None) -> dict:
+    def move_stage(
+        self, x: float | None = None, y: float | None = None, *, alpha: float | None = None
+    ) -> dict:
         body = {"x": x, "y": y, "alpha": alpha}
         if self._local:
             return self._local_call(self._local.stage, body)

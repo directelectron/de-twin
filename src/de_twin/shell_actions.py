@@ -61,13 +61,18 @@ class _Remote:
         path = str(msg.get("path", "/"))
         body = msg.get("body")
         try:
-            if path.endswith(".png") or path.endswith(".yaml"):
+            if path.endswith((".png", ".yaml")):
                 import base64
 
                 raw, headers = self.client._call(method, path, None, raw=True)
                 ctype = headers.get("Content-Type", "application/octet-stream")
-                return {"id": msg.get("id"), "status": 200, "ok": True, "headers": headers,
-                        "data_url": f"data:{ctype};base64," + base64.b64encode(raw).decode()}
+                return {
+                    "id": msg.get("id"),
+                    "status": 200,
+                    "ok": True,
+                    "headers": headers,
+                    "data_url": f"data:{ctype};base64," + base64.b64encode(raw).decode(),
+                }
             data = self.client._call(method, path, body if method != "GET" else None)
             return {"id": msg.get("id"), "status": 200, "ok": True, "data": data}
         except Exception as e:  # ControlError carries the status

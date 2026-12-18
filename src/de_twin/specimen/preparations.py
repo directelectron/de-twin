@@ -766,4 +766,4 @@ def make_preparation(kind: str, holder_kind: str, film: str, o: SpecimenOptions)
 
 
 # The custom (thickness-map) preparation registers itself on import.
-from . import custom as _custom  # noqa: E402,F401
+from . import custom as _custom  # noqa: F401

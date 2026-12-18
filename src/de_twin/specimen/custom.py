@@ -38,8 +38,8 @@ thickness at low magnification, drift, tilt), so a custom specimen behaves like 
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 
@@ -95,8 +95,14 @@ class ThicknessPreparation(Preparation):
 
     kind = "thickness_function"
 
-    def __init__(self, func: ThicknessFn, material: str | int = "amorphous_carbon", mean_nm: float = 0.0,
-                 *, local: bool = False):
+    def __init__(
+        self,
+        func: ThicknessFn,
+        material: str | int = "amorphous_carbon",
+        mean_nm: float = 0.0,
+        *,
+        local: bool = False,
+    ):
         self.material = material_by_name(material)
         self.mean = float(mean_nm)
         self.structure = FunctionStructure(func, self.material, self.mean, local=local)
@@ -157,8 +163,15 @@ def _read_mrc_2d(path: Path) -> np.ndarray:
 class MapStructure(Structure):
     """A normalised thickness image, tiled (or placed once) on the owner's own frame."""
 
-    def __init__(self, image: np.ndarray, pixel_um: float, thickness_nm: float, material: int,
-                 tile: bool, mean_nm: float):
+    def __init__(
+        self,
+        image: np.ndarray,
+        pixel_um: float,
+        thickness_nm: float,
+        material: int,
+        tile: bool,
+        mean_nm: float,
+    ):
         self.image = np.ascontiguousarray(image, np.float64)
         self.pixel_um = float(pixel_um)
         self.thickness = float(thickness_nm)
@@ -187,8 +200,12 @@ class MapStructure(Structure):
             c1, r1 = np.clip(c0 + 1, 0, w - 1), np.clip(r0 + 1, 0, h - 1)
             c0, r0 = np.clip(c0, 0, w - 1), np.clip(r0, 0, h - 1)
         im = self.image
-        v = (im[r0, c0] * (1 - fc) * (1 - fr) + im[r0, c1] * fc * (1 - fr)
-             + im[r1, c0] * (1 - fc) * fr + im[r1, c1] * fc * fr)
+        v = (
+            im[r0, c0] * (1 - fc) * (1 - fr)
+            + im[r0, c1] * fc * (1 - fr)
+            + im[r1, c0] * (1 - fc) * fr
+            + im[r1, c1] * fc * fr
+        )
         return np.where(inside, v * self.thickness, 0.0)
 
     def fill(self, context, owner) -> None:
@@ -240,13 +257,27 @@ _MAP_CACHE: dict[tuple, np.ndarray] = {}
     doc="Your own specimen from an image: a thickness map tiled over every placement area.",
     default_film="continuous",
     options={
-        "map_path": {"default": "", "doc": "Thickness-map image (.png/.tif/.npy/.npz/.mrc); "
-                     "relative paths are relative to the specimen file."},
-        "map_pixel_nm": {"default": 1.0, "lo": 0.01, "hi": 1e5, "doc": "Size of one map pixel on the specimen, nm."},
-        "map_thickness_nm": {"default": 20.0, "lo": 0.0, "hi": 5000.0,
-                             "doc": "Thickness of the brightest map pixel, nm (black is 0)."},
-        "map_material": {"default": "gold", "doc": "Material of the map (any material name, "
-                         "including registered ones)."},
+        "map_path": {
+            "default": "",
+            "doc": "Thickness-map image (.png/.tif/.npy/.npz/.mrc); "
+            "relative paths are relative to the specimen file.",
+        },
+        "map_pixel_nm": {
+            "default": 1.0,
+            "lo": 0.01,
+            "hi": 1e5,
+            "doc": "Size of one map pixel on the specimen, nm.",
+        },
+        "map_thickness_nm": {
+            "default": 20.0,
+            "lo": 0.0,
+            "hi": 5000.0,
+            "doc": "Thickness of the brightest map pixel, nm (black is 0).",
+        },
+        "map_material": {
+            "default": "gold",
+            "doc": "Material of the map (any material name, including registered ones).",
+        },
         "map_tile": {"default": True, "doc": "Repeat the map over each area (else place it once, centred)."},
         "map_invert": {"default": False, "doc": "Dark pixels are thick instead of bright ones."},
     },
@@ -293,4 +324,3 @@ __all__ = [
     "ThicknessPreparation",
     "load_map",
 ]
-

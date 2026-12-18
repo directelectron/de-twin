@@ -92,7 +92,12 @@ def png_bytes(image: np.ndarray, *, lo: float | None = None, hi: float | None = 
     raw = b"".join(b"\x00" + g[r].tobytes() for r in range(h))
 
     def chunk(kind: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
 
     return (
         b"\x89PNG\r\n\x1a\n"
@@ -105,7 +110,7 @@ def png_bytes(image: np.ndarray, *, lo: float | None = None, hi: float | None = 
 def _bin_to(image: np.ndarray, size: int) -> np.ndarray:
     """Mean-bin *image* so its longer side is at most *size*."""
     h, w = image.shape
-    k = max(1, int(math.ceil(max(h, w) / max(size, 1))))
+    k = max(1, math.ceil(max(h, w) / max(size, 1)))
     if k == 1:
         return image
     h2, w2 = h // k * k, w // k * k
@@ -152,7 +157,7 @@ class TwinController:
         replay = twin.recording
         rec = None
         if replay is not None:
-            rec = getattr(getattr(replay, "recording", None), "describe", lambda: {})()
+            rec = getattr(getattr(replay, "recording", None), "describe", dict)()
         col = self.column
         try:
             x, y = col.stage_xy()
@@ -168,8 +173,11 @@ class TwinController:
             "source": "recording" if rec else "specimen",
             "camera": twin.detector.model.name,
             "stage": {"x": x, "y": y, "alpha": alpha},
-            "column": {"real": bool(getattr(col, "real", False)), "host": getattr(col, "host", ""),
-                       "reason": getattr(col, "reason", "")},
+            "column": {
+                "real": bool(getattr(col, "real", False)),
+                "host": getattr(col, "host", ""),
+                "reason": getattr(col, "reason", ""),
+            },
             "seed": twin.seed,
         }
 
@@ -211,7 +219,8 @@ class TwinController:
             "cameras": list(CAMERAS),
             "relevant_options": {
                 f"{prep}|{holder}": relevant_options(prep, holder)
-                for prep in preparations() for holder in HOLDERS
+                for prep in preparations()
+                for holder in HOLDERS
             },
         }
 
@@ -338,12 +347,16 @@ class TwinController:
         out = []
         for i, f in enumerate(feats()[:limit]):
             x, y = f.center_um
-            out.append({
-                "name": f.label or f.kind or f"feature {i + 1}",
-                "x": -float(x), "y": -float(y),
-                "radius_um": float(f.radius_um),
-                "kind": f.kind, "weight": int(f.weight),
-            })
+            out.append(
+                {
+                    "name": f.label or f.kind or f"feature {i + 1}",
+                    "x": -float(x),
+                    "y": -float(y),
+                    "radius_um": float(f.radius_um),
+                    "kind": f.kind,
+                    "weight": int(f.weight),
+                }
+            )
         return out
 
     def snap(self, exposure: float = 0.1, size: int = 512) -> bytes:
@@ -361,8 +374,12 @@ class TwinController:
             values.setdefault("StageY", y)
         except Exception:
             pass
-        return {"values": values, "real": bool(getattr(col, "real", False)),
-                "host": getattr(col, "host", ""), "reason": getattr(col, "reason", "")}
+        return {
+            "values": values,
+            "real": bool(getattr(col, "real", False)),
+            "host": getattr(col, "host", ""),
+            "reason": getattr(col, "reason", ""),
+        }
 
     def column_control(self, body: dict) -> dict:
         col = self.column
@@ -435,8 +452,14 @@ class TwinController:
                 kind = "folder" if is_dir else _file_kind(c.name)
                 if not is_dir and kind is None:
                     continue
-                entries.append({"name": c.name, "path": str(c), "kind": kind,
-                                "run_folder": is_dir and (c / "dataset.json").exists()})
+                entries.append(
+                    {
+                        "name": c.name,
+                        "path": str(c),
+                        "kind": kind,
+                        "run_folder": is_dir and (c / "dataset.json").exists(),
+                    }
+                )
             except OSError:
                 continue
         return {"dir": str(p), "parent": str(p.parent) if p.parent != p else None, "entries": entries}
@@ -487,10 +510,16 @@ def _jsonable(obj):
 class Response:
     """What a route answers: a status and JSON data, or raw bytes with a content type."""
 
-    __slots__ = ("status", "data", "body", "ctype", "headers")
+    __slots__ = ("body", "ctype", "data", "headers", "status")
 
-    def __init__(self, status=200, data=None, body: bytes | None = None, ctype="application/json",
-                 headers: dict | None = None):
+    def __init__(
+        self,
+        status=200,
+        data=None,
+        body: bytes | None = None,
+        ctype="application/json",
+        headers: dict | None = None,
+    ):
         self.status, self.data, self.body, self.ctype = int(status), data, body, ctype
         self.headers = dict(headers or {})
 
@@ -518,13 +547,17 @@ def _static(root, rel: str) -> Response:
         node = node / p
     if not node.is_file():
         raise ApiError(404, f"{rel} not found")
-    ctype = "text/javascript" if parts[-1].endswith(".js") else (
-        mimetypes.guess_type(parts[-1])[0] or "application/octet-stream")
+    ctype = (
+        "text/javascript"
+        if parts[-1].endswith(".js")
+        else (mimetypes.guess_type(parts[-1])[0] or "application/octet-stream")
+    )
     return Response(body=node.read_bytes(), ctype=ctype)
 
 
-def handle(c: TwinController, method: str, path: str, query: dict | None = None,
-           body: dict | None = None) -> Response:
+def handle(
+    c: TwinController, method: str, path: str, query: dict | None = None, body: dict | None = None
+) -> Response:
     """Route one request to the controller. Errors come back as a Response, never raise."""
     method = method.upper()
     q = dict(query or {})
@@ -535,21 +568,24 @@ def handle(c: TwinController, method: str, path: str, query: dict | None = None,
             if path in ("/", "/ui"):
                 return Response(302, body=b"", ctype="text/plain", headers={"Location": "/ui/index.html"})
             if path.startswith("/ui/"):
-                return _static(_ui_root(), path[len("/ui/"):])
+                return _static(_ui_root(), path[len("/ui/") :])
             if path.startswith("/vendor/de_microscope/"):
                 from ..microscope import widget_dir
 
                 root = widget_dir()
                 if root is None:
                     raise ApiError(404, "de_microscope is not installed")
-                return _static(root, path[len("/vendor/de_microscope/"):])
+                return _static(root, path[len("/vendor/de_microscope/") :])
             if path == "/api/state":
                 return Response(data=c.state())
             if path == "/api/catalogue":
                 return Response(data=c.catalogue())
             if path == "/api/specimen.yaml":
-                return Response(body=c.specimen_yaml().encode(), ctype="text/yaml; charset=utf-8",
-                                headers={"Content-Disposition": 'attachment; filename="specimen.yaml"'})
+                return Response(
+                    body=c.specimen_yaml().encode(),
+                    ctype="text/yaml; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="specimen.yaml"'},
+                )
             if path == "/api/overview.png":
                 png, extent = c.overview(int(q.get("size", 512)), q.get("name") or None)
                 return Response(body=png, ctype="image/png", headers={"X-Stage-Extent": json.dumps(extent)})
@@ -561,8 +597,9 @@ def handle(c: TwinController, method: str, path: str, query: dict | None = None,
             if path == "/api/column":
                 return Response(data=c.column_values())
             if path == "/api/snap.png":
-                return Response(body=c.snap(float(q.get("exposure", 0.1)), int(q.get("size", 512))),
-                                ctype="image/png")
+                return Response(
+                    body=c.snap(float(q.get("exposure", 0.1)), int(q.get("size", 512))), ctype="image/png"
+                )
             if path == "/api/files":
                 return Response(data=c.list_files(q.get("dir")))
         elif method == "POST":
@@ -638,27 +675,28 @@ class _Handler(BaseHTTPRequestHandler):
         if method != "HEAD":
             self.wfile.write(payload)
 
-    def do_GET(self):  # noqa: N802
+    def do_GET(self):
         self._dispatch("GET")
 
-    def do_HEAD(self):  # noqa: N802
+    def do_HEAD(self):
         self._dispatch("HEAD")
 
-    def do_POST(self):  # noqa: N802
+    def do_POST(self):
         self._dispatch("POST")
 
-    def do_PATCH(self):  # noqa: N802
+    def do_PATCH(self):
         self._dispatch("PATCH")
 
-    def do_DELETE(self):  # noqa: N802
+    def do_DELETE(self):
         self._dispatch("DELETE")
 
 
 class ControlServer:
     """Serve :class:`TwinController` over HTTP. ``port=0`` picks a free port (see ``.port``)."""
 
-    def __init__(self, twin, *, host: str = "127.0.0.1", port: int = DEFAULT_PORT,
-                 microscope: str | None = None):
+    def __init__(
+        self, twin, *, host: str = "127.0.0.1", port: int = DEFAULT_PORT, microscope: str | None = None
+    ):
         self.controller = TwinController(twin, microscope=microscope)
         handler = type("Handler", (_Handler,), {"controller": self.controller})
         self.httpd = ThreadingHTTPServer((host, int(port)), handler)

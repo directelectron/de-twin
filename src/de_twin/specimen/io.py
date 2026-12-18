@@ -40,8 +40,19 @@ from .options import (
 )
 
 FORMAT_VERSION = 1
-_KEYS = {"name", "seed", "holder", "preparation", "film", "options", "plugins", "materials", "base", "version",
-         "description"}
+_KEYS = {
+    "name",
+    "seed",
+    "holder",
+    "preparation",
+    "film",
+    "options",
+    "plugins",
+    "materials",
+    "base",
+    "version",
+    "description",
+}
 
 
 class SpecimenFileError(ValueError):
@@ -68,7 +79,9 @@ def _resolve(base: Path, value: str) -> str:
     return str(p if p.is_absolute() else (base / p).resolve())
 
 
-def config_from_dict(data: dict, base_dir: str | os.PathLike | None = None, *, source: str = "") -> SpecimenConfig:
+def config_from_dict(
+    data: dict, base_dir: str | os.PathLike | None = None, *, source: str = ""
+) -> SpecimenConfig:
     """Build a config from specimen-file data (see the module docstring)."""
     from .registry import load_plugin
 
@@ -87,7 +100,6 @@ def config_from_dict(data: dict, base_dir: str | os.PathLike | None = None, *, s
         if not isinstance(m, dict) or "cif" not in m:
             raise SpecimenFileError(f"{where}materials[{i}] needs a 'cif' path")
         from ..crystal.phases import register_cif
-
         from .materials import material_by_name
 
         kw = {k: v for k, v in m.items() if k != "cif"}
@@ -165,9 +177,12 @@ def to_yaml(data: dict, *, comments: bool = True) -> str:
     described = SpecimenOptions.describe() if comments else {}
     lines = []
     if comments:
-        lines += ["# de-twin specimen file. Load it anywhere a specimen name goes:",
-                  "#   de-twin serve --specimen this.yaml   |   DigitalTwin(specimen='this.yaml')",
-                  "#   de-twin specimen preview this.yaml   (writes an overview image)", ""]
+        lines += [
+            "# de-twin specimen file. Load it anywhere a specimen name goes:",
+            "#   de-twin serve --specimen this.yaml   |   DigitalTwin(specimen='this.yaml')",
+            "#   de-twin specimen preview this.yaml   (writes an overview image)",
+            "",
+        ]
     for key in ("version", "name", "seed", "holder", "preparation", "film"):
         if key in data:
             note = ""
@@ -268,4 +283,3 @@ __all__ = [
     "template",
     "to_yaml",
 ]
-

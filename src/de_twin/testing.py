@@ -31,8 +31,9 @@ arrive quickly; ``clock="manual"`` is fully deterministic for in-process use.
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Any, Iterator
+from typing import Any
 
 
 @dataclass

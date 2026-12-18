@@ -34,9 +34,9 @@ from de_twin import DigitalTwin
 from de_twin.microscope import connect
 
 twin = DigitalTwin("Dense Au on holey C", camera="DE16")
-scope = connect(twin)                    # in-process; or connect("127.0.0.1:5002")
-scope.move_stage(25.0, -10.0)            # µm, waits for the stage
-scope.tilt_to(20.0)                      # degrees
+scope = connect(twin)  # in-process; or connect("127.0.0.1:5002")
+scope.move_stage(25.0, -10.0)  # µm, waits for the stage
+scope.tilt_to(20.0)  # degrees
 scope.set("Magnification", 80_000)
 scope.set("Defocus", -1.0)
 image = twin.snap(0.5)
@@ -50,7 +50,7 @@ y=…)`, `twin.column.set("Magnification", …)`); it has the same property name
 ## Finding things to look at
 
 ```python
-for f in twin.specimen.features()[:5]:   # biggest particle clusters, lamellae, ...
+for f in twin.specimen.features()[:5]:  # biggest particle clusters, lamellae, ...
     print(f.label, f.center_um)
 ```
 

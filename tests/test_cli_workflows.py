@@ -46,11 +46,25 @@ def test_specimen_preview(tmp_path, capsys):
 
 def test_snap_with_options_seed_and_full_stage(tmp_path, capsys):
     out = tmp_path / "s.png"
-    rc = main([
-        "snap", "--camera", "DESim", "--specimen", "Dense Au on holey C",
-        "--specimen-option", "particle_density_per_um2=60", "--specimen-seed", "3",
-        "--stage", "1,2,0,5", "--exposure", "0.02", "--out", str(out),
-    ])
+    rc = main(
+        [
+            "snap",
+            "--camera",
+            "DESim",
+            "--specimen",
+            "Dense Au on holey C",
+            "--specimen-option",
+            "particle_density_per_um2=60",
+            "--specimen-seed",
+            "3",
+            "--stage",
+            "1,2,0,5",
+            "--exposure",
+            "0.02",
+            "--out",
+            str(out),
+        ]
+    )
     assert rc == 0 and out.read_bytes()[:4] == b"\x89PNG"
 
 

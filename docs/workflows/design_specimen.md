@@ -101,19 +101,21 @@ of position:
 import numpy as np
 from de_twin.specimen import ThicknessPreparation, register_preparation
 
+
 @register_preparation(
     "stripes",
     doc="Gold stripes on carbon",
     default_film="continuous",
-    options={"stripe_period_nm": {"default": 200.0, "lo": 10.0, "hi": 1e4,
-                                   "doc": "Distance between stripes, nm"}},
+    options={
+        "stripe_period_nm": {"default": 200.0, "lo": 10.0, "hi": 1e4, "doc": "Distance between stripes, nm"}
+    },
 )
 def stripes(holder, film, options):
     period_um = options.get("stripe_period_nm") / 1000.0
     return ThicknessPreparation(
         lambda x_um, y_um: 25.0 * (np.mod(x_um, period_um) < period_um / 2),
         material="gold",
-        mean_nm=12.5,             # what low magnification shows: the average thickness
+        mean_nm=12.5,  # what low magnification shows: the average thickness
     )
 ```
 

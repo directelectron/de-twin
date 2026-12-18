@@ -22,7 +22,7 @@ import deapi
 
 c = deapi.Client()
 c.usingMmf = False
-c.connect(port=13240)                   # the twin, not DE-Server
+c.connect(port=13240)  # the twin, not DE-Server
 c["Frames Per Second"] = 40
 c["Frame Count"] = 20
 c.start_acquisition(1)
@@ -39,8 +39,8 @@ Stage, magnification and focus belong to the microscope, so scripts drive them t
 ```python
 from de_twin.microscope import connect
 
-scope = connect("127.0.0.1:5002")       # the twin's SOAP face (needs de_microscope)
-scope.move_stage(10.0, -5.0)            # µm; waits until the stage arrives
+scope = connect("127.0.0.1:5002")  # the twin's SOAP face (needs de_microscope)
+scope.move_stage(10.0, -5.0)  # µm; waits until the stage arrives
 scope.set("Magnification", 50000)
 ```
 
@@ -54,10 +54,12 @@ afterwards, so tests can run in parallel and in CI:
 import pytest
 from de_twin.testing import served_twin
 
+
 @pytest.fixture
 def twin_server():
-    with served_twin("Dense Au on holey C", camera="DESim", deapi=True, soap=True,
-                     specimen_seed=1, seed=1) as t:
+    with served_twin(
+        "Dense Au on holey C", camera="DESim", deapi=True, soap=True, specimen_seed=1, seed=1
+    ) as t:
         yield t
 ```
 
@@ -65,10 +67,12 @@ def twin_server():
 # test_my_autofocus.py
 import deapi
 
+
 def test_autofocus_converges(twin_server):
-    client = deapi.Client(); client.usingMmf = False
+    client = deapi.Client()
+    client.usingMmf = False
     client.connect(port=twin_server.deapi_port)
-    scope = twin_server.microscope()               # de_microscope's column interface
+    scope = twin_server.microscope()  # de_microscope's column interface
     scope.set("Defocus", -3.0)
     my_autofocus(client, scope)
     assert abs(twin_server.twin.column.get("Defocus")) < 0.2

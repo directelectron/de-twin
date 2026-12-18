@@ -43,7 +43,7 @@ or on a twin that is already serving (`de-twin serve --control`):
 ```python
 from de_twin.control import TwinControl, ControlError
 
-tc = TwinControl()                              # 127.0.0.1:5010
+tc = TwinControl()  # 127.0.0.1:5010
 try:
     tc.load_recording("D:/data/movie.mrc")
 except ControlError as e:
