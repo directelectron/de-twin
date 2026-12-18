@@ -152,6 +152,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../user_guide/index.html">
     User guide
   </a>
@@ -159,22 +166,15 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference/specimens.html">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
     Example gallery
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../api/index.html">
-    API reference
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../architecture.html">
-    de-twin architecture
   </a>
 </li>
 
@@ -186,6 +186,20 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../dev/index.html">
     Development and releases
@@ -323,8 +337,22 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../user_guide/index.html">
     User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference/specimens.html">
+    Specimen reference
   </a>
 </li>
 
@@ -670,7 +698,7 @@
 <span class="w">        </span><span class="sd">"""Change options live. World-changing options regenerate the scene (and reset the</span>
 <span class="sd">        thermal budget, as a new specimen is a new experiment); others apply in place."""</span>
         <span class="n">new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
-        <span class="n">changed</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">options</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="p">,</span> <span class="n">k</span><span class="p">)}</span>
+        <span class="n">changed</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">options</span> <span class="k">if</span> <span class="n">new</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">options</span> <span class="o">=</span> <span class="n">new</span>
         <span class="k">if</span> <span class="n">changed</span> <span class="o">-</span> <span class="n">NON_REGENERATING</span><span class="p">:</span>

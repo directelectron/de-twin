@@ -1,0 +1,30 @@
+﻿de\_twin.faces.control.ControlServer
+====================================
+
+.. currentmodule:: de_twin.faces.control
+
+.. autoclass:: ControlServer
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ControlServer.__init__
+      ~ControlServer.start
+      ~ControlServer.stop
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ControlServer.url
+   
+   

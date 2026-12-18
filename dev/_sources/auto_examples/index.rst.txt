@@ -121,6 +121,23 @@ and needs nothing else running.
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Three ways to make a specimen of your own, from no code to a plugin:">
+
+.. only:: html
+
+  .. image:: /auto_examples/images/thumb/sphx_glr_plot_custom_specimen_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/plot_custom_specimen`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Designing your own specimen</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -137,6 +154,7 @@ and needs nothing else running.
    /auto_examples/plot_insitu_heating
    /auto_examples/plot_focus_ctf
    /auto_examples/plot_tilt_series
+   /auto_examples/plot_custom_specimen
 
 
 

@@ -15,8 +15,11 @@
    
       ~SpecimenConfig.__init__
       ~SpecimenConfig.copy
+      ~SpecimenConfig.from_file
       ~SpecimenConfig.resolved_film
       ~SpecimenConfig.resolved_options
+      ~SpecimenConfig.to_dict
+      ~SpecimenConfig.to_file
       ~SpecimenConfig.with_options
    
    
@@ -33,5 +36,6 @@
       ~SpecimenConfig.preparation
       ~SpecimenConfig.seed
       ~SpecimenConfig.options
+      ~SpecimenConfig.plugins
    
    

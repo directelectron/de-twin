@@ -61,7 +61,7 @@
     <link rel="canonical" href="https://directelectron.github.io/de-twin/dev/getting_started.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="User guide" href="user_guide/index.html" />
+    <link rel="next" title="What do you want to do?" href="workflows/index.html" />
     <link rel="prev" title="de-twin" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -155,6 +155,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="user_guide/index.html">
     User guide
   </a>
@@ -162,22 +169,15 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="reference/specimens.html">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="auto_examples/index.html">
     Example gallery
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="api/index.html">
-    API reference
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="architecture.html">
-    de-twin architecture
   </a>
 </li>
 
@@ -189,6 +189,20 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="dev/index.html">
     Development and releases
@@ -328,8 +342,22 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="user_guide/index.html">
     User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="reference/specimens.html">
+    Specimen reference
   </a>
 </li>
 
@@ -532,8 +560,18 @@ time, and <code class="docutils literal notranslate"><span class="pre">Clock(tim
 anneals.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">twin.frames(request)</span></code> yields raw frames with metadata (scan point, column state, dose)
 for any <code class="docutils literal notranslate"><span class="pre">AcquisitionRequest</span></code>: exposure mode, ROI, binning, frame time and scan.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">de-twin</span> <span class="pre">list</span></code> prints the camera models and specimen presets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">de-twin</span> <span class="pre">list</span></code> prints the camera models, specimen presets, calibration standards and
+preparations. Any of them, or a specimen file of your own, goes in <code class="docutils literal notranslate"><span class="pre">DigitalTwin(...)</span></code>.</p></li>
 </ul>
+</section>
+<section id="the-control-panel">
+<h2>The control panel<a class="headerlink" href="#the-control-panel" title="Link to this heading">#</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">de</span><span class="o">-</span><span class="n">twin</span> <span class="n">gui</span> <span class="o">--</span><span class="n">specimen</span> <span class="s2">"Ted Pella 607"</span>
+</pre></div>
+</div>
+<p>opens a browser panel to change the sample, design one, replay a dataset and drive the
+stage. See <a class="reference internal" href="workflows/index.html"><span class="doc">What do you want to do?</span></a> for the four common jobs: loading a dataset, testing
+automation, driving around a fake sample, and designing your own.</p>
 </section>
 <section id="serve-it-to-real-software">
 <h2>Serve it to real software<a class="headerlink" href="#serve-it-to-real-software" title="Link to this heading">#</a></h2>
@@ -566,11 +604,11 @@ as if from DE-Server. See <a class="reference internal" href="user_guide/serving
       </div>
     </a>
     <a class="right-next"
-       href="user_guide/index.html"
+       href="workflows/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">User guide</p>
+        <p class="prev-next-title">What do you want to do?</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -595,6 +633,7 @@ as if from DE-Server. See <a class="reference internal" href="user_guide/serving
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-first-images">Your first images</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-control-panel">The control panel</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#serve-it-to-real-software">Serve it to real software</a></li>
 </ul>
   </nav></div>

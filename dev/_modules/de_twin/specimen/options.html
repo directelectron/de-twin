@@ -152,6 +152,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../user_guide/index.html">
     User guide
   </a>
@@ -159,22 +166,15 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference/specimens.html">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
     Example gallery
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../api/index.html">
-    API reference
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../architecture.html">
-    de-twin architecture
   </a>
 </li>
 
@@ -186,6 +186,20 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../../dev/index.html">
     Development and releases
@@ -323,8 +337,22 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../user_guide/index.html">
     User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference/specimens.html">
+    Specimen reference
   </a>
 </li>
 
@@ -543,6 +571,8 @@
     <span class="k">return</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">default</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"lo"</span><span class="p">:</span> <span class="n">lo</span><span class="p">,</span> <span class="s2">"hi"</span><span class="p">:</span> <span class="n">hi</span><span class="p">,</span> <span class="s2">"doc"</span><span class="p">:</span> <span class="n">doc</span><span class="p">,</span> <span class="s2">"choices"</span><span class="p">:</span> <span class="n">choices</span><span class="p">})</span>
 
 
+<div class="viewcode-block" id="SpecimenOptions">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SpecimenOptions</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Every specimen knob of the VirtualSpecimen module (defaults and ranges as in the C++)."""</span>
@@ -683,54 +713,165 @@
     <span class="p">)</span>
     <span class="n">legacy_force_descan</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">_opt</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">"PNJunction-Scan quirk: renderer should force descan on."</span><span class="p">)</span>
 
+    <span class="c1"># -- options declared by plugin preparations (see specimen.registry) ------------------------</span>
+    <span class="n">extra</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">"hidden"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+
     <span class="c1"># ------------------------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="SpecimenOptions.from_dict">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.from_dict">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenOptions</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Build from a (possibly partial) dict; unknown keys raise, numbers are clamped to range."""</span>
+<span class="w">        </span><span class="sd">"""Build from a (possibly partial) dict; unknown keys raise, numbers are clamped to range.</span>
+
+<span class="sd">        Keys may be built-in options or options a registered preparation declares (see</span>
+<span class="sd">        :mod:`de_twin.specimen.registry`); a nested ``extra`` dict is flattened.</span>
+<span class="sd">        """</span>
         <span class="n">opts</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">values</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">values</span> <span class="ow">or</span> <span class="p">{})</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">dict</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"extra"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">opts</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">opts</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">opts</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">opts</span></div>
 
+
+<div class="viewcode-block" id="SpecimenOptions.field_names">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.field_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">field_names</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Names of the built-in options."""</span>
+        <span class="k">return</span> <span class="n">_FIELD_NAMES</span></div>
+
+
+<div class="viewcode-block" id="SpecimenOptions.set">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.set">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">meta</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)}</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_FIELD_NAMES</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="n">_FIELDS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">_coerce</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">metadata</span><span class="p">))</span>
+            <span class="k">return</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">option_spec</span>
+
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">option_spec</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown specimen option </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">f</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-        <span class="n">md</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">metadata</span>
-        <span class="k">if</span> <span class="n">md</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"choices"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">md</span><span class="p">[</span><span class="s2">"choices"</span><span class="p">]:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be one of </span><span class="si">{</span><span class="n">md</span><span class="p">[</span><span class="s1">'choices'</span><span class="p">]</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">f</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">bool</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
-            <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lo"</span><span class="p">),</span> <span class="n">md</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hi"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">lo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">value</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">hi</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">value</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_coerce</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"default"</span><span class="p">],</span> <span class="n">spec</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="SpecimenOptions.get">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.get">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">MISSING</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""An option's value: built-in or plugin-declared (its declared default when unset)."""</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_FIELD_NAMES</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">option_spec</span>
+
+        <span class="n">spec</span> <span class="o">=</span> <span class="n">option_spec</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"default"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">default</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">MISSING</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">default</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown specimen option </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SpecimenOptions.to_dict">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.to_dict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">asdict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
 
+
+<div class="viewcode-block" id="SpecimenOptions.replace">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.replace">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">changes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenOptions</span><span class="p">:</span>
         <span class="n">out</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">changes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">out</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">out</span>
+        <span class="k">return</span> <span class="n">out</span></div>
 
+
+<div class="viewcode-block" id="SpecimenOptions.describe">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenOptions.html#de_twin.specimen.SpecimenOptions.describe">[docs]</a>
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Name -&gt; {default, lo, hi, doc, choices} for every option."""</span>
-        <span class="k">return</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s2">"default"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="o">**</span><span class="n">f</span><span class="o">.</span><span class="n">metadata</span><span class="p">}</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">SpecimenOptions</span><span class="p">)}</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">include_plugins</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Name -&gt; {default, lo, hi, doc, choices, group, regenerates} for every option.</span>
+
+<span class="sd">        ``group`` is the option's section (``"film"``, ``"nanoparticles"``, ...);</span>
+<span class="sd">        ``regenerates`` says whether changing it live rebuilds the scene. Options a plugin</span>
+<span class="sd">        preparation declares carry ``preparation`` (the preparation that owns them) and that as their ``group``.</span>
+<span class="sd">        """</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">_FIELDS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">"default"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">default</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">f</span><span class="o">.</span><span class="n">metadata</span><span class="p">,</span>
+                <span class="s2">"group"</span><span class="p">:</span> <span class="n">OPTION_GROUPS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"other"</span><span class="p">),</span>
+                <span class="s2">"regenerates"</span><span class="p">:</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">NON_REGENERATING</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="k">if</span> <span class="n">include_plugins</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">plugin_options</span>
+
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">plugin_options</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">spec</span><span class="p">,</span> <span class="s2">"group"</span><span class="p">:</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"preparation"</span><span class="p">],</span> <span class="s2">"regenerates"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">out</span></div>
+</div>
+
+
+
+<span class="n">_FIELDS</span> <span class="o">=</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">SpecimenOptions</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hidden"</span><span class="p">)}</span>
+<span class="n">_FIELD_NAMES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="n">_FIELDS</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_coerce</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">md</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validate and convert *value* for an option with *default* and metadata *md* (clamped)."""</span>
+    <span class="k">if</span> <span class="n">md</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"choices"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">md</span><span class="p">[</span><span class="s2">"choices"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be one of </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">md</span><span class="p">[</span><span class="s1">'choices'</span><span class="p">])</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="n">default</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">bool</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"lo"</span><span class="p">),</span> <span class="n">md</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hi"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">lo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">hi</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="c1"># The section each built-in option belongs to: the first option of each section, in field order.</span>
+<span class="n">_GROUP_STARTS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"lod_threshold_px"</span><span class="p">:</span> <span class="s2">"detail"</span><span class="p">,</span>
+    <span class="s2">"film_thickness_nm"</span><span class="p">:</span> <span class="s2">"film"</span><span class="p">,</span>
+    <span class="s2">"particle_density_per_um2"</span><span class="p">:</span> <span class="s2">"nanoparticles"</span><span class="p">,</span>
+    <span class="s2">"protein_diameter_nm"</span><span class="p">:</span> <span class="s2">"proteins"</span><span class="p">,</span>
+    <span class="s2">"grain_size_nm"</span><span class="p">:</span> <span class="s2">"thin_film"</span><span class="p">,</span>
+    <span class="s2">"standard"</span><span class="p">:</span> <span class="s2">"calibration_standard"</span><span class="p">,</span>
+    <span class="s2">"grating_lines_per_mm"</span><span class="p">:</span> <span class="s2">"cross_grating"</span><span class="p">,</span>
+    <span class="s2">"pinhole_fraction"</span><span class="p">:</span> <span class="s2">"thin_film"</span><span class="p">,</span>
+    <span class="s2">"fib_post_count"</span><span class="p">:</span> <span class="s2">"fib_liftout"</span><span class="p">,</span>
+    <span class="s2">"nucleation_sites_per_window"</span><span class="p">:</span> <span class="s2">"time_evolution"</span><span class="p">,</span>
+    <span class="s2">"in_situ_crystallization"</span><span class="p">:</span> <span class="s2">"in_situ"</span><span class="p">,</span>
+    <span class="s2">"dose_rate_counts_per_s"</span><span class="p">:</span> <span class="s2">"start"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_option_groups</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">group</span> <span class="o">=</span> <span class="p">{},</span> <span class="s2">"other"</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_FIELDS</span><span class="p">:</span>
+        <span class="n">group</span> <span class="o">=</span> <span class="n">_GROUP_STARTS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">group</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="n">OPTION_GROUPS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_option_groups</span><span class="p">()</span>
 
 
 <span class="c1"># Options whose change does NOT require regenerating the world (C++ RequiresSceneRegeneration</span>
@@ -783,6 +924,7 @@
     <span class="n">film</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"auto"</span>  <span class="c1"># holey | lacey | continuous | none | vitreous_ice | auto</span>
     <span class="n">options</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>  <span class="c1"># SpecimenOptions overrides (snake_case)</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>  <span class="c1"># preset / pattern name it came from (informational)</span>
+    <span class="n">plugins</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>  <span class="c1"># plugin modules / .py files it needs (registry)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">holder</span> <span class="o">=</span> <span class="n">_snake_case_name</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="p">)</span>
@@ -791,7 +933,16 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">holder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">HOLDERS</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"holder must be one of </span><span class="si">{</span><span class="n">HOLDERS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">preparation</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PREPARATIONS</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"preparation must be one of </span><span class="si">{</span><span class="n">PREPARATIONS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_preparation</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">kind</span> <span class="o">=</span> <span class="n">get_preparation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+            <span class="k">if</span> <span class="n">kind</span><span class="o">.</span><span class="n">holders</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">holder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kind</span><span class="o">.</span><span class="n">holders</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"preparation </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="si">!r}</span><span class="s2"> sits on </span><span class="si">{</span><span class="n">kind</span><span class="o">.</span><span class="n">holders</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">film</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">FILMS</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"film must be one of </span><span class="si">{</span><span class="n">FILMS</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">film</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 
@@ -807,7 +958,11 @@
 <span class="w">        </span><span class="sd">"""The film after resolving 'auto' to the pattern's default film (C++ defaultFilm)."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">film</span> <span class="o">!=</span> <span class="s2">"auto"</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">film</span>
-        <span class="k">return</span> <span class="n">DEFAULT_FILM</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="p">),</span> <span class="s2">"holey"</span><span class="p">)</span></div>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">preparation</span> <span class="ow">in</span> <span class="n">PREPARATIONS</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">DEFAULT_FILM</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="p">),</span> <span class="s2">"holey"</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_preparation</span>
+
+        <span class="k">return</span> <span class="n">get_preparation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="p">)</span><span class="o">.</span><span class="n">film_for</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SpecimenConfig.with_options">
@@ -822,6 +977,42 @@
 <a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenConfig.html#de_twin.specimen.SpecimenConfig.copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenConfig</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SpecimenConfig.to_dict">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenConfig.html#de_twin.specimen.SpecimenConfig.to_dict">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The config as plain data (what a specimen file holds; see :mod:`.io`)."""</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="s2">"seed"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">),</span>
+            <span class="s2">"holder"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">holder</span><span class="p">,</span>
+            <span class="s2">"preparation"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">preparation</span><span class="p">,</span>
+            <span class="s2">"film"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">film</span><span class="p">,</span>
+            <span class="s2">"options"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">options</span><span class="p">),</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">plugins</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="s2">"plugins"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span></div>
+
+
+<div class="viewcode-block" id="SpecimenConfig.to_file">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenConfig.html#de_twin.specimen.SpecimenConfig.to_file">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">comments</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save as a YAML (``.yaml``/``.yml``) or JSON specimen file."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_specimen</span>
+
+        <span class="n">save_specimen</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">comments</span><span class="o">=</span><span class="n">comments</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SpecimenConfig.from_file">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.SpecimenConfig.html#de_twin.specimen.SpecimenConfig.from_file">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_file</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenConfig</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load a YAML or JSON specimen file (see :func:`de_twin.specimen.io.load_specimen`)."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_specimen</span>
+
+        <span class="k">return</span> <span class="n">load_specimen</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
 </div>
 
 
@@ -1044,7 +1235,6 @@
     <span class="k">return</span> <span class="n">out</span>
 
 
-<span class="c1">#: The 12 VirtualSpecimen presets (ApplyPreset), each paired with the pattern it was designed for.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_build_standards</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.standards</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRODUCTS</span><span class="p">,</span> <span class="n">preset_name</span>
 
@@ -1061,6 +1251,7 @@
     <span class="p">}</span>
 
 
+<span class="c1">#: The VirtualSpecimen presets (ApplyPreset), each paired with the pattern it was designed for.</span>
 <span class="n">PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SpecimenConfig</span><span class="p">]</span> <span class="o">=</span> <span class="n">_build_presets</span><span class="p">()</span>
 <span class="c1">#: Ted Pella's TEM/STEM calibration and test specimens, by product (`specimen.standards`).</span>
 <span class="n">CALIBRATION_STANDARDS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SpecimenConfig</span><span class="p">]</span> <span class="o">=</span> <span class="n">_build_standards</span><span class="p">()</span>
@@ -1069,14 +1260,42 @@
 <span class="n">LEGACY_ALIASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_LEGACY_ALIASES</span><span class="p">)</span>
 
 
+<span class="n">SPECIMEN_FILE_SUFFIXES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".yaml"</span><span class="p">,</span> <span class="s2">".yml"</span><span class="p">,</span> <span class="s2">".json"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_specimen_file</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether *name* names a specimen file (by its suffix) rather than a preset."""</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">SPECIMEN_FILE_SUFFIXES</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">known_names</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Every name :func:`from_name` accepts: presets, calibration standards, patterns."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="o">*</span><span class="n">PRESETS</span><span class="p">,</span> <span class="o">*</span><span class="n">CALIBRATION_STANDARDS</span><span class="p">,</span> <span class="o">*</span><span class="n">PATTERNS</span><span class="p">]</span>
+
+
 <div class="viewcode-block" id="from_name">
 <a class="viewcode-back" href="../../../api/generated/de_twin.specimen.from_name.html#de_twin.specimen.from_name">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">from_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenConfig</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Look up a preset, test pattern or legacy alias by name (case-insensitive).</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_name</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenConfig</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Look up a preset, calibration standard, test pattern or legacy alias by name</span>
+<span class="sd">    (case-insensitive), or load a specimen file (a path ending ``.yaml``/``.yml``/``.json``).</span>
 
-<span class="sd">    Pattern names may omit the ``"Virtual Specimen - "`` prefix. Returns a fresh copy.</span>
+<span class="sd">    Pattern names may omit the ``"Virtual Specimen - "`` prefix, and a calibration standard</span>
+<span class="sd">    may be given by its bare product number (``"607"``). Returns a fresh copy.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">is_specimen_file</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_specimen</span>
+
+        <span class="n">out</span> <span class="o">=</span> <span class="n">load_specimen</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">out</span>
     <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">config</span> <span class="ow">in</span> <span class="n">CALIBRATION_STANDARDS</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"standard"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">out</span>
     <span class="k">for</span> <span class="n">table</span> <span class="ow">in</span> <span class="p">(</span><span class="n">PRESETS</span><span class="p">,</span> <span class="n">CALIBRATION_STANDARDS</span><span class="p">,</span> <span class="n">PATTERNS</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">config</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">kl</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
@@ -1087,7 +1306,11 @@
                 <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="n">out</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
                 <span class="k">return</span> <span class="n">out</span>
-    <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown specimen preset/pattern </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; known: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">PRESETS</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">sorted</span><span class="p">(</span><span class="n">PATTERNS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"unknown specimen </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">. Presets: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">PRESETS</span><span class="p">)</span><span class="si">}</span><span class="s2">; calibration standards: "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">CALIBRATION_STANDARDS</span><span class="p">)</span><span class="si">}</span><span class="s2">; patterns: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">PATTERNS</span><span class="p">)</span><span class="si">}</span><span class="s2">; or a specimen file "</span>
+        <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="s1">'/'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">SPECIMEN_FILE_SUFFIXES</span><span class="p">)</span><span class="si">}</span><span class="s2">). `de-twin list` prints them all."</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

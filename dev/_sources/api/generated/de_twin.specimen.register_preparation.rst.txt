@@ -1,0 +1,6 @@
+﻿de\_twin.specimen.register\_preparation
+=======================================
+
+.. currentmodule:: de_twin.specimen
+
+.. autofunction:: register_preparation

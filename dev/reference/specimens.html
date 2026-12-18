@@ -1,0 +1,1489 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Specimen reference &#8212; de-twin</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7264e194" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=c87aa342"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/specimens';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://directelectron.github.io/de-twin/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://directelectron.github.io/de-twin/dev/reference/specimens.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Example gallery" href="../auto_examples/index.html" />
+    <link rel="prev" title="Replaying a recording" href="../user_guide/recordings.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.4.1" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">de-twin</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../dev/index.html">
+    Development and releases
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/directelectron/de-twin" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../dev/index.html">
+    Development and releases
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/directelectron/de-twin" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Specimen reference</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="specimen-reference">
+<h1>Specimen reference<a class="headerlink" href="#specimen-reference" title="Link to this heading">#</a></h1>
+<p>Every name <code class="docutils literal notranslate"><span class="pre">--specimen</span></code>, <code class="docutils literal notranslate"><span class="pre">DigitalTwin(specimen=…)</span></code>, <code class="docutils literal notranslate"><span class="pre">from_name</span></code> and the control panel
+accept, and every option a specimen file can set. Generated from the code on each docs
+build (<code class="docutils literal notranslate"><span class="pre">docs/gen_specimens.py</span></code>). See <a class="reference internal" href="../workflows/design_specimen.html"><span class="doc">Design your own sample</span></a> for how to use
+them.</p>
+<section id="presets">
+<h2>Presets<a class="headerlink" href="#presets" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Holder</p></th>
+<th class="head"><p>Preparation</p></th>
+<th class="head"><p>Film</p></th>
+<th class="head"><p>Changes from the defaults</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sparse Au on holey C</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>nanoparticles</p></td>
+<td><p>holey</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">film_thickness_nm=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_density_per_um2=6.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_median_diameter_nm=22.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_size_sigma_log=0.75</span></code>, <code class="docutils literal notranslate"><span class="pre">clustered_fraction=0.35</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_density_per_um2=0.02</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_radius_um=0.8</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_rate_counts_per_s=4000.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Dense Au on holey C</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>nanoparticles</p></td>
+<td><p>holey</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">film_thickness_nm=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_density_per_um2=24.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_median_diameter_nm=24.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_size_sigma_log=0.8</span></code>, <code class="docutils literal notranslate"><span class="pre">clustered_fraction=0.35</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_density_per_um2=0.06</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_radius_um=0.45</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_rate_counts_per_s=4000.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Au clusters on lacey C</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>nanoparticles</p></td>
+<td><p>lacey</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">film_thickness_nm=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_density_per_um2=14.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_median_diameter_nm=16.0</span></code>, <code class="docutils literal notranslate"><span class="pre">particle_size_sigma_log=0.7</span></code>, <code class="docutils literal notranslate"><span class="pre">clustered_fraction=0.85</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_density_per_um2=0.05</span></code>, <code class="docutils literal notranslate"><span class="pre">cluster_radius_um=0.25</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_rate_counts_per_s=6000.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Custom</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>nanoparticles</p></td>
+<td><p>holey</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>Apoferritin in ice</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>proteins</p></td>
+<td><p>vitreous_ice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">film_thickness_nm=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">ice_thickness_nm=60.0</span></code>, <code class="docutils literal notranslate"><span class="pre">protein_diameter_nm=12.0</span></code>, <code class="docutils literal notranslate"><span class="pre">protein_density_per_um2=2000.0</span></code>, <code class="docutils literal notranslate"><span class="pre">negative_stain_fraction=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_fading_per_step=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_rate_counts_per_s=6000.0</span></code>, <code class="docutils literal notranslate"><span class="pre">start_defocus_um=-1.5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Negative stain on carbon</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>proteins</p></td>
+<td><p>continuous</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">film_thickness_nm=12.0</span></code>, <code class="docutils literal notranslate"><span class="pre">ice_thickness_nm=60.0</span></code>, <code class="docutils literal notranslate"><span class="pre">protein_diameter_nm=18.0</span></code>, <code class="docutils literal notranslate"><span class="pre">protein_density_per_um2=900.0</span></code>, <code class="docutils literal notranslate"><span class="pre">negative_stain_fraction=0.9</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_fading_per_step=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">dose_rate_counts_per_s=4000.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Cross grating 2160 l/mm</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>cross_grating</p></td>
+<td><p>none</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>Au thin film 20 nm</p></td>
+<td><p>mesh_grid</p></td>
+<td><p>thin_film</p></td>
+<td><p>continuous</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">deposited_film_thickness_nm=20.0</span></code>, <code class="docutils literal notranslate"><span class="pre">grain_size_nm=30.0</span></code>, <code class="docutils literal notranslate"><span class="pre">pinhole_fraction=0.02</span></code>, <code class="docutils literal notranslate"><span class="pre">crack_density_per_um=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">thin_film_material=gold</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Al thin film 100 nm</p></td>
+<td><p>waffle_grid</p></td>
+<td><p>thin_film</p></td>
+<td><p>continuous</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">deposited_film_thickness_nm=100.0</span></code>, <code class="docutils literal notranslate"><span class="pre">grain_size_nm=250.0</span></code>, <code class="docutils literal notranslate"><span class="pre">pinhole_fraction=0.05</span></code>, <code class="docutils literal notranslate"><span class="pre">crack_density_per_um=0.05</span></code>, <code class="docutils literal notranslate"><span class="pre">thin_film_material=aluminum</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Steel lamella with carbides</p></td>
+<td><p>fib_liftout</p></td>
+<td><p>bulk</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fib_post_sample=precipitate_matrix</span></code>, <code class="docutils literal notranslate"><span class="pre">lamella_thickness_nm=100.0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>PN junction lamella</p></td>
+<td><p>fib_liftout</p></td>
+<td><p>bulk</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fib_post_sample=pn_junction</span></code>, <code class="docutils literal notranslate"><span class="pre">lamella_thickness_nm=100.0</span></code>, <code class="docutils literal notranslate"><span class="pre">junction_descan_x_px=2.0</span></code>, <code class="docutils literal notranslate"><span class="pre">junction_descan_y_px=4.0</span></code>, <code class="docutils literal notranslate"><span class="pre">junction_width_frac=0.6</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Strained inclusion lamella</p></td>
+<td><p>fib_liftout</p></td>
+<td><p>bulk</p></td>
+<td><p>none</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fib_post_sample=strained_inclusion</span></code>, <code class="docutils literal notranslate"><span class="pre">lamella_thickness_nm=100.0</span></code>, <code class="docutils literal notranslate"><span class="pre">strain_magnitude=0.02</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Droplet crystallization</p></td>
+<td><p>insitu_heating_chip</p></td>
+<td><p>nanoparticles</p></td>
+<td><p>continuous</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">particle_density_per_um2=60.0</span></code>, <code class="docutils literal notranslate"><span class="pre">nucleation_sites_per_window=8</span></code>, <code class="docutils literal notranslate"><span class="pre">growth_rate_nm_per_step=100.0</span></code>, <code class="docutils literal notranslate"><span class="pre">drift_per_step_x_nm=0.0</span></code>, <code class="docutils literal notranslate"><span class="pre">drift_per_step_y_nm=0.0</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="calibration-standards-ted-pella">
+<h2>Calibration standards (Ted Pella)<a class="headerlink" href="#calibration-standards-ted-pella" title="Link to this heading">#</a></h2>
+<p>Use the full name or just the product number (<code class="docutils literal notranslate"><span class="pre">--specimen</span> <span class="pre">607</span></code>). <em>Published</em> is what
+the catalogue states; the twin models the specimen to match.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Product</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Family</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Published</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>607</p></td>
+<td><p>2160 l/mm grating replica (waffle)</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Magnification calibration up to ~80-100,000x.</p></td>
+<td><p>lines_per_mm: 2160.0; period_nm: 462.9</p></td>
+</tr>
+<tr class="row-odd"><td><p>607-A</p></td>
+<td><p>2160 l/mm grating replica, special applications (waffle)</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Aberration corrector alignment and SerialEM.</p></td>
+<td><p>lines_per_mm: 2160.0; period_nm: 462.9</p></td>
+</tr>
+<tr class="row-even"><td><p>606</p></td>
+<td><p>2160 l/mm grating replica (parallel lines)</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Magnification calibration up to ~40-50,000x.</p></td>
+<td><p>lines_per_mm: 2160.0; period_nm: 462.9</p></td>
+</tr>
+<tr class="row-odd"><td><p>603</p></td>
+<td><p>2160 l/mm grating replica with 0.261 um latex spheres</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Two-in-one magnification calibration (the spheres a double check).</p></td>
+<td><p>lines_per_mm: 2160.0; period_nm: 462.9; sphere_nm: 261.0</p></td>
+</tr>
+<tr class="row-even"><td><p>603-A</p></td>
+<td><p>2160 l/mm grating replica with 0.261 um latex spheres, special applications</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Aberration corrector alignment and SerialEM; magnification double check.</p></td>
+<td><p>lines_per_mm: 2160.0; period_nm: 462.9; sphere_nm: 261.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>677</p></td>
+<td><p>500 nm cross-line grating replica</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Magnification calibration up to 100,000x.</p></td>
+<td><p>lines_per_mm: 2000.0; period_nm: 500.0</p></td>
+</tr>
+<tr class="row-even"><td><p>673</p></td>
+<td><p>500 nm cross-line grating replica with 261 nm latex spheres</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>Two-in-one magnification calibration up to 150,000x.</p></td>
+<td><p>lines_per_mm: 2000.0; period_nm: 500.0; sphere_nm: 261.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>628-B</p></td>
+<td><p>Gold-shadowed latex</p></td>
+<td><p>Grating replicas</p></td>
+<td><p>A test object for STEM.</p></td>
+<td><p>sphere_nm: 204.0</p></td>
+</tr>
+<tr class="row-even"><td><p>619</p></td>
+<td><p>Diffraction standard, evaporated aluminum</p></td>
+<td><p>Diffraction</p></td>
+<td><p>Camera length calibration.</p></td>
+<td><p>thickness_nm: 31.0; a_nm: 0.40494; d_nm: {‘111’: 0.2338, ‘200’: 0.2024, ‘220’: 0.1431, ‘311’: 0.1221, ‘222’: 0.1169, ‘400’: 0.10124}</p></td>
+</tr>
+<tr class="row-odd"><td><p>625</p></td>
+<td><p>Image rotation standard, molybdenum trioxide</p></td>
+<td><p>Diffraction</p></td>
+<td><p>Rotation between the selected-area image and its diffraction pattern.</p></td>
+<td><p>lath_axis: [001] (Pbnm) = [010] (Pnma), 0.3697 nm</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="test-patterns">
+<h2>Test patterns<a class="headerlink" href="#test-patterns" title="Link to this heading">#</a></h2>
+<p>DE-Server’s <em>Virtual Specimen</em> test-pattern names (the <code class="docutils literal notranslate"><span class="pre">Virtual</span> <span class="pre">Specimen</span> <span class="pre">-</span> </code> prefix is
+optional) and the legacy <code class="docutils literal notranslate"><span class="pre">*-Scan</span></code> names.</p>
+<ul class="simple">
+<li><p>Virtual Specimen - TEM Grid (Nanoparticles)</p></li>
+<li><p>Virtual Specimen - TEM Grid (Proteins)</p></li>
+<li><p>Virtual Specimen - TEM Grid (Thin Film)</p></li>
+<li><p>Virtual Specimen - Waffle Grid (Thin Film)</p></li>
+<li><p>Virtual Specimen - FIB Liftout</p></li>
+<li><p>Virtual Specimen - In Situ Heating (Nanoparticles)</p></li>
+<li><p>NanoCrystals-Scan</p></li>
+<li><p>Strain-Scan</p></li>
+<li><p>PNJunction-Scan</p></li>
+<li><p>DropletCrystallization-Scan</p></li>
+</ul>
+</section>
+<section id="bulk-specimens-ebsd">
+<h2>Bulk specimens (EBSD)<a class="headerlink" href="#bulk-specimens-ebsd" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>EBSD Ni polycrystal</p></li>
+<li><p>EBSD Al cube texture</p></li>
+<li><p>EBSD ferrite gamma fibre</p></li>
+<li><p>EBSD duplex steel</p></li>
+<li><p>EBSD Si (001) wafer</p></li>
+<li><p>EBSD Si (001) Vickers indent</p></li>
+<li><p>EBSD Si (001) Berkovich indent</p></li>
+</ul>
+</section>
+<section id="preparations">
+<h2>Preparations<a class="headerlink" href="#preparations" title="Link to this heading">#</a></h2>
+<p>What a specimen file’s <code class="docutils literal notranslate"><span class="pre">preparation:</span></code> can be. Plugins add more (<a class="reference internal" href="../workflows/design_specimen.html"><span class="doc">Design your own sample</span></a>).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Preparation</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>Film for <code class="docutils literal notranslate"><span class="pre">auto</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nanoparticles</span></code></p></td>
+<td><p>Faceted metal nanoparticles, single and in agglomerates, on the support film.</p></td>
+<td><p>mesh_grid: holey, insitu_heating_chip: continuous, otherwise holey</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">time_evolving</span></code></p></td>
+<td><p>Nanoparticles that nucleate and grow over time (in-situ experiments).</p></td>
+<td><p>insitu_heating_chip: continuous, otherwise holey</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proteins</span></code></p></td>
+<td><p>Protein particles in vitreous ice, or negatively stained on carbon.</p></td>
+<td><p>mesh_grid: vitreous_ice, otherwise holey</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thin_film</span></code></p></td>
+<td><p>A deposited polycrystalline metal film with pinholes and cracks.</p></td>
+<td><p>mesh_grid: continuous, waffle_grid: continuous, otherwise holey</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">calibration_standard</span></code></p></td>
+<td><p>A Ted Pella calibration standard, by product number (option ‘standard’).</p></td>
+<td><p>otherwise none</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cross_grating</span></code></p></td>
+<td><p>A shadowed carbon-replica cross grating (pixel-size calibration).</p></td>
+<td><p>otherwise none</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bulk</span></code></p></td>
+<td><p>FIB lamellae cut from a bulk sample (precipitates, PN junction, strain, …).</p></td>
+<td><p>otherwise none</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thickness_map</span></code></p></td>
+<td><p>Your own specimen from an image: a thickness map tiled over every placement area.</p></td>
+<td><p>otherwise continuous</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Holders:</strong> <code class="docutils literal notranslate"><span class="pre">mesh_grid</span></code>, <code class="docutils literal notranslate"><span class="pre">waffle_grid</span></code>, <code class="docutils literal notranslate"><span class="pre">fib_liftout</span></code>, <code class="docutils literal notranslate"><span class="pre">insitu_heating_chip</span></code>.<br />
+<strong>Films:</strong> <code class="docutils literal notranslate"><span class="pre">holey</span></code>, <code class="docutils literal notranslate"><span class="pre">lacey</span></code>, <code class="docutils literal notranslate"><span class="pre">continuous</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code>, <code class="docutils literal notranslate"><span class="pre">vitreous_ice</span></code>, <code class="docutils literal notranslate"><span class="pre">auto</span></code>.<br />
+<strong>Materials</strong> (for <code class="docutils literal notranslate"><span class="pre">map_material</span></code>, <code class="docutils literal notranslate"><span class="pre">thin_film_material</span></code>, …): <code class="docutils literal notranslate"><span class="pre">vacuum</span></code>, <code class="docutils literal notranslate"><span class="pre">amorphous_carbon</span></code>, <code class="docutils literal notranslate"><span class="pre">vitreous_ice</span></code>, <code class="docutils literal notranslate"><span class="pre">silicon_nitride</span></code>, <code class="docutils literal notranslate"><span class="pre">copper</span></code>, <code class="docutils literal notranslate"><span class="pre">gold</span></code>, <code class="docutils literal notranslate"><span class="pre">aluminum</span></code>, <code class="docutils literal notranslate"><span class="pre">iron</span></code>, <code class="docutils literal notranslate"><span class="pre">silicon</span></code>, <code class="docutils literal notranslate"><span class="pre">platinum</span></code>, <code class="docutils literal notranslate"><span class="pre">protein</span></code>, <code class="docutils literal notranslate"><span class="pre">molybdenum_trioxide</span></code>, <code class="docutils literal notranslate"><span class="pre">nickel</span></code>, <code class="docutils literal notranslate"><span class="pre">austenite</span></code>.</p>
+</section>
+<section id="options">
+<h2>Options<a class="headerlink" href="#options" title="Link to this heading">#</a></h2>
+<p><em>Live</em> options change a running specimen in place; the others rebuild it (same seed,
+so the same specimen with the new setting).</p>
+<section id="detail">
+<h3>Detail<a class="headerlink" href="#detail" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lod_threshold_px</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
+<td><p>0.0 … 16.0</p></td>
+<td><p>yes</p></td>
+<td><p>Simulator LOD Threshold (pixels): primitives smaller than this many raster pixels across are culled.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="film">
+<h3>Film<a class="headerlink" href="#film" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">film_thickness_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>0.0 … 1000.0</p></td>
+<td><p></p></td>
+<td><p>Support-film thickness; 0 keeps the film type’s default (12 continuous, 20 holey, 15 lacey, ice = ice_thickness_nm).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="nanoparticles">
+<h3>Nanoparticles<a class="headerlink" href="#nanoparticles" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">particle_density_per_um2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">24.0</span></code></p></td>
+<td><p>0.0 … 5000.0</p></td>
+<td><p></p></td>
+<td><p>Particles per um^2 of placement area.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">particle_median_diameter_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">24.0</span></code></p></td>
+<td><p>0.5 … 1000.0</p></td>
+<td><p></p></td>
+<td><p>Median particle diameter (log-normal).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">particle_size_sigma_log</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.8</span></code></p></td>
+<td><p>0.0 … 2.0</p></td>
+<td><p></p></td>
+<td><p>Std-dev of ln(diameter).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">clustered_fraction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.35</span></code></p></td>
+<td><p>0.0 … 1.0</p></td>
+<td><p></p></td>
+<td><p>Fraction of particles in agglomerates.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cluster_density_per_um2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.06</span></code></p></td>
+<td><p>0.0 … 100.0</p></td>
+<td><p></p></td>
+<td><p>Agglomerate centres per um^2.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cluster_radius_um</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.45</span></code></p></td>
+<td><p>0.01 … 50.0</p></td>
+<td><p></p></td>
+<td><p>Gaussian sigma of an agglomerate.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="proteins">
+<h3>Proteins<a class="headerlink" href="#proteins" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">protein_diameter_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">12.0</span></code></p></td>
+<td><p>2.0 … 100.0</p></td>
+<td><p></p></td>
+<td><p>Median protein blob diameter.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">protein_density_per_um2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2000.0</span></code></p></td>
+<td><p>0.0 … 50000.0</p></td>
+<td><p></p></td>
+<td><p>Protein blobs per um^2.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ice_thickness_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">60.0</span></code></p></td>
+<td><p>0.0 … 1000.0</p></td>
+<td><p></p></td>
+<td><p>Vitreous-ice layer thickness.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">negative_stain_fraction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>0.0 … 1.0</p></td>
+<td><p></p></td>
+<td><p>Fraction of blobs with a Pt stain halo.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dose_fading_per_step</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>0.0 … 1.0</p></td>
+<td><p></p></td>
+<td><p>Protein contrast lost per time step (fade = exp(-k * time_index)).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">protein_crystal_patch_fraction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>0.0 … 1.0</p></td>
+<td><p></p></td>
+<td><p>Fraction of the area in 2D-crystal patches (C++ ProteinParams field without a property; exposed here).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="thin-film">
+<h3>Thin film<a class="headerlink" href="#thin-film" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grain_size_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">150.0</span></code></p></td>
+<td><p>2.0 … 5000.0</p></td>
+<td><p></p></td>
+<td><p>Median grain size (fine lattice) of a deposited film.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deposited_film_thickness_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">40.0</span></code></p></td>
+<td><p>1.0 … 1000.0</p></td>
+<td><p></p></td>
+<td><p>Nominal deposited-film thickness.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="calibration-standard">
+<h3>Calibration standard<a class="headerlink" href="#calibration-standard" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">standard</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'607'</span></code></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>Calibration standard: the Ted Pella product number (see specimen.standards.PRODUCTS).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="cross-grating">
+<h3>Cross grating<a class="headerlink" href="#cross-grating" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grating_lines_per_mm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2160.0</span></code></p></td>
+<td><p>10.0 … 10000.0</p></td>
+<td><p></p></td>
+<td><p>Cross grating: lines per mm (period 1/that).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grating_base_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20.0</span></code></p></td>
+<td><p>0.0 … 500.0</p></td>
+<td><p></p></td>
+<td><p>Cross grating: carbon film under the ridges, nm.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grating_depth_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">40.0</span></code></p></td>
+<td><p>0.0 … 500.0</p></td>
+<td><p></p></td>
+<td><p>Cross grating: ridge height, nm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grating_metal</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'platinum'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">platinum</span></code> / <code class="docutils literal notranslate"><span class="pre">gold</span></code> / <code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+<td><p></p></td>
+<td><p>Cross grating: the shadowing metal (Pt/Pd-like platinum, or gold).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grating_metal_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code></p></td>
+<td><p>0.0 … 20.0</p></td>
+<td><p></p></td>
+<td><p>Cross grating: mean shadowing deposit, nm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grating_shadow_elevation_deg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">30.0</span></code></p></td>
+<td><p>5.0 … 90.0</p></td>
+<td><p></p></td>
+<td><p>Cross grating: shadowing elevation, deg.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grating_shadow_azimuth_deg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">45.0</span></code></p></td>
+<td><p>-180.0 … 180.0</p></td>
+<td><p></p></td>
+<td><p>Cross grating: shadowing azimuth, deg.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id1">
+<h3>Thin film<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pinhole_fraction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.03</span></code></p></td>
+<td><p>0.0 … 1.0</p></td>
+<td><p></p></td>
+<td><p>Fraction of the film area that is a pinhole.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crack_density_per_um</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.02</span></code></p></td>
+<td><p>0.0 … 5.0</p></td>
+<td><p></p></td>
+<td><p>Film cracks per micrometre.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">thin_film_material</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'auto'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">auto</span></code> / <code class="docutils literal notranslate"><span class="pre">gold</span></code> / <code class="docutils literal notranslate"><span class="pre">aluminum</span></code> / <code class="docutils literal notranslate"><span class="pre">copper</span></code> / <code class="docutils literal notranslate"><span class="pre">iron</span></code> / <code class="docutils literal notranslate"><span class="pre">silicon</span></code> / <code class="docutils literal notranslate"><span class="pre">platinum</span></code></p></td>
+<td><p></p></td>
+<td><p>Deposited-film material; ‘auto’ = gold on a waffle grid, aluminium otherwise (replaces the C++ preset check).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">thin_film_gradient_per_mm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.4</span></code></p></td>
+<td><p>-10.0 … 10.0</p></td>
+<td><p></p></td>
+<td><p>Fractional thickness change per mm across the grid (C++ ThinFilmParams constant).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fib-liftout">
+<h3>Fib liftout<a class="headerlink" href="#fib-liftout" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fib_post_count</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4</span></code></p></td>
+<td><p>3 … 5</p></td>
+<td><p></p></td>
+<td><p>Number of FIB posts (authored SVG flags used).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fib_post_sample</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'auto'</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">auto</span></code> / <code class="docutils literal notranslate"><span class="pre">precipitate_matrix</span></code> / <code class="docutils literal notranslate"><span class="pre">pn_junction</span></code> / <code class="docutils literal notranslate"><span class="pre">strained_inclusion</span></code> / <code class="docutils literal notranslate"><span class="pre">polycrystal</span></code> / <code class="docutils literal notranslate"><span class="pre">multilayer</span></code></p></td>
+<td><p></p></td>
+<td><p>Force every post’s BulkSampleKind; ‘auto’ keeps the seeded distinct permutation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lamella_thickness_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td><p>20.0 … 1000.0</p></td>
+<td><p></p></td>
+<td><p>Nominal lamella thickness (+/-20% per lamella).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">curtain_depth</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.35</span></code></p></td>
+<td><p>0.0 … 1.0</p></td>
+<td><p></p></td>
+<td><p>FIB curtaining depth (fraction of mean thickness).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">junction_descan_x_px</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code></p></td>
+<td><p>-512.0 … 512.0</p></td>
+<td><p>yes</p></td>
+<td><p>PN-junction descan step, x (detector px).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">junction_descan_y_px</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p>-512.0 … 512.0</p></td>
+<td><p>yes</p></td>
+<td><p>PN-junction descan step, y (detector px).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">junction_width_frac</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.6</span></code></p></td>
+<td><p>0.01 … 2.0</p></td>
+<td><p>yes</p></td>
+<td><p>Junction smoothing width (fraction of lamella height).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">strain_magnitude</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.02</span></code></p></td>
+<td><p>0.0 … 0.5</p></td>
+<td><p>yes</p></td>
+<td><p>Strained-inclusion magnitude m -&gt; (1+m, m, 1-m/2).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="time-evolution">
+<h3>Time evolution<a class="headerlink" href="#time-evolution" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nucleation_sites_per_window</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
+<td><p>0 … 1000</p></td>
+<td><p></p></td>
+<td><p>Nucleation sites per placement area.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">growth_rate_nm_per_step</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">100.0</span></code></p></td>
+<td><p>0.0 … 100000.0</p></td>
+<td><p></p></td>
+<td><p>Growth radius r = rate * sqrt(t - t_k).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drift_per_step_x_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>-100000.0 … 100000.0</p></td>
+<td><p>yes</p></td>
+<td><p>Field drift per time step, x.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drift_per_step_y_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>-100000.0 … 100000.0</p></td>
+<td><p>yes</p></td>
+<td><p>Field drift per time step, y.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">time_step_s</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+<td><p>1e-06 … 1000000.0</p></td>
+<td><p>yes</p></td>
+<td><p>Seconds of scene time per time index step (the C++ used whole seconds of acquisition time, or the scan repeat).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="in-situ">
+<h3>In situ<a class="headerlink" href="#in-situ" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">in_situ_crystallization</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+<td><p></p></td>
+<td><p>yes</p></td>
+<td><p>Per-grain glassy-&gt;crystalline model; None = on for the in-situ heating chip only.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nucleation_start_s</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">25.0</span></code></p></td>
+<td><p>0.0 … 3600.0</p></td>
+<td><p>yes</p></td>
+<td><p>Thermal budget at which the first grain nucleates.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nucleation_end_s</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">75.0</span></code></p></td>
+<td><p>0.0 … 3600.0</p></td>
+<td><p>yes</p></td>
+<td><p>Thermal budget at which the last grain nucleates.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crystal_growth_s</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">6.0</span></code></p></td>
+<td><p>0.1 … 600.0</p></td>
+<td><p>yes</p></td>
+<td><p>Budget from nucleation to fully crystalline.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">specimen_temperature_c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">25.0</span></code></p></td>
+<td><p>-273.0 … 1500.0</p></td>
+<td><p>yes</p></td>
+<td><p>Fallback temperature when update() gets no holder.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crystallization_onset_c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">400.0</span></code></p></td>
+<td><p>-273.0 … 1500.0</p></td>
+<td><p>yes</p></td>
+<td><p>Budget advances at and above this.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">melting_temperature_c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">800.0</span></code></p></td>
+<td><p>-273.0 … 3000.0</p></td>
+<td><p>yes</p></td>
+<td><p>At and above this the specimen re-amorphises.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="start">
+<h3>Start<a class="headerlink" href="#start" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dose_rate_counts_per_s</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4000.0</span></code></p></td>
+<td><p>1.0 … 1000000.0</p></td>
+<td><p>yes</p></td>
+<td><p>Preset dose-rate hint for the renderer.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">start_dose_e_per_px_s</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>0.0 … 1000000.0</p></td>
+<td><p>yes</p></td>
+<td><p>Dose rate a twin starts the beam at, in e-/detector px/s (it solves the Intensity for it). 0 is the detector’s own safe rate: well inside what a pixel holds per frame at 40 fps, so frames never saturate.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">start_defocus_um</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
+<td><p>-20.0 … 20.0</p></td>
+<td><p>yes</p></td>
+<td><p>Defocus a twin starts at: a thin phase object (proteins in ice) shows no contrast in focus.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">legacy_force_descan</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+<td><p></p></td>
+<td><p>yes</p></td>
+<td><p>PNJunction-Scan quirk: renderer should force descan on.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="thickness-map">
+<h3>Thickness map<a class="headerlink" href="#thickness-map" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Range</p></th>
+<th class="head"><p>Live</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">''</span></code></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>Thickness-map image (.png/.tif/.npy/.npz/.mrc); relative paths are relative to the specimen file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">map_pixel_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+<td><p>0.01 … 100000.0</p></td>
+<td><p></p></td>
+<td><p>Size of one map pixel on the specimen, nm.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map_thickness_nm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20.0</span></code></p></td>
+<td><p>0.0 … 5000.0</p></td>
+<td><p></p></td>
+<td><p>Thickness of the brightest map pixel, nm (black is 0).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">map_material</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'gold'</span></code></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>Material of the map (any material name, including registered ones).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">map_tile</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>Repeat the map over each area (else place it once, centred).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">map_invert</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>Dark pixels are thick instead of bright ones.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../user_guide/recordings.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Replaying a recording</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../auto_examples/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Example gallery</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#presets">Presets</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-standards-ted-pella">Calibration standards (Ted Pella)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#test-patterns">Test patterns</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bulk-specimens-ebsd">Bulk specimens (EBSD)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#preparations">Preparations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#options">Options</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#detail">Detail</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#film">Film</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nanoparticles">Nanoparticles</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#proteins">Proteins</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#thin-film">Thin film</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-standard">Calibration standard</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cross-grating">Cross grating</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Thin film</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fib-liftout">Fib liftout</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-evolution">Time evolution</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#in-situ">In situ</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#start">Start</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#thickness-map">Thickness map</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/specimens.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Carter Francis.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

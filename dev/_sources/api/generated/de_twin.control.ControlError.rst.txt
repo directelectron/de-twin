@@ -1,0 +1,6 @@
+﻿de\_twin.control.ControlError
+=============================
+
+.. currentmodule:: de_twin.control
+
+.. autoexception:: ControlError

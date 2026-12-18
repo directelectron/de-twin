@@ -155,6 +155,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="user_guide/index.html">
     User guide
   </a>
@@ -162,22 +169,15 @@
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="auto_examples/index.html">
-    Example gallery
+  <a class="nav-link nav-internal" href="reference/specimens.html">
+    Specimen reference
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="api/index.html">
-    API reference
-  </a>
-</li>
-
-
-<li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#">
-    de-twin architecture
+  <a class="nav-link nav-internal" href="auto_examples/index.html">
+    Example gallery
   </a>
 </li>
 
@@ -189,6 +189,20 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#">
+    de-twin architecture
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="dev/index.html">
     Development and releases
@@ -328,8 +342,22 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="user_guide/index.html">
     User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="reference/specimens.html">
+    Specimen reference
   </a>
 </li>
 
@@ -614,7 +642,7 @@ orientation and the stage tilt at render time.</p>
     <span class="k">def</span><span class="w"> </span><span class="nf">nearest_feature</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x_um</span><span class="p">,</span> <span class="n">y_um</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Feature</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">overview</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">1024</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>   <span class="c1"># whole-holder thickness image (debug)</span>
 
-<span class="n">PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SpecimenConfig</span><span class="p">]</span>       <span class="c1"># the 12 VirtualSpecimen presets</span>
+<span class="n">PRESETS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SpecimenConfig</span><span class="p">]</span>       <span class="c1"># the VirtualSpecimen presets (+ CALIBRATION_STANDARDS, PATTERNS)</span>
 <span class="n">PATTERNS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SpecimenConfig</span><span class="p">]</span>      <span class="c1"># the 6 "Virtual Specimen - ..." test patterns</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SpecimenConfig</span>
 </pre></div>

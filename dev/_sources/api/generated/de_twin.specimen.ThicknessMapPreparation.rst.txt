@@ -1,0 +1,35 @@
+﻿de\_twin.specimen.ThicknessMapPreparation
+=========================================
+
+.. currentmodule:: de_twin.specimen
+
+.. autoclass:: ThicknessMapPreparation
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ThicknessMapPreparation.__init__
+      ~ThicknessMapPreparation.aggregate_for
+      ~ThicknessMapPreparation.aggregate_params
+      ~ThicknessMapPreparation.cluster_centers
+      ~ThicknessMapPreparation.populate
+      ~ThicknessMapPreparation.typical_feature_radius_um
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ThicknessMapPreparation.kind
+      ~ThicknessMapPreparation.required_layers
+      ~ThicknessMapPreparation.time_dependent
+   
+   

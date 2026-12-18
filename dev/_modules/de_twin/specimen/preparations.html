@@ -1,0 +1,1374 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>de_twin.specimen.preparations &#8212; de-twin</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=7264e194" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../../../_static/documentation_options.js?v=c87aa342"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/de_twin/specimen/preparations';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.21.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://directelectron.github.io/de-twin/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://directelectron.github.io/de-twin/dev/_modules/de_twin/specimen/preparations.html" />
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.4.1" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">de-twin</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference/specimens.html">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../dev/index.html">
+    Development and releases
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/directelectron/de-twin" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting_started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../workflows/index.html">
+    What do you want to do?
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../reference/specimens.html">
+    Specimen reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture.html">
+    de-twin architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../dev/index.html">
+    Development and releases
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/directelectron/de-twin" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">de_twin.specimen.preparations</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for de_twin.specimen.preparations</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Preparations: what was put on the holder (port of ``Preparation*.cpp``).</span>
+
+<span class="sd">A preparation populates one placement area at a time from that area's sub-seed</span>
+<span class="sd">(``hash_seed(seed, HOLE_POPULATION, area.index)``), so areas can be populated in any order,</span>
+<span class="sd">evicted and repopulated identically. ``aggregate_for`` returns the single area-averaged primitive</span>
+<span class="sd">the scene uses at low magnification; it is built to carry the same mean projected thickness the</span>
+<span class="sd">populated area would.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..hashing</span><span class="w"> </span><span class="kn">import</span> <span class="n">SeedKind</span><span class="p">,</span> <span class="n">hash_seed</span><span class="p">,</span> <span class="n">rng_for</span><span class="p">,</span> <span class="n">uniform_from_hash</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.fieldmap</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYER_DESCAN</span><span class="p">,</span> <span class="n">LAYER_STRAIN</span><span class="p">,</span> <span class="n">grain_id_from_hash</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">normal_cdf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.holders</span><span class="w"> </span><span class="kn">import</span> <span class="n">Holder</span><span class="p">,</span> <span class="n">PlacementArea</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.materials</span><span class="w"> </span><span class="kn">import</span> <span class="n">MaterialId</span><span class="p">,</span> <span class="n">material</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpecimenOptions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAX_FACETS</span><span class="p">,</span> <span class="n">Layer</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">,</span> <span class="n">Profile</span><span class="p">,</span> <span class="n">Shape</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_preparation</span><span class="p">,</span> <span class="n">register_preparation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.structures</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">JunctionStructure</span><span class="p">,</span>
+    <span class="n">MultilayerStructure</span><span class="p">,</span>
+    <span class="n">PrecipitatesStructure</span><span class="p">,</span>
+    <span class="n">ProteinFieldStructure</span><span class="p">,</span>
+    <span class="n">StrainFieldStructure</span><span class="p">,</span>
+    <span class="n">ThinFilmStructure</span><span class="p">,</span>
+    <span class="n">TimeEvolvingStructure</span><span class="p">,</span>
+    <span class="n">VoronoiGrainsStructure</span><span class="p">,</span>
+    <span class="n">protein_mean_thickness_nm</span><span class="p">,</span>
+    <span class="n">thin_film_mean_thickness_nm</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">BOUNDING_SLACK</span> <span class="o">=</span> <span class="mf">1.15</span>
+<span class="n">FACET_JITTER</span> <span class="o">=</span> <span class="mf">0.12</span>
+<span class="n">CLUSTER_ATTEMPTS</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">MAX_CLUSTERS</span> <span class="o">=</span> <span class="mi">65536</span>
+<span class="n">CLUSTER_SALT</span> <span class="o">=</span> <span class="mh">0xC1057E45</span>
+<span class="n">NM3_PER_UM2_TO_NM</span> <span class="o">=</span> <span class="mf">1.0e-6</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ClusterSeed</span><span class="p">:</span>
+    <span class="n">center</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+    <span class="n">sigma_um</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Batch</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Primitives generated for one placement area (PrimitiveBatch)."""</span>
+
+    <span class="n">area_index</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">prims</span><span class="p">:</span> <span class="n">PrimitiveSet</span>
+    <span class="n">clusters</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ClusterSeed</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nbytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">prims</span><span class="o">.</span><span class="n">nbytes</span> <span class="o">+</span> <span class="mi">64</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">clusters</span><span class="p">)</span> <span class="o">+</span> <span class="mi">256</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rect_prim</span><span class="p">(</span>
+    <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">,</span>
+    <span class="n">thickness</span><span class="p">,</span>
+    <span class="n">material_id</span><span class="p">,</span>
+    <span class="n">seed</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">rotation</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">grain</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">structure</span><span class="p">:</span> <span class="nb">object</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">aggregate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">layer</span><span class="o">=</span><span class="n">Layer</span><span class="o">.</span><span class="n">PREPARATION</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PrimitiveSet</span><span class="p">:</span>
+    <span class="n">hx</span><span class="p">,</span> <span class="n">hy</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">PrimitiveSet</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+        <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+        <span class="n">hx</span><span class="p">,</span>
+        <span class="n">hy</span><span class="p">,</span>
+        <span class="n">rot</span><span class="o">=</span><span class="n">rotation</span><span class="p">,</span>
+        <span class="n">shape</span><span class="o">=</span><span class="n">Shape</span><span class="o">.</span><span class="n">RECT</span><span class="p">,</span>
+        <span class="n">thickness</span><span class="o">=</span><span class="n">thickness</span><span class="p">,</span>
+        <span class="n">profile</span><span class="o">=</span><span class="n">Profile</span><span class="o">.</span><span class="n">FLAT</span><span class="p">,</span>
+        <span class="n">layer</span><span class="o">=</span><span class="n">layer</span><span class="p">,</span>
+        <span class="n">material</span><span class="o">=</span><span class="n">material_id</span><span class="p">,</span>
+        <span class="n">grain</span><span class="o">=</span><span class="n">grain</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">64</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)),</span>
+        <span class="n">aggregate</span><span class="o">=</span><span class="n">aggregate</span><span class="p">,</span>
+        <span class="n">structure</span><span class="o">=</span><span class="mi">0</span> <span class="k">if</span> <span class="n">structure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">structures</span><span class="o">=</span><span class="p">[</span><span class="n">structure</span><span class="p">]</span> <span class="k">if</span> <span class="n">structure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="Preparation">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.Preparation.html#de_twin.specimen.Preparation">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Preparation</span><span class="p">:</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"base"</span>
+    <span class="n">required_layers</span><span class="p">:</span> <span class="nb">frozenset</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">()</span>
+    <span class="n">time_dependent</span> <span class="o">=</span> <span class="kc">False</span>
+
+<div class="viewcode-block" id="Preparation.populate">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.Preparation.html#de_twin.specimen.Preparation.populate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">:</span> <span class="n">Holder</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
+
+<div class="viewcode-block" id="Preparation.aggregate_params">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.Preparation.html#de_twin.specimen.Preparation.aggregate_params">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">:</span> <span class="n">Holder</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""(thickness_nm, material, grain, rotation) of the area-averaged aggregate rectangle."""</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
+
+
+<div class="viewcode-block" id="Preparation.aggregate_for">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.Preparation.html#de_twin.specimen.Preparation.aggregate_for">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_for</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">:</span> <span class="n">Holder</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PrimitiveSet</span><span class="p">:</span>
+        <span class="n">t</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">rot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aggregate_params</span><span class="p">(</span><span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_rect_prim</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="n">rot</span><span class="p">,</span> <span class="n">grain</span><span class="o">=</span><span class="n">g</span><span class="p">,</span> <span class="n">aggregate</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Preparation.cluster_centers">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.Preparation.html#de_twin.specimen.Preparation.cluster_centers">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cluster_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">:</span> <span class="n">Holder</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ClusterSeed</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">[]</span></div>
+
+
+<div class="viewcode-block" id="Preparation.typical_feature_radius_um">
+<a class="viewcode-back" href="../../../api/generated/de_twin.specimen.Preparation.html#de_twin.specimen.Preparation.typical_feature_radius_um">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">typical_feature_radius_um</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>  <span class="c1"># "never cull me"</span></div>
+</div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+<span class="c1"># Nanoparticles</span>
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NanoparticleParams</span><span class="p">:</span>
+    <span class="n">median_diameter_nm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">24.0</span>
+    <span class="n">sigma_log</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.8</span>
+    <span class="n">min_diameter_nm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span>
+    <span class="n">max_diameter_nm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">300.0</span>
+    <span class="n">density_per_um2</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">24.0</span>
+    <span class="n">clustered_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.35</span>
+    <span class="n">clusters_per_um2</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.06</span>
+    <span class="n">cluster_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">12</span>
+    <span class="n">cluster_sigma_um</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.45</span>
+    <span class="n">max_particles_per_area</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">400000</span>
+    <span class="n">faceted_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.3</span>
+    <span class="n">facets_min</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">facets_max</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span>
+    <span class="n">aspect_jitter</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.25</span>
+    <span class="n">material</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">GOLD</span>
+    <span class="n">open_hole_suppression</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.85</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">expected_diameter_cubed</span><span class="p">(</span><span class="n">median</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""E[d^3] of the clamped log-normal SampleLogNormalNm draws."""</span>
+    <span class="k">if</span> <span class="n">median</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">lo</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">lo</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sigma</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">median</span><span class="p">,</span> <span class="n">lo</span><span class="p">),</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">d</span><span class="o">**</span><span class="mi">3</span>
+    <span class="n">zmin</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">lo</span> <span class="o">/</span> <span class="n">median</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span> <span class="k">if</span> <span class="n">lo</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">40.0</span>
+    <span class="n">zmax</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">hi</span> <span class="o">/</span> <span class="n">median</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span> <span class="k">if</span> <span class="n">hi</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="mf">40.0</span>
+    <span class="n">below</span> <span class="o">=</span> <span class="n">normal_cdf</span><span class="p">(</span><span class="n">zmin</span><span class="p">)</span>
+    <span class="n">above</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">normal_cdf</span><span class="p">(</span><span class="n">zmax</span><span class="p">)</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">median</span><span class="o">**</span><span class="mi">3</span>
+        <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">4.5</span> <span class="o">*</span> <span class="n">sigma</span> <span class="o">*</span> <span class="n">sigma</span><span class="p">)</span>
+        <span class="o">*</span> <span class="p">(</span><span class="n">normal_cdf</span><span class="p">(</span><span class="n">zmax</span> <span class="o">-</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">sigma</span><span class="p">)</span> <span class="o">-</span> <span class="n">normal_cdf</span><span class="p">(</span><span class="n">zmin</span> <span class="o">-</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">sigma</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lo</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="n">below</span> <span class="o">+</span> <span class="n">hi</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="n">above</span> <span class="o">+</span> <span class="n">body</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NanoparticlesPreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Log-normal crystalline particles, partly clustered, faceted or rough-ellipse outlines."""</span>
+
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"nanoparticles"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">NanoparticleParams</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="o">=</span> <span class="n">params</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_open_factor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">area</span><span class="o">.</span><span class="n">film_covered</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">area</span><span class="o">.</span><span class="n">film_broken</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">1.0</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">open_hole_suppression</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">expected_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">fp</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">fp</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">fp</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">density_per_um2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_open_factor</span><span class="p">(</span><span class="n">area</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">max_particles_per_area</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">mean</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">max_particles_per_area</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">cluster_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ClusterSeed</span><span class="p">]:</span>
+        <span class="n">hx</span><span class="p">,</span> <span class="n">hy</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">hx</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">hy</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="n">fp</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">hx</span> <span class="o">*</span> <span class="n">hy</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">clusters_per_um2</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">clusters_per_um2</span> <span class="o">*</span> <span class="n">fp</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">),</span> <span class="mi">1</span><span class="p">),</span> <span class="n">MAX_CLUSTERS</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">cluster_count</span><span class="p">,</span> <span class="n">MAX_CLUSTERS</span><span class="p">))</span>
+        <span class="n">per</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected_count</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">*</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">clustered_fraction</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="n">rng</span> <span class="o">=</span> <span class="n">rng_for</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">SeedKind</span><span class="o">.</span><span class="n">HOLE_POPULATION</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">CLUSTER_SALT</span><span class="p">)</span>
+        <span class="n">cx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">hx</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">hx</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">cy</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">hy</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">hy</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">per</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">per</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">ClusterSeed</span><span class="p">((</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">)),</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span><span class="o">.</span><span class="n">cluster_sigma_um</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span>
+        <span class="n">hx</span><span class="p">,</span> <span class="n">hy</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">empty</span> <span class="o">=</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">hx</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">hy</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">empty</span>
+        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">PCG64</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)))</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected_count</span><span class="p">(</span><span class="n">area</span><span class="p">)</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">mean</span><span class="p">))</span> <span class="k">if</span> <span class="n">mean</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">empty</span>
+        <span class="n">clusters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cluster_centers</span><span class="p">(</span><span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+        <span class="n">ncl</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">clusters</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">ncl</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">empty</span>
+        <span class="n">ccx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">clusters</span><span class="p">])</span>
+        <span class="n">ccy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">clusters</span><span class="p">])</span>
+        <span class="n">acx</span><span class="p">,</span> <span class="n">acy</span> <span class="o">=</span> <span class="n">area</span><span class="o">.</span><span class="n">center</span>
+
+        <span class="c1"># -- positions: clustered (Gaussian around a centre, up to 16 attempts) or uniform --</span>
+        <span class="n">clustered</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">count</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">.</span><span class="n">clustered_fraction</span>
+        <span class="n">ci</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">ncl</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+        <span class="n">placed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+        <span class="n">cidx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">clustered</span><span class="p">)</span>
+        <span class="n">pending</span> <span class="o">=</span> <span class="n">cidx</span>
+        <span class="k">for</span> <span class="n">_attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">CLUSTER_ATTEMPTS</span><span class="p">):</span>  <span class="c1"># retry only the draws that fell outside</span>
+            <span class="k">if</span> <span class="n">pending</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">off</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">cluster_sigma_um</span><span class="p">,</span> <span class="p">(</span><span class="n">pending</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+            <span class="n">px</span> <span class="o">=</span> <span class="n">ccx</span><span class="p">[</span><span class="n">ci</span><span class="p">[</span><span class="n">pending</span><span class="p">]]</span> <span class="o">+</span> <span class="n">off</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+            <span class="n">py</span> <span class="o">=</span> <span class="n">ccy</span><span class="p">[</span><span class="n">ci</span><span class="p">[</span><span class="n">pending</span><span class="p">]]</span> <span class="o">+</span> <span class="n">off</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">ins</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">px</span> <span class="o">-</span> <span class="n">acx</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">hx</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">py</span> <span class="o">-</span> <span class="n">acy</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">hy</span><span class="p">)</span>
+            <span class="n">got</span> <span class="o">=</span> <span class="n">pending</span><span class="p">[</span><span class="n">ins</span><span class="p">]</span>
+            <span class="n">x</span><span class="p">[</span><span class="n">got</span><span class="p">]</span> <span class="o">=</span> <span class="n">px</span><span class="p">[</span><span class="n">ins</span><span class="p">]</span>
+            <span class="n">y</span><span class="p">[</span><span class="n">got</span><span class="p">]</span> <span class="o">=</span> <span class="n">py</span><span class="p">[</span><span class="n">ins</span><span class="p">]</span>
+            <span class="n">placed</span><span class="p">[</span><span class="n">got</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">pending</span> <span class="o">=</span> <span class="n">pending</span><span class="p">[</span><span class="o">~</span><span class="n">ins</span><span class="p">]</span>
+        <span class="n">un</span> <span class="o">=</span> <span class="o">~</span><span class="n">placed</span>
+        <span class="n">nu</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">un</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">x</span><span class="p">[</span><span class="n">un</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">acx</span> <span class="o">-</span> <span class="n">hx</span><span class="p">,</span> <span class="n">acx</span> <span class="o">+</span> <span class="n">hx</span><span class="p">,</span> <span class="n">nu</span><span class="p">)</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">un</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">acy</span> <span class="o">-</span> <span class="n">hy</span><span class="p">,</span> <span class="n">acy</span> <span class="o">+</span> <span class="n">hy</span><span class="p">,</span> <span class="n">nu</span><span class="p">)</span>
+
+        <span class="c1"># -- sizes and shapes --</span>
+        <span class="n">aj</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">aspect_jitter</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">)</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">sigma_log</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">count</span><span class="p">)),</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span><span class="p">,</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">max_diameter_nm</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">d</span> <span class="o">/</span> <span class="mf">2000.0</span>
+        <span class="n">rx</span> <span class="o">=</span> <span class="n">r</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">aj</span><span class="p">,</span> <span class="n">aj</span><span class="p">,</span> <span class="n">count</span><span class="p">))</span>
+        <span class="n">ry</span> <span class="o">=</span> <span class="n">r</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">aj</span><span class="p">,</span> <span class="n">aj</span><span class="p">,</span> <span class="n">count</span><span class="p">))</span>
+        <span class="n">rot</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
+        <span class="n">faceted</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">count</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">.</span><span class="n">faceted_fraction</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">facets_min</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">facets_max</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">facets_min</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">facets_max</span><span class="p">)</span>
+        <span class="n">hi</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span> <span class="n">MAX_FACETS</span><span class="p">)</span>
+        <span class="n">nf</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>
+        <span class="n">fj</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="n">count</span><span class="p">,</span> <span class="n">MAX_FACETS</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="n">fidx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">faceted</span><span class="p">)</span>
+        <span class="n">fj</span><span class="p">[</span><span class="n">fidx</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">FACET_JITTER</span><span class="p">,</span> <span class="n">FACET_JITTER</span><span class="p">,</span> <span class="p">(</span><span class="n">fidx</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">MAX_FACETS</span><span class="p">))</span>
+        <span class="n">pseed</span> <span class="o">=</span> <span class="n">hash_seed</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">seed</span><span class="p">)),</span> <span class="n">SeedKind</span><span class="o">.</span><span class="n">PARTICLE</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">))</span>
+        <span class="n">grain</span> <span class="o">=</span> <span class="n">grain_id_from_hash</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="n">pseed</span><span class="p">)</span>
+        <span class="n">bound</span> <span class="o">=</span> <span class="n">BOUNDING_SLACK</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">rx</span><span class="p">,</span> <span class="n">ry</span><span class="p">)</span>
+        <span class="n">prims</span> <span class="o">=</span> <span class="n">PrimitiveSet</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+            <span class="n">x</span><span class="p">,</span>
+            <span class="n">y</span><span class="p">,</span>
+            <span class="n">rx</span><span class="p">,</span>
+            <span class="n">ry</span><span class="p">,</span>
+            <span class="n">rot</span><span class="o">=</span><span class="n">rot</span><span class="p">,</span>
+            <span class="n">shape</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">faceted</span><span class="p">,</span> <span class="n">Shape</span><span class="o">.</span><span class="n">FACETED</span><span class="p">,</span> <span class="n">Shape</span><span class="o">.</span><span class="n">ROUGH_ELLIPSE</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">),</span>
+            <span class="n">bound_r</span><span class="o">=</span><span class="n">bound</span><span class="p">,</span>
+            <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">bound</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">bound</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="n">bound</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">bound</span><span class="p">),</span>
+            <span class="n">thickness</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
+            <span class="n">profile</span><span class="o">=</span><span class="n">Profile</span><span class="o">.</span><span class="n">SPHERICAL</span><span class="p">,</span>
+            <span class="n">layer</span><span class="o">=</span><span class="n">Layer</span><span class="o">.</span><span class="n">PREPARATION</span><span class="p">,</span>
+            <span class="n">material</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">material</span><span class="p">,</span>
+            <span class="n">grain</span><span class="o">=</span><span class="n">grain</span><span class="p">,</span>
+            <span class="n">seed</span><span class="o">=</span><span class="n">pseed</span><span class="p">,</span>
+            <span class="n">facet_n</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">faceted</span><span class="p">,</span> <span class="n">nf</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">),</span>
+            <span class="n">facet_j</span><span class="o">=</span><span class="n">fj</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">placed</span> <span class="o">&amp;</span> <span class="n">clustered</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">ci</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">ncl</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">clusters</span><span class="p">,</span> <span class="n">counts</span><span class="p">):</span>
+            <span class="n">c</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">prims</span><span class="p">,</span> <span class="n">clusters</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span>
+        <span class="n">hx</span><span class="p">,</span> <span class="n">hy</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">d3</span> <span class="o">=</span> <span class="n">expected_diameter_cubed</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">sigma_log</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">max_diameter_nm</span><span class="p">)</span>
+        <span class="n">fp</span> <span class="o">=</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">hx</span> <span class="o">*</span> <span class="n">hy</span>
+        <span class="n">density</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected_count</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">/</span> <span class="n">fp</span> <span class="k">if</span> <span class="n">fp</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">density</span> <span class="o">*</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mf">6.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">d3</span> <span class="o">*</span> <span class="n">NM3_PER_UM2_TO_NM</span>
+        <span class="c1"># A Rect, not the C++ inscribed Ellipse: the mean is per unit area of the whole rectangle,</span>
+        <span class="c1"># so painting it over pi/4 of it lost 21 % of the mass at the aggregate/populate seam.</span>
+        <span class="k">return</span> <span class="n">mean</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">typical_feature_radius_um</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">p</span><span class="o">.</span><span class="n">sigma_log</span><span class="p">),</span> <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span><span class="p">),</span> <span class="n">p</span><span class="o">.</span><span class="n">max_diameter_nm</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">BOUNDING_SLACK</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">aspect_jitter</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">))</span> <span class="o">*</span> <span class="n">d</span> <span class="o">/</span> <span class="mf">2000.0</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+<span class="c1"># Proteins / thin film / bulk / time-evolving</span>
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ProteinsPreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"proteins"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">median_nm</span><span class="p">,</span> <span class="n">sigma_log</span><span class="p">,</span> <span class="n">density</span><span class="p">,</span> <span class="n">thickness_nm</span><span class="p">,</span> <span class="n">stain</span><span class="p">,</span> <span class="n">patch</span><span class="p">,</span> <span class="n">dose</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">median</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sigma</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">density</span> <span class="o">=</span> <span class="n">median_nm</span><span class="p">,</span> <span class="n">sigma_log</span><span class="p">,</span> <span class="n">density</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">thickness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stain</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dose</span> <span class="o">=</span> <span class="n">thickness_nm</span><span class="p">,</span> <span class="n">stain</span><span class="p">,</span> <span class="n">patch</span><span class="p">,</span> <span class="n">dose</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">time_dependent</span> <span class="o">=</span> <span class="n">dose</span> <span class="o">&gt;</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">ProteinFieldStructure</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">median</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sigma</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">density</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">thickness</span><span class="p">,</span>
+            <span class="n">MaterialId</span><span class="o">.</span><span class="n">PROTEIN</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stain</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">dose</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="c1"># 0 nm owner: the blobs are discrete and add on top of the embedding film.</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">_rect_prim</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">PROTEIN</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="n">s</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">protein_mean_thickness_nm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">density</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">median</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sigma</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">thickness</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">mean</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">PROTEIN</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CalibrationStandardPreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A Ted Pella calibration standard (`specimen.standards`), by product number."""</span>
+
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"calibration_standard"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">number</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">standards</span>
+
+        <span class="k">if</span> <span class="n">number</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">standards</span><span class="o">.</span><span class="n">PRODUCTS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown calibration standard </span><span class="si">{</span><span class="n">number</span><span class="si">!r}</span><span class="s2">; known: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">standards</span><span class="o">.</span><span class="n">PRODUCTS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">number</span> <span class="o">=</span> <span class="n">number</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">structure</span> <span class="o">=</span> <span class="n">standards</span><span class="o">.</span><span class="n">build_structure</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">grain_textures</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">structure</span><span class="o">.</span><span class="n">grain_textures</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">structure</span>
+        <span class="c1"># the specimen lies on the grid at whatever angle it landed</span>
+        <span class="n">rot</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">uniform_from_hash</span><span class="p">(</span><span class="n">hash_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">SeedKind</span><span class="o">.</span><span class="n">STRUCTURE</span><span class="p">,</span> <span class="mh">0x607</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span>
+            <span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">_rect_prim</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">base_nm</span><span class="p">(),</span> <span class="n">s</span><span class="o">.</span><span class="n">base_material</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="n">rot</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="n">s</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">structure</span><span class="o">.</span><span class="n">mean_nm</span><span class="p">(),</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">AMORPHOUS_CARBON</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CrossGratingPreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A carbon replica cross grating: the calibration specimen for pixel size and image-shift</span>
+<span class="sd">    calibrations (SerialEM's Find Pixel Size)."""</span>
+
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"cross_grating"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">lines_per_mm</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">base_nm</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">depth_nm</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">line_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
+        <span class="n">metal</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">PLATINUM</span><span class="p">,</span>
+        <span class="n">metal_nm</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
+        <span class="n">elevation_deg</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">,</span>
+        <span class="n">azimuth_deg</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">45.0</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">period_um</span> <span class="o">=</span> <span class="mf">1000.0</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">lines_per_mm</span><span class="p">),</span> <span class="mf">1e-6</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">base_nm</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">depth_nm</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">line_fraction</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metal</span> <span class="o">=</span> <span class="n">metal</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metal_nm</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">metal_nm</span><span class="p">)</span> <span class="k">if</span> <span class="n">metal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elevation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">azimuth</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">elevation_deg</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">azimuth_deg</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.structures</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrossGratingStructure</span><span class="p">,</span> <span class="n">cross_grating_mean_nm</span>
+
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">CrossGratingStructure</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">period_um</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">w</span><span class="p">,</span>
+            <span class="n">metal</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">metal</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">metal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">PLATINUM</span><span class="p">,</span>
+            <span class="n">metal_nm</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">metal_nm</span><span class="p">,</span>
+            <span class="n">shadow_elevation_deg</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">elevation</span><span class="p">,</span>
+            <span class="n">shadow_azimuth_deg</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">azimuth</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">mean</span> <span class="o">=</span> <span class="n">cross_grating_mean_nm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">_rect_prim</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">AMORPHOUS_CARBON</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="n">s</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.structures</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_grating_mean_nm</span>
+
+        <span class="k">return</span> <span class="n">cross_grating_mean_nm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span><span class="p">),</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">AMORPHOUS_CARBON</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ThinFilmPreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"thin_film"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">grain_um</span><span class="p">,</span> <span class="n">thickness_nm</span><span class="p">,</span> <span class="n">gradient_per_mm</span><span class="p">,</span> <span class="n">pinhole</span><span class="p">,</span> <span class="n">crack</span><span class="p">,</span> <span class="n">material_id</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">grain_um</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">thickness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient</span> <span class="o">=</span> <span class="n">grain_um</span><span class="p">,</span> <span class="n">thickness_nm</span><span class="p">,</span> <span class="n">gradient_per_mm</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pinhole</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crack</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span> <span class="o">=</span> <span class="n">pinhole</span><span class="p">,</span> <span class="n">crack</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">material_id</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_mean</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">area</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">thin_film_mean_thickness_nm</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">thickness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pinhole</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crack</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">ThinFilmStructure</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">grain_um</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">thickness</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gradient</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pinhole</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crack</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span>
+        <span class="p">)</span>
+        <span class="c1"># Same builder as the aggregate: the LOD transition is seamless by construction.</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">_rect_prim</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mean</span><span class="p">(</span><span class="n">area</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="n">s</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mean</span><span class="p">(</span><span class="n">area</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.0</span>
+
+
+<span class="n">PRECIP_DENSITY_PER_UM2</span> <span class="o">=</span> <span class="mf">60.0</span>
+<span class="n">PRECIP_MEDIAN_R_UM</span> <span class="o">=</span> <span class="mf">0.06</span>
+<span class="n">PRECIP_EXTRA_NM</span> <span class="o">=</span> <span class="mf">20.0</span>
+<span class="n">PRECIP_COUNT_MAX</span> <span class="o">=</span> <span class="mi">200000</span>
+<span class="n">JUNCTION_POSITION</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">STRAIN_BLUR_UM</span> <span class="o">=</span> <span class="mf">0.15</span>
+<span class="n">POLY_GRAIN_COUNT</span> <span class="o">=</span> <span class="mi">400</span>
+<span class="n">POLY_MIN_SPACING_UM</span> <span class="o">=</span> <span class="mf">0.02</span>
+<span class="n">POLY_JITTER_NM</span> <span class="o">=</span> <span class="mf">8.0</span>
+<span class="n">MULTILAYER_BAND_UM</span> <span class="o">=</span> <span class="mf">0.4</span>
+<span class="n">MULTILAYER_DELTAS</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">)</span>
+<span class="n">BULK_KIND_MATERIAL</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">0</span><span class="p">:</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">IRON</span><span class="p">,</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">SILICON</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">SILICON</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">ALUMINUM</span><span class="p">,</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">SILICON</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">BulkSamplePreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The interior of one FIB lamella; the kind picks the structure."""</span>
+
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"bulk"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bulk_kind</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">material_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">bulk_kind</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">bulk_kind</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">material</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">material_id</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">opts</span> <span class="o">=</span> <span class="n">options</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">required_layers</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">LAYER_DESCAN</span><span class="p">}),</span> <span class="mi">2</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">LAYER_STRAIN</span><span class="p">})}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">bulk_kind</span><span class="p">,</span> <span class="nb">frozenset</span><span class="p">()</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_structure</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">area</span><span class="p">:</span> <span class="n">PlacementArea</span><span class="p">):</span>
+        <span class="n">o</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1e-9</span><span class="p">,</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bulk_kind</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">PRECIP_COUNT_MAX</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">PRECIP_DENSITY_PER_UM2</span> <span class="o">*</span> <span class="n">a</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="n">PrecipitatesStructure</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">PRECIP_MEDIAN_R_UM</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">PLATINUM</span><span class="p">,</span> <span class="n">PRECIP_EXTRA_NM</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">JunctionStructure</span><span class="p">(</span>
+                <span class="n">JUNCTION_POSITION</span><span class="p">,</span>
+                <span class="n">o</span><span class="o">.</span><span class="n">junction_descan_x_px</span><span class="p">,</span>
+                <span class="n">o</span><span class="o">.</span><span class="n">junction_descan_y_px</span><span class="p">,</span>
+                <span class="nb">max</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">o</span><span class="o">.</span><span class="n">junction_width_frac</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">strain_magnitude</span>
+            <span class="k">return</span> <span class="n">StrainFieldStructure</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">m</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">m</span><span class="p">,</span> <span class="n">STRAIN_BLUR_UM</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="c1"># The C++ hard-codes Aluminum here even when the post's matrix is gold; we use the</span>
+            <span class="c1"># matrix material so the grains belong to the lamella that carries them.</span>
+            <span class="k">return</span> <span class="n">VoronoiGrainsStructure</span><span class="p">(</span>
+                <span class="n">POLY_GRAIN_COUNT</span><span class="p">,</span> <span class="n">POLY_MIN_SPACING_UM</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="n">POLY_JITTER_NM</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">MultilayerStructure</span><span class="p">(</span>
+            <span class="n">MULTILAYER_BAND_UM</span><span class="p">,</span>
+            <span class="p">[</span><span class="n">MaterialId</span><span class="o">.</span><span class="n">SILICON</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">PLATINUM</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">ALUMINUM</span><span class="p">,</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">AMORPHOUS_CARBON</span><span class="p">],</span>
+            <span class="n">MULTILAYER_DELTAS</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_matrix_grain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span> <span class="o">==</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">VACUUM</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">material</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">)</span><span class="o">.</span><span class="n">crystalline</span><span class="p">:</span>
+            <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">post_index</span><span class="p">)</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">grain_id_from_hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="n">hash_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">SeedKind</span><span class="o">.</span><span class="n">GRAIN</span><span class="p">,</span> <span class="n">index</span><span class="p">)))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="c1"># 0 nm owner: the matrix is the holder's Curtain-profile lamella body.</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span>
+            <span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="n">_rect_prim</span><span class="p">(</span>
+                <span class="n">area</span><span class="p">,</span>
+                <span class="mf">0.0</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">,</span>
+                <span class="n">seed</span><span class="p">,</span>
+                <span class="n">rotation</span><span class="o">=</span><span class="n">area</span><span class="o">.</span><span class="n">rotation</span><span class="p">,</span>
+                <span class="n">grain</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_matrix_grain</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">),</span>
+                <span class="n">structure</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_structure</span><span class="p">(</span><span class="n">area</span><span class="p">),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">material</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_matrix_grain</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">),</span> <span class="n">area</span><span class="o">.</span><span class="n">rotation</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TimeEvolvingPreparation</span><span class="p">(</span><span class="n">Preparation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Wraps another preparation and adds nucleation + growth + drift driven by the time index."""</span>
+
+    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"time_evolving"</span>
+    <span class="n">time_dependent</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">inner</span><span class="p">:</span> <span class="n">Preparation</span><span class="p">,</span>
+        <span class="n">nucleation_per_area</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">growth_um_per_step</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">drift_um_per_step</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inner</span> <span class="o">=</span> <span class="n">inner</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nucleation</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">nucleation_per_area</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">growth</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">growth_um_per_step</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">drift</span> <span class="o">=</span> <span class="n">drift_um_per_step</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">required_layers</span> <span class="o">=</span> <span class="n">inner</span><span class="o">.</span><span class="n">required_layers</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">populate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Batch</span><span class="p">:</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner</span><span class="o">.</span><span class="n">populate</span><span class="p">(</span><span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+        <span class="n">inner_mat</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">prims</span><span class="o">.</span><span class="n">material</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">prims</span><span class="o">.</span><span class="n">n</span> <span class="k">else</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inner</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"material"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">area</span><span class="o">.</span><span class="n">bounds</span><span class="o">.</span><span class="n">width</span> <span class="o">*</span> <span class="n">area</span><span class="o">.</span><span class="n">bounds</span><span class="o">.</span><span class="n">height</span>
+        <span class="n">cell</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">nucleation</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">TimeEvolvingStructure</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">growth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">drift</span><span class="p">)</span>
+        <span class="n">carrier</span> <span class="o">=</span> <span class="n">PrimitiveSet</span><span class="o">.</span><span class="n">make</span><span class="p">(</span>
+            <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">area</span><span class="o">.</span><span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">shape</span><span class="o">=</span><span class="n">Shape</span><span class="o">.</span><span class="n">RECT</span><span class="p">,</span>
+            <span class="n">bound_r</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="n">area</span><span class="o">.</span><span class="n">half</span><span class="p">),</span>
+            <span class="n">bounds</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">v</span><span class="p">])</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">area</span><span class="o">.</span><span class="n">bounds</span><span class="o">.</span><span class="n">as_tuple</span><span class="p">()),</span>
+            <span class="n">thickness</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+            <span class="n">profile</span><span class="o">=</span><span class="n">Profile</span><span class="o">.</span><span class="n">FLAT</span><span class="p">,</span>
+            <span class="n">layer</span><span class="o">=</span><span class="n">Layer</span><span class="o">.</span><span class="n">STRUCTURE</span><span class="p">,</span>
+            <span class="n">material</span><span class="o">=</span><span class="n">inner_mat</span><span class="p">,</span>
+            <span class="n">structure</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="n">structures</span><span class="o">=</span><span class="p">[</span><span class="n">s</span><span class="p">],</span>
+            <span class="n">seed</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint64</span><span class="p">(</span><span class="n">hash_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">SeedKind</span><span class="o">.</span><span class="n">TIME_EVOLUTION</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">)),</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">Batch</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">PrimitiveSet</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">b</span><span class="o">.</span><span class="n">prims</span><span class="p">,</span> <span class="n">carrier</span><span class="p">]),</span> <span class="n">b</span><span class="o">.</span><span class="n">clusters</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">aggregate_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner</span><span class="o">.</span><span class="n">aggregate_params</span><span class="p">(</span><span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">cluster_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">inner</span><span class="o">.</span><span class="n">cluster_centers</span><span class="p">(</span><span class="n">holder</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+<span class="c1"># Factory</span>
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">nanoparticle_params</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NanoparticleParams</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">NanoparticleParams</span><span class="p">()</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">density_per_um2</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">particle_density_per_um2</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">particle_median_diameter_nm</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">sigma_log</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">particle_size_sigma_log</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">clustered_fraction</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">clustered_fraction</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">clusters_per_um2</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">cluster_density_per_um2</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">cluster_sigma_um</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">cluster_radius_um</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span><span class="p">)</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">max_diameter_nm</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span> <span class="o">*</span> <span class="mf">12.5</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_material_option</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A material option value ('gold', 'platinum', a registered material's name) -&gt; its id."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.materials</span><span class="w"> </span><span class="kn">import</span> <span class="n">material_by_name</span>
+
+    <span class="k">return</span> <span class="n">material_by_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+<span class="c1"># The built-in preparations, registered by name (see specimen.registry)</span>
+<span class="c1"># ---------------------------------------------------------------------------------------------</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_films</span><span class="p">(</span><span class="n">table</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">fallback</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"holey"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">table</span><span class="p">,</span> <span class="s2">"*"</span><span class="p">:</span> <span class="n">fallback</span><span class="p">}</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"nanoparticles"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"Faceted metal nanoparticles, single and in agglomerates, on the support film."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="n">_films</span><span class="p">({</span><span class="s2">"mesh_grid"</span><span class="p">:</span> <span class="s2">"holey"</span><span class="p">,</span> <span class="s2">"insitu_heating_chip"</span><span class="p">:</span> <span class="s2">"continuous"</span><span class="p">}),</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_nanoparticles</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_nanoparticles</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">time_evolving</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"time_evolving"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"Nanoparticles that nucleate and grow over time (in-situ experiments)."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="n">_films</span><span class="p">({</span><span class="s2">"insitu_heating_chip"</span><span class="p">:</span> <span class="s2">"continuous"</span><span class="p">}),</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_time_evolving</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_nanoparticles</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">time_evolving</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_nanoparticles</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">,</span> <span class="n">time_evolving</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="n">shipped</span> <span class="o">=</span> <span class="n">SpecimenOptions</span><span class="p">()</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">nanoparticle_params</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">holder_kind</span> <span class="o">==</span> <span class="s2">"insitu_heating_chip"</span><span class="p">:</span>
+        <span class="c1"># The chip specimen: denser, narrower 20-60 nm particles; the openings ARE the specimen.</span>
+        <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">particle_density_per_um2</span> <span class="o">==</span> <span class="n">shipped</span><span class="o">.</span><span class="n">particle_density_per_um2</span><span class="p">:</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">density_per_um2</span> <span class="o">=</span> <span class="mf">40.0</span>
+        <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">particle_median_diameter_nm</span> <span class="o">==</span> <span class="n">shipped</span><span class="o">.</span><span class="n">particle_median_diameter_nm</span><span class="p">:</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span> <span class="o">=</span> <span class="mf">22.0</span>
+        <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">particle_size_sigma_log</span> <span class="o">==</span> <span class="n">shipped</span><span class="o">.</span><span class="n">particle_size_sigma_log</span><span class="p">:</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">sigma_log</span> <span class="o">=</span> <span class="mf">0.32</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">15.0</span><span class="p">,</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">p</span><span class="o">.</span><span class="n">median_diameter_nm</span><span class="p">)</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">max_diameter_nm</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">60.0</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">min_diameter_nm</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">open_hole_suppression</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">inner</span> <span class="o">=</span> <span class="n">NanoparticlesPreparation</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">time_evolving</span> <span class="ow">or</span> <span class="n">holder_kind</span> <span class="o">==</span> <span class="s2">"insitu_heating_chip"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">TimeEvolvingPreparation</span><span class="p">(</span>
+            <span class="n">inner</span><span class="p">,</span>
+            <span class="n">o</span><span class="o">.</span><span class="n">nucleation_sites_per_window</span><span class="p">,</span>
+            <span class="n">o</span><span class="o">.</span><span class="n">growth_rate_nm_per_step</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span>
+            <span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">drift_per_step_x_nm</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="n">o</span><span class="o">.</span><span class="n">drift_per_step_y_nm</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">),</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">inner</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"proteins"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"Protein particles in vitreous ice, or negatively stained on carbon."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="n">_films</span><span class="p">({</span><span class="s2">"mesh_grid"</span><span class="p">:</span> <span class="s2">"vitreous_ice"</span><span class="p">}),</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_proteins</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="n">median</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">protein_diameter_nm</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="mf">100.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ProteinsPreparation</span><span class="p">(</span>
+        <span class="n">median</span><span class="p">,</span>
+        <span class="mf">0.25</span><span class="p">,</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">protein_density_per_um2</span><span class="p">,</span>
+        <span class="mf">0.7</span> <span class="o">*</span> <span class="n">median</span><span class="p">,</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">negative_stain_fraction</span><span class="p">,</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">protein_crystal_patch_fraction</span><span class="p">,</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">dose_fading_per_step</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"thin_film"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"A deposited polycrystalline metal film with pinholes and cracks."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="n">_films</span><span class="p">({</span><span class="s2">"mesh_grid"</span><span class="p">:</span> <span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"waffle_grid"</span><span class="p">:</span> <span class="s2">"continuous"</span><span class="p">}),</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_thin_film</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="n">grain_um</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">grain_size_nm</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">),</span> <span class="mf">5.0</span><span class="p">)</span>
+    <span class="n">thick</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">deposited_film_thickness_nm</span>
+    <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">thin_film_material</span> <span class="o">!=</span> <span class="s2">"auto"</span><span class="p">:</span>
+        <span class="n">mat</span> <span class="o">=</span> <span class="n">_material_option</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">thin_film_material</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">mat</span> <span class="o">=</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">GOLD</span> <span class="k">if</span> <span class="n">holder_kind</span> <span class="o">==</span> <span class="s2">"waffle_grid"</span> <span class="k">else</span> <span class="n">MaterialId</span><span class="o">.</span><span class="n">ALUMINUM</span>
+    <span class="k">if</span> <span class="n">holder_kind</span> <span class="o">==</span> <span class="s2">"waffle_grid"</span><span class="p">:</span>
+        <span class="c1"># A 40 nm Au sheet hides the waffle at navigation mags; the untouched generic defaults</span>
+        <span class="c1"># are swapped for the calibration-film look (C++ ThinFilmParamsFromOptions).</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">deposited_film_thickness_nm</span> <span class="o">-</span> <span class="mf">40.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">:</span>
+            <span class="n">thick</span> <span class="o">=</span> <span class="mf">10.0</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">grain_size_nm</span> <span class="o">-</span> <span class="mf">150.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">:</span>
+            <span class="n">grain_um</span> <span class="o">=</span> <span class="mf">0.03</span>
+    <span class="k">return</span> <span class="n">ThinFilmPreparation</span><span class="p">(</span>
+        <span class="n">grain_um</span><span class="p">,</span> <span class="n">thick</span><span class="p">,</span> <span class="n">o</span><span class="o">.</span><span class="n">thin_film_gradient_per_mm</span><span class="p">,</span> <span class="n">o</span><span class="o">.</span><span class="n">pinhole_fraction</span><span class="p">,</span> <span class="n">o</span><span class="o">.</span><span class="n">crack_density_per_um</span><span class="p">,</span> <span class="n">mat</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"calibration_standard"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"A Ted Pella calibration standard, by product number (option 'standard')."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_calibration_standard</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">CalibrationStandardPreparation</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">standard</span><span class="p">))</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"cross_grating"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"A shadowed carbon-replica cross grating (pixel-size calibration)."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_cross_grating</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="n">metal</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">grating_metal</span> <span class="o">==</span> <span class="s2">"none"</span> <span class="k">else</span> <span class="n">_material_option</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">grating_metal</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">CrossGratingPreparation</span><span class="p">(</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">grating_lines_per_mm</span><span class="p">,</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">grating_base_nm</span><span class="p">,</span>
+        <span class="n">o</span><span class="o">.</span><span class="n">grating_depth_nm</span><span class="p">,</span>
+        <span class="n">metal</span><span class="o">=</span><span class="n">metal</span><span class="p">,</span>
+        <span class="n">metal_nm</span><span class="o">=</span><span class="n">o</span><span class="o">.</span><span class="n">grating_metal_nm</span><span class="p">,</span>
+        <span class="n">elevation_deg</span><span class="o">=</span><span class="n">o</span><span class="o">.</span><span class="n">grating_shadow_elevation_deg</span><span class="p">,</span>
+        <span class="n">azimuth_deg</span><span class="o">=</span><span class="n">o</span><span class="o">.</span><span class="n">grating_shadow_azimuth_deg</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@register_preparation</span><span class="p">(</span>
+    <span class="s2">"bulk"</span><span class="p">,</span>
+    <span class="n">doc</span><span class="o">=</span><span class="s2">"FIB lamellae cut from a bulk sample (precipitates, PN junction, strain, ...)."</span><span class="p">,</span>
+    <span class="n">default_film</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+    <span class="n">builtin</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_bulk</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.holders</span><span class="w"> </span><span class="kn">import</span> <span class="n">_POST_SAMPLE_TO_KIND</span>
+
+    <span class="n">k</span> <span class="o">=</span> <span class="n">_POST_SAMPLE_TO_KIND</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">fib_post_sample</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">BulkSamplePreparation</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">BULK_KIND_MATERIAL</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">o</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_preparation</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">holder_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">film</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">o</span><span class="p">:</span> <span class="n">SpecimenOptions</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Preparation</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build the registered preparation *kind* (built-in or a plugin's) for a holder and film."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">entry</span> <span class="o">=</span> <span class="n">get_preparation</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown preparation </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="n">prep</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">factory</span><span class="p">(</span><span class="n">holder_kind</span><span class="p">,</span> <span class="n">film</span><span class="p">,</span> <span class="n">o</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">prep</span><span class="p">,</span> <span class="n">Preparation</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"preparation </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2"> factory returned </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">prep</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">, not a Preparation"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">prep</span>
+
+
+<span class="c1"># The custom (thickness-map) preparation registers itself on import.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">custom</span> <span class="k">as</span> <span class="n">_custom</span>  <span class="c1"># noqa: F401</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Carter Francis.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

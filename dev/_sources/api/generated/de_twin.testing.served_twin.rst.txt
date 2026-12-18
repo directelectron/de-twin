@@ -1,0 +1,6 @@
+﻿de\_twin.testing.served\_twin
+=============================
+
+.. currentmodule:: de_twin.testing
+
+.. autofunction:: served_twin
