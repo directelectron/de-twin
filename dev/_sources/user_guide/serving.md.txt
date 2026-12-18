@@ -27,7 +27,10 @@ the corrector operations are answered when the column has a corrector.
 The deapi face behaves like DE-Server:
 
 - Dark and Gain exposure-mode acquisitions become references, and other acquisitions are
-  corrected with them.
+  corrected with them. A dark serves frame rates within 1 frame per second of its own, a gain
+  every frame rate at its accelerating voltage, as DE-Server matches them by default.
+- `Reference - Dark` and `Reference - Integrating Gain` report `None`, `Valid (<file>)` or
+  `Applied (<file>)`, and `System Status` asks for a missing one (701/702).
 - `Simulator Auto References` (default On) provides references on first use; turn it Off to
   exercise reference workflows.
 - `Instrument …` properties mirror the column.

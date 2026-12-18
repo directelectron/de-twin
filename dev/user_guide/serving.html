@@ -561,7 +561,10 @@ the corrector operations are answered when the column has a corrector.</p>
 <p>The deapi face behaves like DE-Server:</p>
 <ul class="simple">
 <li><p>Dark and Gain exposure-mode acquisitions become references, and other acquisitions are
-corrected with them.</p></li>
+corrected with them. A dark serves frame rates within 1 frame per second of its own, a gain
+every frame rate at its accelerating voltage, as DE-Server matches them by default.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Reference</span> <span class="pre">-</span> <span class="pre">Dark</span></code> and <code class="docutils literal notranslate"><span class="pre">Reference</span> <span class="pre">-</span> <span class="pre">Integrating</span> <span class="pre">Gain</span></code> report <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">Valid</span> <span class="pre">(&lt;file&gt;)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">Applied</span> <span class="pre">(&lt;file&gt;)</span></code>, and <code class="docutils literal notranslate"><span class="pre">System</span> <span class="pre">Status</span></code> asks for a missing one (701/702).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Simulator</span> <span class="pre">Auto</span> <span class="pre">References</span></code> (default On) provides references on first use; turn it Off to
 exercise reference workflows.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Instrument</span> <span class="pre">…</span></code> properties mirror the column.</p></li>

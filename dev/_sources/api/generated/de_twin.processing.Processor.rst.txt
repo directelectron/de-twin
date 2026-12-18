@@ -17,6 +17,8 @@
       ~Processor.acquire
       ~Processor.clear
       ~Processor.correct
+      ~Processor.dark_reference
+      ~Processor.gain_reference
       ~Processor.lookup
       ~Processor.references
       ~Processor.store_dark

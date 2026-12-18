@@ -496,7 +496,9 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 
@@ -504,17 +506,27 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.state</span><span class="w"> </span><span class="kn">import</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">ExposureMode</span>
 
+<span class="c1">#: How close a dark reference's frame rate must be to the acquisition's: DE-Server matches a</span>
+<span class="c1">#: dark's frame rate (``Reference - Dark Match Frame Rate`` Enable) to within one frame per</span>
+<span class="c1">#: second, and a gain's not at all (``Reference - Gain Match Frame Rate`` Disable).</span>
+<span class="n">DARK_FRAME_RATE_TOLERANCE_FPS</span> <span class="o">=</span> <span class="mf">1.0</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_key</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">roi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-    <span class="k">return</span> <span class="p">(</span>
-        <span class="n">roi</span><span class="o">.</span><span class="n">x</span><span class="p">,</span>
-        <span class="n">roi</span><span class="o">.</span><span class="n">y</span><span class="p">,</span>
-        <span class="n">roi</span><span class="o">.</span><span class="n">w</span><span class="p">,</span>
-        <span class="n">roi</span><span class="o">.</span><span class="n">h</span><span class="p">,</span>
-        <span class="nb">tuple</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">hw_binning</span><span class="p">),</span>
-        <span class="nb">round</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">frame_time_s</span><span class="p">,</span> <span class="mi">9</span><span class="p">),</span>
-        <span class="n">request</span><span class="o">.</span><span class="n">counting</span><span class="p">,</span>
-    <span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_settings</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">roi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a dark and a gain reference both have to match: the readout's region and binning."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">roi</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">roi</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">roi</span><span class="o">.</span><span class="n">w</span><span class="p">,</span> <span class="n">roi</span><span class="o">.</span><span class="n">h</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">hw_binning</span><span class="p">),</span> <span class="n">request</span><span class="o">.</span><span class="n">counting</span><span class="p">)</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">StoredReference</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One reference as the store keeps it, under the file name DE-Server would have saved it</span>
+<span class="sd">    as (the twin writes no file)."""</span>
+
+    <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">n_frames</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">frame_time_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">sequence</span><span class="p">:</span> <span class="nb">int</span>
 
 
 <span class="nd">@dataclass</span>
@@ -524,12 +536,16 @@
     <span class="n">n_dark</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">n_gain</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">frame_time_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">dark_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">gain_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
 
 
 <div class="viewcode-block" id="Processor">
 <a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Processor</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Reference acquisition + correction, keyed like DE-Server's RefFinder."""</span>
+<span class="w">    </span><span class="sd">"""Reference acquisition + correction, matched like DE-Server's RefFinder with its default</span>
+<span class="sd">    settings: a dark to the region, binning and frame rate (within 1 frame per second), a gain to</span>
+<span class="sd">    the region, binning and accelerating voltage at any frame rate. The newest match wins."""</span>
 
 <div class="viewcode-block" id="Processor.__init__">
 <a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.__init__">[docs]</a>
@@ -540,7 +556,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">dark_frames</span> <span class="o">=</span> <span class="n">dark_frames</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gain_frames</span> <span class="o">=</span> <span class="n">gain_frames</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gain_dose_e_per_px</span> <span class="o">=</span> <span class="n">gain_dose_e_per_px</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_refs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">References</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span></div>
+        <span class="c1"># darks by (settings, frame time); gains by (settings, accelerating voltage)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_darks</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">StoredReference</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_gains</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">StoredReference</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sequence</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_mean</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">ExposureMode</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
@@ -550,28 +569,73 @@
             <span class="n">acc</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="k">if</span> <span class="n">acc</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">acc</span> <span class="o">+</span> <span class="n">raw</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">acc</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_settings</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">roi</span><span class="p">(</span><span class="n">request</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_accelerating_voltage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">column</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="p">,</span> <span class="s2">"column"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">column</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">state</span><span class="p">()</span><span class="o">.</span><span class="n">ht_kv</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stored</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n_frames</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">sequence</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sequence</span><span class="p">)</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">_%H%M%S'</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">sequence</span><span class="si">:</span><span class="s2">05</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">_ref.tif"</span>
+        <span class="k">return</span> <span class="n">StoredReference</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">n_frames</span><span class="p">,</span> <span class="n">request</span><span class="o">.</span><span class="n">frame_time_s</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">sequence</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Processor.dark_reference">
+<a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.dark_reference">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dark_reference</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The newest dark matching ``request``'s settings, at a frame rate within</span>
+<span class="sd">        :data:`DARK_FRAME_RATE_TOLERANCE_FPS` of its own."""</span>
+        <span class="n">settings</span><span class="p">,</span> <span class="n">fps</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_settings</span><span class="p">(</span><span class="n">request</span><span class="p">),</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">request</span><span class="o">.</span><span class="n">frame_time_s</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">matches</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dark</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">settings</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">dark</span><span class="o">.</span><span class="n">frame_time_s</span> <span class="o">-</span> <span class="n">fps</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">DARK_FRAME_RATE_TOLERANCE_FPS</span>
+
+        <span class="c1"># a snapshot: an acquisition thread may store one meanwhile</span>
+        <span class="n">darks</span> <span class="o">=</span> <span class="p">[</span><span class="n">dark</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">dark</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_darks</span><span class="o">.</span><span class="n">items</span><span class="p">())</span> <span class="k">if</span> <span class="n">matches</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dark</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">darks</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">dark</span><span class="p">:</span> <span class="n">dark</span><span class="o">.</span><span class="n">sequence</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Processor.gain_reference">
+<a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.gain_reference">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">gain_reference</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The gain matching ``request``'s settings and the column's accelerating voltage."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_gains</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_settings</span><span class="p">(</span><span class="n">request</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accelerating_voltage</span><span class="p">()))</span></div>
+
+
 <div class="viewcode-block" id="Processor.lookup">
 <a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.lookup">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">lookup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Stored references matching ``request`` (no acquisition)."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_key</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">roi</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span></div>
+<span class="w">        </span><span class="sd">"""Stored references matching ``request`` (no acquisition); None without a dark."""</span>
+        <span class="n">dark</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dark_reference</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dark</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">gain</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_reference</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">References</span><span class="p">(</span>
+            <span class="n">dark</span><span class="o">.</span><span class="n">image</span><span class="p">,</span>
+            <span class="n">gain</span><span class="o">.</span><span class="n">image</span> <span class="k">if</span> <span class="n">gain</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">dark</span><span class="o">.</span><span class="n">n_frames</span><span class="p">,</span>
+            <span class="n">gain</span><span class="o">.</span><span class="n">n_frames</span> <span class="k">if</span> <span class="n">gain</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="n">dark</span><span class="o">.</span><span class="n">frame_time_s</span><span class="p">,</span>
+            <span class="n">dark</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="n">gain</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="n">gain</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Processor.store_dark">
 <a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.store_dark">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">store_dark</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">mean_dark</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n_frames</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
-        <span class="n">key</span> <span class="o">=</span> <span class="n">_key</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">roi</span><span class="p">(</span><span class="n">request</span><span class="p">))</span>
-        <span class="n">old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-        <span class="n">refs</span> <span class="o">=</span> <span class="n">References</span><span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">mean_dark</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-            <span class="n">old</span><span class="o">.</span><span class="n">gain</span> <span class="k">if</span> <span class="n">old</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="n">n_frames</span><span class="p">,</span>
-            <span class="n">old</span><span class="o">.</span><span class="n">n_gain</span> <span class="k">if</span> <span class="n">old</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="n">request</span><span class="o">.</span><span class="n">frame_time_s</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_refs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">refs</span>
-        <span class="k">return</span> <span class="n">refs</span></div>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_settings</span><span class="p">(</span><span class="n">request</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">frame_time_s</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_darks</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stored</span><span class="p">(</span><span class="n">mean_dark</span><span class="p">,</span> <span class="n">n_frames</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="s2">"dark"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="n">request</span><span class="p">)</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_store_gain</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">:</span> <span class="n">AcquisitionRequest</span><span class="p">,</span> <span class="n">gain</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">n_frames</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">References</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_settings</span><span class="p">(</span><span class="n">request</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">_accelerating_voltage</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_gains</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stored</span><span class="p">(</span><span class="n">gain</span><span class="p">,</span> <span class="n">n_frames</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="s2">"gain"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Processor.store_gain">
 <a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.store_gain">[docs]</a>
@@ -584,8 +648,7 @@
         <span class="n">mean</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">flood</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">mean</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"gain reference has no signal (beam blanked or column closed?)"</span><span class="p">)</span>
-        <span class="n">refs</span><span class="o">.</span><span class="n">gain</span><span class="p">,</span> <span class="n">refs</span><span class="o">.</span><span class="n">n_gain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">flood</span> <span class="o">/</span> <span class="n">mean</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">n_frames</span>
-        <span class="k">return</span> <span class="n">refs</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store_gain</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">flood</span> <span class="o">/</span> <span class="n">mean</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">n_frames</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Processor.take_dark">
@@ -625,15 +688,13 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">.hashing</span><span class="w"> </span><span class="kn">import</span> <span class="n">SeedKind</span><span class="p">,</span> <span class="n">rng_for</span>
 
         <span class="n">dose</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">dose_e_per_px</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain_dose_e_per_px</span><span class="p">)</span>
-        <span class="n">refs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">references</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">references</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">gain</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="n">truth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">expected_gain</span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
         <span class="n">truth</span> <span class="o">/=</span> <span class="nb">float</span><span class="p">(</span><span class="n">truth</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
         <span class="n">cv</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">"adu_cv"</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">)</span>
         <span class="n">rng</span> <span class="o">=</span> <span class="n">rng_for</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="n">SeedKind</span><span class="o">.</span><span class="n">GAIN</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">dose</span><span class="p">))</span>
         <span class="n">noise</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="n">truth</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">cv</span> <span class="o">*</span> <span class="n">cv</span><span class="p">)</span> <span class="o">/</span> <span class="n">dose</span><span class="p">))</span>
-        <span class="n">refs</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">truth</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">noise</span><span class="p">),</span> <span class="mf">0.05</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-        <span class="n">refs</span><span class="o">.</span><span class="n">n_gain</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">return</span> <span class="n">refs</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store_gain</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">truth</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">noise</span><span class="p">),</span> <span class="mf">0.05</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Processor.references">
@@ -645,8 +706,7 @@
 <span class="sd">        :meth:`synthesize_gain` (well dosed); use :meth:`take_gain` or a Gain-mode</span>
 <span class="sd">        acquisition to measure one frame by frame instead.</span>
 <span class="sd">        """</span>
-        <span class="n">roi</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">twin</span><span class="o">.</span><span class="n">detector</span><span class="o">.</span><span class="n">roi</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
-        <span class="n">refs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_refs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_key</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">roi</span><span class="p">))</span>
+        <span class="n">refs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">refs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">refs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">take_dark</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">gain</span> <span class="ow">and</span> <span class="n">refs</span><span class="o">.</span><span class="n">gain</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -657,7 +717,8 @@
 <div class="viewcode-block" id="Processor.clear">
 <a class="viewcode-back" href="../../api/generated/de_twin.processing.Processor.html#de_twin.processing.Processor.clear">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_refs</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_darks</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_gains</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Processor.correct">

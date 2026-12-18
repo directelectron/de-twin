@@ -495,8 +495,11 @@
 <span class="sd">  ``Exposure Mode`` (Dark -&gt; blanked frames, Gain/Vacuum -&gt; flood, both done</span>
 <span class="sd">  by the twin), ROI/binning, frames per second, frame count and STEM scans.</span>
 <span class="sd">* References work like DE-Server: an acquisition in ``Exposure Mode`` Dark or</span>
-<span class="sd">  Gain stores a dark/gain reference (keyed by ROI, binning and frame time), and</span>
-<span class="sd">  every other acquisition is dark/gain corrected with the matching references.</span>
+<span class="sd">  Gain stores a dark/gain reference (matched as DE-Server matches them by default:</span>
+<span class="sd">  a dark by ROI, binning and frame rate to within 1 fps, a gain by ROI, binning and</span>
+<span class="sd">  accelerating voltage), and every other acquisition is dark/gain corrected with</span>
+<span class="sd">  the matching references. ``Reference - Dark`` / ``Integrating Gain`` report them</span>
+<span class="sd">  as DE-Server does (None, Valid (file), Applied (file); :mod:`.deapi_references`).</span>
 <span class="sd">  ``Simulator Auto References`` (default On) measures missing references on</span>
 <span class="sd">  first use. Turn it Off to exercise reference workflows.</span>
 <span class="sd">* ``get_result``: single-frame types (2..8) return the latest (corrected) frame,</span>
@@ -516,6 +519,22 @@
 <span class="sd">twin clock/holder read-outs and DE-Server's read-only ``Instrument ...``</span>
 <span class="sd">properties mirroring the column (``Instrument Stage Position X (micrometers)``,</span>
 <span class="sd">``Instrument Project Magnification``, ``Instrument Metadata``, ...).</span>
+
+<span class="sd">The camera's health, as DE-Server reports it (:mod:`de_twin.faces.camera_health`):</span>
+<span class="sd">``Camera Position Control/Status`` (an Extend passes through In Progress), ``Temperature -</span>
+<span class="sd">Control``, ``Detector Status``, ``Detector (Celsius)`` and setpoints (a Cool Down passes</span>
+<span class="sd">through Cooling), chilled water, ``Vacuum State``, ``Humidity (%RH)``, ``License - ...`` and</span>
+<span class="sd">``System Status`` (204 while cooling, 206 heating, 701/702 for a reference the settings need,</span>
+<span class="sd">else OK). ``Simulator Camera Fault`` injects an interlock, hot chilled water or atmosphere.</span>
+
+<span class="sd">A Meridian's actuator (:mod:`de_twin.faces.deapi_meridian`): ``Camera Position Control`` takes</span>
+<span class="sd">the actuator's commands (Extend, Move To, Middle, Retract, Step In/Out, Stop, Rehome), ``Sensor</span>
+<span class="sd">Tilt Control`` tilts, a move passes through In Progress, ``Detector Distance (mm)`` follows,</span>
+<span class="sd">and in EBSD mode the twin's pattern centre moves with the camera. ``Simulator Actuator Fault``</span>
+<span class="sd">injects an axis that is not homed or a port that is not vertically aligned.</span>
+
+<span class="sd">``Frames Per Second (Max)`` reports the fastest rate the current readout allows, and a faster</span>
+<span class="sd">``Frames Per Second`` reads back clamped to it, as DE-Server clamps the frame time.</span>
 
 <span class="sd">Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),</span>
 <span class="sd">``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),</span>
@@ -552,7 +571,9 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..state</span><span class="w"> </span><span class="kn">import</span> <span class="n">AcquisitionRequest</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_acquisition</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Acquisition</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_camera_health</span><span class="w"> </span><span class="kn">import</span> <span class="n">CameraHealthMixin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_compat</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeServer</span><span class="p">,</span> <span class="n">Property</span><span class="p">,</span> <span class="n">add_parameter</span><span class="p">,</span> <span class="n">commandVersion</span><span class="p">,</span> <span class="n">pb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_meridian</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeridianMixin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_properties</span><span class="w"> </span><span class="kn">import</span> <span class="n">PropertiesMixin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_protocol</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">GET_GPU_FRAMES</span><span class="p">,</span>
@@ -564,6 +585,7 @@
     <span class="n">_property_key</span><span class="p">,</span>
     <span class="n">_recv_exact</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_references</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReferenceReportsMixin</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deapi_request</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">request_from_properties</span><span class="p">,</span>
 <span class="p">)</span>
@@ -573,13 +595,20 @@
 
 
 <span class="c1">#: Read-only property naming the simulator behind the frames (``"de-twin &lt;version&gt;"``), so</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">TwinFakeServer</span><span class="p">(</span><span class="n">PropertiesMixin</span><span class="p">,</span> <span class="n">ResultsMixin</span><span class="p">,</span> <span class="n">FakeServer</span><span class="p">):</span>  <span class="c1"># type: ignore[misc,valid-type]</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TwinFakeServer</span><span class="p">(</span>  <span class="c1"># type: ignore[misc,valid-type]</span>
+    <span class="n">PropertiesMixin</span><span class="p">,</span> <span class="n">CameraHealthMixin</span><span class="p">,</span> <span class="n">MeridianMixin</span><span class="p">,</span> <span class="n">ReferenceReportsMixin</span><span class="p">,</span> <span class="n">ResultsMixin</span><span class="p">,</span> <span class="n">FakeServer</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""deapi's FakeServer, rendering through a de_twin twin.</span>
 
 <span class="sd">    ``twin`` needs: ``lock``, ``column``, ``detector`` (``.model`` with ``name``,</span>
 <span class="sd">    ``sensor_shape``; optionally ``output_shape(request)``), ``holder``,</span>
 <span class="sd">    ``frames(request, pace=, stop=)``; optionally ``virtual_image``,</span>
-<span class="sd">    ``set_specimen``, ``calibration``, ``clock``.</span>
+<span class="sd">    ``set_specimen``, ``calibration``, ``clock``, ``processor``.</span>
+
+<span class="sd">    ``licenses`` overrides the ``License - ...`` values (all "Valid (Perpetual)" otherwise),</span>
+<span class="sd">    and with them which reference reports the face has, as DE-Server decides at start-up.</span>
+<span class="sd">    ``actuator`` gives the face a Meridian's actuator (True) or none (False); by default it has</span>
+<span class="sd">    one when the twin's camera is a Meridian, as DE-Server decides by the camera's type.</span>
 <span class="sd">    """</span>
 
     <span class="c1">#: class-level default twin, for code that instantiates the class with</span>
@@ -595,6 +624,8 @@
         <span class="n">twin</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">pace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">default_fps</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">40.0</span><span class="p">,</span>
+        <span class="n">licenses</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">actuator</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">if</span> <span class="n">pb</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"TwinFakeServer needs the deapi package"</span><span class="p">)</span>
@@ -613,6 +644,30 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_cmd_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">()</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span> <span class="n">socket</span><span class="o">=</span><span class="n">socket</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_install_properties</span><span class="p">(</span><span class="n">default_fps</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_install_camera_health</span><span class="p">(</span><span class="n">licenses</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_install_meridian</span><span class="p">(</span><span class="n">actuator</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_install_reference_reports</span><span class="p">()</span>
+
+    <span class="c1"># ------------------------------------------------------------ listing</span>
+    <span class="c1">#: The category DE-Server lists only to its own GUI: a socket client asking for the</span>
+    <span class="c1">#: property names gets the rest (Server.cpp:876 processes it with isGui=false, and</span>
+    <span class="c1">#: PropertyCollection::GetNames lists an Engineering property only for eng or "all",</span>
+    <span class="c1">#: Property.cpp:659-663). A read by name answers whatever the category</span>
+    <span class="c1">#: (Camera::GetProperty, Camera.cpp:1451-1479), and so does the face's.</span>
+    <span class="n">UNLISTED_CATEGORY</span> <span class="o">=</span> <span class="s2">"Engineering"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fake_list_properties</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command</span><span class="p">):</span>
+        <span class="n">acknowledge</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">DEPacket</span><span class="p">()</span>
+        <span class="n">acknowledge</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">DEPacket</span><span class="o">.</span><span class="n">P_ACKNOWLEDGE</span>
+        <span class="n">ack</span> <span class="o">=</span> <span class="n">acknowledge</span><span class="o">.</span><span class="n">acknowledge</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+        <span class="n">ack</span><span class="o">.</span><span class="n">command_id</span> <span class="o">=</span> <span class="n">command</span><span class="o">.</span><span class="n">command</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">command_id</span>
+        <span class="k">for</span> <span class="n">prop</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_values</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">prop</span><span class="p">,</span> <span class="s2">"category"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">UNLISTED_CATEGORY</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">ack</span><span class="o">.</span><span class="n">parameter</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+            <span class="n">name</span><span class="o">.</span><span class="n">type</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">AnyParameter</span><span class="o">.</span><span class="n">P_STRING</span>
+            <span class="n">name</span><span class="o">.</span><span class="n">p_string</span> <span class="o">=</span> <span class="n">prop</span><span class="o">.</span><span class="n">name</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">acknowledge</span><span class="p">,)</span>
 
     <span class="c1"># ------------------------------------------------------------ socket</span>
     <span class="nd">@property</span>
@@ -759,6 +814,8 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_acq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_acq</span><span class="o">.</span><span class="n">running</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_acq</span><span class="o">.</span><span class="n">stop</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_acq</span><span class="o">.</span><span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_follow_actuator</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_camera_starts_grabbing</span><span class="p">()</span>
         <span class="n">req</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">request</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_shared_frames</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_shared_frames</span><span class="o">.</span><span class="n">new_acquisition</span><span class="p">()</span>
@@ -803,12 +860,21 @@
 
 <div class="viewcode-block" id="TwinDeapiServer.__init__">
 <a class="viewcode-back" href="../../../api/generated/de_twin.faces.deapi_server.TwinDeapiServer.html#de_twin.faces.deapi_server.TwinDeapiServer.__init__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">twin</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">13240</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">pace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">twin</span><span class="p">,</span>
+        <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">13240</span><span class="p">,</span>
+        <span class="n">host</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"127.0.0.1"</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">pace</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">licenses</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">actuator</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">twin</span> <span class="o">=</span> <span class="n">twin</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">host</span> <span class="o">=</span> <span class="n">host</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_requested_port</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">port</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_port</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">port</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fake</span> <span class="o">=</span> <span class="n">TwinFakeServer</span><span class="p">(</span><span class="n">twin</span><span class="o">=</span><span class="n">twin</span><span class="p">,</span> <span class="n">pace</span><span class="o">=</span><span class="n">pace</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fake</span> <span class="o">=</span> <span class="n">TwinFakeServer</span><span class="p">(</span><span class="n">twin</span><span class="o">=</span><span class="n">twin</span><span class="p">,</span> <span class="n">pace</span><span class="o">=</span><span class="n">pace</span><span class="p">,</span> <span class="n">licenses</span><span class="o">=</span><span class="n">licenses</span><span class="p">,</span> <span class="n">actuator</span><span class="o">=</span><span class="n">actuator</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_stop</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_tcp</span><span class="p">:</span> <span class="n">_socketmod</span><span class="o">.</span><span class="n">socket</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_threads</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span></div>
@@ -853,6 +919,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_stop</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fake</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fake</span><span class="o">.</span><span class="n">close_meridian</span><span class="p">()</span>
         <span class="n">shared</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fake</span><span class="p">,</span> <span class="s2">"_shared_frames"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">shared</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fake</span><span class="o">.</span><span class="n">_acq</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
