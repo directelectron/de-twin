@@ -639,10 +639,16 @@ field map’s phases and grain orientations, no boundary mixing).</p>
 <section id="conventions">
 <h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Sample frame</strong> (orientations are reported in it): <code class="docutils literal notranslate"><span class="pre">x_s</span></code> = scan x (right), <code class="docutils literal notranslate"><span class="pre">y_s</span></code> = scan y
+<li><p><strong>Sample frame</strong> (patterns are rendered in it): <code class="docutils literal notranslate"><span class="pre">x_s</span></code> = scan x (right), <code class="docutils literal notranslate"><span class="pre">y_s</span></code> = scan y
 (down), <code class="docutils literal notranslate"><span class="pre">z_s</span></code> into the sample. The tilt axis is <code class="docutils literal notranslate"><span class="pre">x_s</span></code>; the detector is at the top of the SEM
-image. Orientations are orix rotations: crystal→sample matrix <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">=</span> <span class="pre">R.to_matrix().T</span></code>, exactly
-as everywhere else in de-twin (<code class="docutils literal notranslate"><span class="pre">crystal_to_lab</span></code>).</p></li>
+image.</p></li>
+<li><p><strong>Ground-truth orientations are in OIM’s (EDAX TSL) sample frame</strong>, the one OIM, kikuchipy
+and de-ebsd index into, so an indexed map compares with the truth unturned. OIM refers its
+Euler angles to axes a quarter-turn about the surface normal from the scan’s: <code class="docutils literal notranslate"><span class="pre">x_oim</span> <span class="pre">=</span> <span class="pre">y_s</span></code>,
+<code class="docutils literal notranslate"><span class="pre">y_oim</span> <span class="pre">=</span> <span class="pre">-x_s</span></code>, <code class="docutils literal notranslate"><span class="pre">z_oim</span> <span class="pre">=</span> <span class="pre">z_s</span></code> (<code class="docutils literal notranslate"><span class="pre">de_twin.ebsd.OIM_FROM_SAMPLE</span></code>). The strain truth
+(<code class="docutils literal notranslate"><span class="pre">deformation_gradient</span></code>, <code class="docutils literal notranslate"><span class="pre">strain</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code>) is in the same frame; the positions (<code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>)
+stay the scan’s. Orientations are orix rotations: crystal→OIM matrix <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">=</span> <span class="pre">R.to_matrix().T</span></code>
+(<code class="docutils literal notranslate"><span class="pre">crystal_to_lab</span></code>); <code class="docutils literal notranslate"><span class="pre">OIM_FROM_SAMPLE.T</span> <span class="pre">&#64;</span> <span class="pre">G</span></code> is the crystal→sample matrix the renderer takes.</p></li>
 <li><p><strong>Detector frame</strong>: <code class="docutils literal notranslate"><span class="pre">x_d</span></code> along pattern columns, <code class="docutils literal notranslate"><span class="pre">y_d</span></code> down the rows, <code class="docutils literal notranslate"><span class="pre">z_d</span></code> from the source to
 the screen. The pattern is the screen as seen from the sample: the bright forward-scatter
 region is at the bottom.</p></li>
@@ -751,7 +757,7 @@ plastic zone (1.8 × the contact size) with smoothly varying random rotations up
 pattern quality; the amorphised impression; radial cracks along ⟨110⟩ from the corners (dark
 lines and a mode-I crack-tip field) and a chipped lateral-crack sector. The strain distorts the
 patterns (<code class="docutils literal notranslate"><span class="pre">F⁻¹</span></code> per pixel direction) and the rotation moves them, so cross-correlation HR-EBSD
-measures them. <code class="docutils literal notranslate"><span class="pre">ground_truth</span></code> adds <code class="docutils literal notranslate"><span class="pre">deformation_gradient</span></code>, <code class="docutils literal notranslate"><span class="pre">strain</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code> and <code class="docutils literal notranslate"><span class="pre">gnd</span></code> (a GND
+measures them. <code class="docutils literal notranslate"><span class="pre">ground_truth</span></code> adds <code class="docutils literal notranslate"><span class="pre">deformation_gradient</span></code>, <code class="docutils literal notranslate"><span class="pre">strain</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code> (in OIM’s frame) and <code class="docutils literal notranslate"><span class="pre">gnd</span></code> (a GND
 density proxy: the in-plane Nye tensor norm over b, 1/m²).</p>
 <p>The test suite runs a test-only Wilkinson / Britton-Wilkinson HR-EBSD (FFT cross-correlation of
 7 × 7 ROIs, remapping, 8-parameter deviatoric fit) against a reference 57 µm away: on

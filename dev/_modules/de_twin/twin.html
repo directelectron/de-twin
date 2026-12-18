@@ -1614,8 +1614,9 @@
 <span class="sd">        ``-1`` = not indexed: vacuum/amorphous; props ``grain_id``, ``thickness_nm``; x/y in nm),</span>
 <span class="sd">        or the raw arrays with ``as_arrays=True``.</span>
 
-<span class="sd">        In EBSD mode, per scan point: phase, grain id, the orientation in the *sample* frame</span>
-<span class="sd">        (x_s scan x, y_s scan y, z_s into the sample; orix convention, see</span>
+<span class="sd">        In EBSD mode, per scan point: phase, grain id, the orientation in OIM's (EDAX TSL)</span>
+<span class="sd">        sample frame (a quarter-turn about the surface normal from the scan's x and y, as OIM,</span>
+<span class="sd">        kikuchipy and de-ebsd report orientations; orix convention, see</span>
 <span class="sd">        :mod:`de_twin.ebsd.geometry`), the Bruker pattern centre and a band-contrast proxy</span>
 <span class="sd">        (CrystalMap props ``grain_id``, ``band_contrast``, ``quality``, ``mix``, ``pcx``,</span>
 <span class="sd">        ``pcy``, ``pcz``; x/y in µm)."""</span>
@@ -1629,7 +1630,7 @@
 
         <span class="kn">from</span><span class="w"> </span><span class="nn">.crystal</span><span class="w"> </span><span class="kn">import</span> <span class="n">phase_for</span>
 
-        <span class="k">if</span> <span class="s2">"pattern_centre"</span> <span class="ow">in</span> <span class="n">gt</span><span class="p">:</span>  <span class="c1"># EBSD: sample-frame orientations per scan point</span>
+        <span class="k">if</span> <span class="s2">"pattern_centre"</span> <span class="ow">in</span> <span class="n">gt</span><span class="p">:</span>  <span class="c1"># EBSD: OIM-frame orientations per scan point</span>
             <span class="n">gid</span><span class="p">,</span> <span class="n">mat</span> <span class="o">=</span> <span class="n">gt</span><span class="p">[</span><span class="s2">"grain_id"</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">gt</span><span class="p">[</span><span class="s2">"material_id"</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
             <span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">gid</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">])]</span>
             <span class="n">ny</span><span class="p">,</span> <span class="n">nx</span> <span class="o">=</span> <span class="n">gt</span><span class="p">[</span><span class="s2">"grain_id"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span>

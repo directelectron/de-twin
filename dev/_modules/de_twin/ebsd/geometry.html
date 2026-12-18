@@ -517,11 +517,19 @@
 <span class="sd">------</span>
 <span class="sd">All frames are right-handed.</span>
 
-<span class="sd">* **Sample frame** (the frame every EBSD orientation is reported in): the de-twin specimen</span>
-<span class="sd">  frame, ``x_s`` = scan x (right in the scan / orientation map), ``y_s`` = scan y (down in</span>
-<span class="sd">  the map), ``z_s`` = ``x_s x y_s`` pointing *into* the sample. The surface's outward normal</span>
-<span class="sd">  is ``-z_s``. In the SEM image the EBSD detector is at the *top* (towards ``-y_s``), and the</span>
+<span class="sd">* **Sample frame** (the frame patterns are rendered in): the de-twin specimen frame,</span>
+<span class="sd">  ``x_s`` = scan x (right in the scan / orientation map), ``y_s`` = scan y (down in the map),</span>
+<span class="sd">  ``z_s`` = ``x_s x y_s`` pointing *into* the sample. The surface's outward normal is</span>
+<span class="sd">  ``-z_s``. In the SEM image the EBSD detector is at the *top* (towards ``-y_s``), and the</span>
 <span class="sd">  tilt axis is ``x_s``.</span>
+<span class="sd">* **OIM's (EDAX TSL) sample frame** (the frame every EBSD orientation and tensor in the</span>
+<span class="sd">  ground truth is reported in): OIM refers its Euler angles to axes a quarter-turn about the</span>
+<span class="sd">  surface normal from the scan's, ``x_oim = y_s`` (down the scan's columns),</span>
+<span class="sd">  ``y_oim = -x_s``, ``z_oim = z_s``. A sample-frame vector ``v`` is ``OIM_FROM_SAMPLE @ v``</span>
+<span class="sd">  in it, so a crystal-&gt;sample matrix ``G`` is ``OIM_FROM_SAMPLE @ G`` there and a tensor</span>
+<span class="sd">  ``T`` is ``OIM_FROM_SAMPLE @ T @ OIM_FROM_SAMPLE.T``. An orientation map written as OIM,</span>
+<span class="sd">  kikuchipy or de-ebsd write it -- and an orientation any of them indexes -- compares with the</span>
+<span class="sd">  ground truth unturned. The positions (``x_um``, ``y_um``) stay the scan's.</span>
 <span class="sd">* **Detector frame**: ``x_d`` along the pattern's columns (right), ``y_d`` along its rows</span>
 <span class="sd">  (down), ``z_d`` from the source point towards the screen, normal to it. The pattern is the</span>
 <span class="sd">  screen *as seen from the sample*: its top is towards the pole piece and the bright</span>
@@ -571,6 +579,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">PC_CONVENTION</span> <span class="o">=</span> <span class="s2">"bruker"</span>
+
+<span class="c1">#: OIM's (EDAX TSL) sample frame, which the ground truth reports orientations in: a</span>
+<span class="c1">#: sample-frame vector ``v`` is ``OIM_FROM_SAMPLE @ v`` there (see the module docstring).</span>
+<span class="n">OIM_FROM_SAMPLE</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_opt</span><span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="n">lo</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hi</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">doc</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>

@@ -1406,8 +1406,9 @@ pixel of a TEM view, for scoring orientation maps (e.g. pyxem against
 <code class="docutils literal notranslate"><span class="pre">CrystalLibrary.template_library</span></code>). An orix <code class="docutils literal notranslate"><span class="pre">CrystalMap</span></code> (phase id = material id,
 <code class="docutils literal notranslate"><span class="pre">-1</span></code> = not indexed: vacuum/amorphous; props <code class="docutils literal notranslate"><span class="pre">grain_id</span></code>, <code class="docutils literal notranslate"><span class="pre">thickness_nm</span></code>; x/y in nm),
 or the raw arrays with <code class="docutils literal notranslate"><span class="pre">as_arrays=True</span></code>.</p>
-<p>In EBSD mode, per scan point: phase, grain id, the orientation in the <em>sample</em> frame
-(x_s scan x, y_s scan y, z_s into the sample; orix convention, see
+<p>In EBSD mode, per scan point: phase, grain id, the orientation in OIM’s (EDAX TSL)
+sample frame (a quarter-turn about the surface normal from the scan’s x and y, as OIM,
+kikuchipy and de-ebsd report orientations; orix convention, see
 <code class="xref py py-mod docutils literal notranslate"><span class="pre">de_twin.ebsd.geometry</span></code>), the Bruker pattern centre and a band-contrast proxy
 (CrystalMap props <code class="docutils literal notranslate"><span class="pre">grain_id</span></code>, <code class="docutils literal notranslate"><span class="pre">band_contrast</span></code>, <code class="docutils literal notranslate"><span class="pre">quality</span></code>, <code class="docutils literal notranslate"><span class="pre">mix</span></code>, <code class="docutils literal notranslate"><span class="pre">pcx</span></code>,
 <code class="docutils literal notranslate"><span class="pre">pcy</span></code>, <code class="docutils literal notranslate"><span class="pre">pcz</span></code>; x/y in µm).</p>
