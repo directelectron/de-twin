@@ -1,0 +1,6 @@
+﻿de\_twin.specimen.material\_by\_name
+====================================
+
+.. currentmodule:: de_twin.specimen
+
+.. autofunction:: material_by_name

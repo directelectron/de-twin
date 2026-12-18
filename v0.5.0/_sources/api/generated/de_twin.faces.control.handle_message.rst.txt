@@ -1,0 +1,6 @@
+﻿de\_twin.faces.control.handle\_message
+======================================
+
+.. currentmodule:: de_twin.faces.control
+
+.. autofunction:: handle_message

@@ -1,0 +1,33 @@
+﻿de\_twin.testing.ServedTwin
+===========================
+
+.. currentmodule:: de_twin.testing
+
+.. autoclass:: ServedTwin
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ServedTwin.__init__
+      ~ServedTwin.control
+      ~ServedTwin.microscope
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ServedTwin.control_url
+      ~ServedTwin.deapi_port
+      ~ServedTwin.soap_port
+      ~ServedTwin.twin
+   
+   
