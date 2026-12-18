@@ -10,8 +10,11 @@ answers keeps working) and replaces the synthetic data with the twin:
   ``Exposure Mode`` (Dark -> blanked frames, Gain/Vacuum -> flood, both done
   by the twin), ROI/binning, frames per second, frame count and STEM scans.
 * References work like DE-Server: an acquisition in ``Exposure Mode`` Dark or
-  Gain stores a dark/gain reference (keyed by ROI, binning and frame time), and
-  every other acquisition is dark/gain corrected with the matching references.
+  Gain stores a dark/gain reference (matched as DE-Server matches them by default:
+  a dark by ROI, binning and frame rate to within 1 fps, a gain by ROI, binning and
+  accelerating voltage), and every other acquisition is dark/gain corrected with
+  the matching references. ``Reference - Dark`` / ``Integrating Gain`` report them
+  as DE-Server does (None, Valid (file), Applied (file); :mod:`.deapi_references`).
   ``Simulator Auto References`` (default On) measures missing references on
   first use. Turn it Off to exercise reference workflows.
 * ``get_result``: single-frame types (2..8) return the latest (corrected) frame,
@@ -87,6 +90,7 @@ from .deapi_protocol import (
     _property_key,
     _recv_exact,
 )
+from .deapi_references import ReferenceReportsMixin
 from .deapi_request import (
     request_from_properties,
 )
@@ -96,13 +100,16 @@ log = logging.getLogger(__name__)
 
 
 #: Read-only property naming the simulator behind the frames (``"de-twin <version>"``), so
-class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ResultsMixin, FakeServer):  # type: ignore[misc,valid-type]
+class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ReferenceReportsMixin, ResultsMixin, FakeServer):  # type: ignore[misc,valid-type]
     """deapi's FakeServer, rendering through a de_twin twin.
 
     ``twin`` needs: ``lock``, ``column``, ``detector`` (``.model`` with ``name``,
     ``sensor_shape``; optionally ``output_shape(request)``), ``holder``,
     ``frames(request, pace=, stop=)``; optionally ``virtual_image``,
-    ``set_specimen``, ``calibration``, ``clock``.
+    ``set_specimen``, ``calibration``, ``clock``, ``processor``.
+
+    ``licenses`` overrides the ``License - ...`` values (all "Valid (Perpetual)" otherwise),
+    and with them which reference reports the face has, as DE-Server decides at start-up.
     """
 
     #: class-level default twin, for code that instantiates the class with
@@ -118,6 +125,7 @@ class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ResultsMixin, FakeServe
         twin=None,
         pace: bool | None = None,
         default_fps: float = 40.0,
+        licenses: dict[str, str] | None = None,
     ):
         if pb is None:
             raise ImportError("TwinFakeServer needs the deapi package")
@@ -136,7 +144,8 @@ class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ResultsMixin, FakeServe
         self._cmd_lock = threading.RLock()
         super().__init__(dataset=dataset, socket=socket)
         self._install_properties(default_fps)
-        self._install_camera_health()
+        self._install_camera_health(licenses)
+        self._install_reference_reports()
 
     # ------------------------------------------------------------ socket
     @property
@@ -323,12 +332,20 @@ class TwinDeapiServer:
     stopped, which is what tests and ``de-twin serve`` need.
     """
 
-    def __init__(self, twin, port: int = 13240, host: str = "127.0.0.1", *, pace: bool = True):
+    def __init__(
+        self,
+        twin,
+        port: int = 13240,
+        host: str = "127.0.0.1",
+        *,
+        pace: bool = True,
+        licenses: dict[str, str] | None = None,
+    ):
         self.twin = twin
         self.host = host
         self._requested_port = int(port)
         self._port = int(port)
-        self.fake = TwinFakeServer(twin=twin, pace=pace)
+        self.fake = TwinFakeServer(twin=twin, pace=pace, licenses=licenses)
         self._stop = threading.Event()
         self._tcp: _socketmod.socket | None = None
         self._threads: list[threading.Thread] = []
