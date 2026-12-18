@@ -12,6 +12,10 @@ reads the camera sets it to whether that acquisition corrects with the reference
 the report to the reference that now matches, so it can read "Applied" for a reference the next
 acquisition has yet to load, exactly as DE-Server's does.
 
+With ``Simulator Auto References`` On the twin measures a missing dark or gain on first use, so
+a dark or integrating gain it has yet to measure reads "Applied (twin_auto_<kind>_ref)", not
+"None": the reference the next acquisition makes and corrects with.
+
 The twin counts in hardware only (processed as integrating, as DE-Server processes an Apollo's
 frames) and corrects no scan with a vacuum reference, so ``Reference - Counting Gain`` and
 ``Reference - Vacuum`` are present per license but stay "None", and System Status has no
@@ -75,7 +79,13 @@ class ReferenceReportsMixin:
         return reference.name if reference is not None else ""
 
     def reference_report(self, kind: str) -> str:
-        return reference_report(self._reference_name(kind, self.request()), self._applied[kind])
+        name = self._reference_name(kind, self.request())
+        if not name and self.auto_references and getattr(self.twin, "processor", None) is not None:
+            # With Simulator Auto References On the twin measures a missing reference on the
+            # next acquisition and corrects with it: reporting None would refuse a client's
+            # run for a reference the twin is about to apply.
+            return reference_report(f"twin_auto_{kind}_ref", True)
+        return reference_report(name, self._applied[kind])
 
     def apply_references(self, request: AcquisitionRequest) -> None:
         """An acquisition is set up (``Processor::SetupFrameProcessor``): each reference is

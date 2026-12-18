@@ -902,10 +902,16 @@ def test_auto_references_measure_what_the_reports_then_show_applied(client, twin
     twin.seed = 0  # a missing gain is synthesized from the detector's flat field
     twin.detector.expected_gain = lambda request: np.ones(twin.detector.output_shape(request))
     client["Frame Count"] = 2
-    assert client["Reference - Dark"] == "None"  # nothing measured until it is first used
+    # Nothing is measured until it is first used, but the next acquisition makes and applies it.
+    assert _reference(client, "Dark") == ("Applied", "twin_auto_dark_ref")
+    assert _reference(client, "Integrating Gain") == ("Applied", "twin_auto_gain_ref")
     assert client["System Status"] == "OK"
     _acquire(client)
     assert _reference(client, "Dark")[0] == _reference(client, "Integrating Gain")[0] == "Applied"
+    assert _reference(client, "Dark")[1].endswith("_dark_ref.tif")  # the one it measured
+    client["Simulator Auto References"] = "Off"
+    client["Frames Per Second"] = 200  # a readout with no reference measured
+    assert _reference(client, "Dark") == ("None", "")
 
 
 def test_a_scan_without_the_camera_leaves_the_reports_as_they_were(client, twin):

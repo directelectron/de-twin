@@ -1,0 +1,1 @@
+With ``Simulator Auto References`` On, ``Reference - Dark`` and ``Reference - Integrating Gain`` read ``Applied (twin_auto_<kind>_ref)`` for a reference the twin has yet to measure, since the next acquisition measures and applies it; they used to read ``None``, and a client checking them refused the run.
