@@ -628,7 +628,7 @@ stopped, which is what tests and <code class="docutils literal notranslate"><spa
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#de_twin.faces.deapi_server.TwinDeapiServer.start" title="de_twin.faces.deapi_server.TwinDeapiServer.start"><code class="xref py py-obj docutils literal notranslate"><span class="pre">start</span></code></a>()</p></td>
-<td><p></p></td>
+<td><p>Listen for TCP and UDP on the SAME port, as DE-Server does: a client sends its stop and manual save words by UDP to the port it dialled.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#de_twin.faces.deapi_server.TwinDeapiServer.stop" title="de_twin.faces.deapi_server.TwinDeapiServer.stop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stop</span></code></a>()</p></td>
 <td><p></p></td>
@@ -639,7 +639,10 @@ stopped, which is what tests and <code class="docutils literal notranslate"><spa
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#de_twin.faces.deapi_server.TwinDeapiServer.port" title="de_twin.faces.deapi_server.TwinDeapiServer.port"><code class="xref py py-obj docutils literal notranslate"><span class="pre">port</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#de_twin.faces.deapi_server.TwinDeapiServer.PORT_TRIES" title="de_twin.faces.deapi_server.TwinDeapiServer.PORT_TRIES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PORT_TRIES</span></code></a></p></td>
+<td><p>How many ports are tried for one free for TCP and UDP both.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#de_twin.faces.deapi_server.TwinDeapiServer.port" title="de_twin.faces.deapi_server.TwinDeapiServer.port"><code class="xref py py-obj docutils literal notranslate"><span class="pre">port</span></code></a></p></td>
 <td><p>the socket may be closed by now).</p></td>
 </tr>
 </tbody>
@@ -656,10 +659,23 @@ stopped, which is what tests and <code class="docutils literal notranslate"><spa
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="de_twin.faces.deapi_server.TwinDeapiServer.PORT_TRIES">
+<span class="sig-name descname"><span class="pre">PORT_TRIES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></span><a class="headerlink" href="#de_twin.faces.deapi_server.TwinDeapiServer.PORT_TRIES" title="Link to this definition">#</a></dt>
+<dd><p>How many ports are tried for one free for TCP and UDP both.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="de_twin.faces.deapi_server.TwinDeapiServer.start">
 <span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/de_twin/faces/deapi_server.html#TwinDeapiServer.start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#de_twin.faces.deapi_server.TwinDeapiServer.start" title="Link to this definition">#</a></dt>
-<dd><dl class="field-list simple">
+<dd><p>Listen for TCP and UDP on the SAME port, as DE-Server does: a client sends its
+stop and manual save words by UDP to the port it dialled. With no port asked for,
+UDP chooses it and TCP takes the same number: Windows keeps ranges of ports from
+UDP that TCP may still have (Hyper-V’s excluded ranges), and the system hands TCP
+its ports in order, so a TCP-first choice can land in one and stay there. A port
+asked for by number that either cannot have is an error, not a warning: the
+camera would never stop.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#de_twin.faces.deapi_server.TwinDeapiServer" title="de_twin.faces.deapi_server.TwinDeapiServer"><em>TwinDeapiServer</em></a></p>
 </dd>
@@ -740,6 +756,7 @@ stopped, which is what tests and <code class="docutils literal notranslate"><spa
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer.__init__"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer.__init__()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer.port"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer.port</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer.PORT_TRIES"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer.PORT_TRIES</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer.start"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer.start()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer.serve_forever"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer.serve_forever()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#de_twin.faces.deapi_server.TwinDeapiServer.stop"><code class="docutils literal notranslate"><span class="pre">TwinDeapiServer.stop()</span></code></a></li>
