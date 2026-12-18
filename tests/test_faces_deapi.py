@@ -606,7 +606,111 @@ def test_an_xy_array_is_acknowledged_once_its_positions_are_in(client, twin):
 
 def test_a_frame_rate_beyond_the_camera_is_clamped(client):
     client["Frames Per Second"] = 1.0e6
-    assert client["Frames Per Second"] == pytest.approx(10 / 0.001)  # the stub's 1 ms full frame, x10
+    assert client["Frames Per Second"] == pytest.approx(1 / 0.001)  # the stub's 1 ms full frame
+
+
+def test_the_maximum_frame_rate_is_the_readouts_and_a_faster_rate_is_held_to_it(client):
+    assert client["Frames Per Second (Max)"] == pytest.approx(1000.0)
+    assert client.get_property_specifications("Frames Per Second (Max)").read_only
+    client["Frames Per Second"] = 100
+    client["Exposure Time (seconds)"] = 0.5
+    client["Frames Per Second"] = 5000
+    assert client["Frames Per Second"] == pytest.approx(1000.0)
+    assert client["Exposure Time (seconds)"] == pytest.approx(0.5)  # the frame count follows
+    client.set_hw_roi(0, 0, 96, 32)  # half the rows: read out in half the time
+    assert client["Frames Per Second (Max)"] == pytest.approx(2000.0)
+    assert client["Frames Per Second"] == pytest.approx(1000.0)  # held, not raised back
+    client["Frames Per Second"] = 1.0e6
+    assert client["Frames Per Second"] == pytest.approx(2000.0)
+    client.set_hw_roi(0, 0, 96, 64)
+    assert client["Frames Per Second"] == pytest.approx(1000.0)  # a slower readout pulls it down
+
+
+def test_a_frame_count_written_after_a_slower_readout_is_kept():
+    from de_twin.faces.deapi_server import TwinFakeServer
+
+    face = TwinFakeServer(twin=StubTwin(), pace=False)
+    face["Hardware ROI Size Y"] = 32
+    face["Frames Per Second"] = 1.0e6
+    assert float(face["Frames Per Second"]) == pytest.approx(2000.0)
+    face["Hardware ROI Size Y"] = 64  # slower: DE-Server clamps as it applies the write
+    face["Frame Count"] = 50
+    assert int(face["Frame Count"]) == 50
+    assert float(face["Frames Per Second"]) == pytest.approx(1000.0)
+
+
+def _apollo_face():
+    from de_twin.faces.deapi_server import TwinFakeServer
+
+    twin = StubTwin()
+    twin.detector = StubDetector(shape=(64, 64))
+    twin.detector.model = SimpleNamespace(
+        name="Apollo",
+        de_model="APOLLO",
+        sensor_shape=(64, 64),
+        full_frame_time_s=0.418e-3,
+        sensor_family="CASPAR2",
+        hardware_counting=True,
+    )
+    return TwinFakeServer(twin=twin, pace=False)
+
+
+def test_a_counting_camera_runs_whole_cycles_and_reports_hardware_counting():
+    from de_twin.faces.deapi_server import TwinFakeServer
+
+    face = _apollo_face()
+    assert face["Feature - Hardware Counting"] == "On"
+    face["Frames Per Second"] = 1.0e6  # the fewest cycles: 42
+    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (42 * 418_000), abs=1e-6)
+    face["Frames Per Second"] = 40.0  # 59.8 cycles: 60 of them
+    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (60 * 418_000), abs=1e-6)
+    face["Frames Per Second"] = 10.0  # at most 64 cycles a frame
+    assert float(face["Frames Per Second"]) == pytest.approx(1e9 / (64 * 418_000), abs=1e-6)
+    assert TwinFakeServer(twin=StubTwin(), pace=False)["Feature - Hardware Counting"] == "Off"
+
+
+def test_a_counting_cameras_maximum_reads_its_current_rate(client):
+    face = _apollo_face()
+    face["Frames Per Second"] = 10.0  # held to 64 cycles: 37.38 frames per second
+    assert float(face["Frames Per Second (Max)"]) == pytest.approx(37.38, abs=0.01)
+    assert float(face["Frames Per Second (Max)"]) == float(face["Frames Per Second"])
+    face["Frames Per Second"] = 1.0e6
+    assert float(face["Frames Per Second (Max)"]) == pytest.approx(56.96, abs=0.01)
+    spec = client.get_property_specifications("Feature - Hardware Counting")
+    assert spec.read_only and not spec.values  # no option list, as on DE-Server
+
+
+def test_floats_read_back_on_de_servers_millionth_grid():
+    from de_twin.faces.deapi_compat import round_float
+    from de_twin.faces.deapi_server import TwinFakeServer
+
+    face = TwinFakeServer(twin=StubTwin(), pace=False)
+    face["Frames Per Second"] = 30
+    assert face["Frames Per Second"] == "30.0"  # not 30.000000300000004
+
+    assert round_float(30.000000300000004) == 30.0
+    assert round_float(0.8999995) == 0.9 and round_float(-0.8999995) == -0.9
+
+
+def test_the_minimum_frame_time_follows_de_servers_rules_per_camera():
+    from de_twin.detector.models import CAMERAS
+    from de_twin.faces.deapi_properties import minimum_frame_time_ns
+
+    de16 = CAMERAS["DE16"]
+    assert minimum_frame_time_ns(de16, 4096, (4096, 4096)) == 10_821_000  # rounded up to 1 us
+    assert minimum_frame_time_ns(de16, 1024, (1024, 4096)) == 2_706_000
+    celeritas = CAMERAS["Celeritas"]
+    assert minimum_frame_time_ns(celeritas, 1024, (1024, 1024)) == 1_000_000  # DE-Server's floor
+    assert minimum_frame_time_ns(celeritas, 256, (256, 256)) == 127_500
+    assert minimum_frame_time_ns(celeritas, 64, (64, 64)) == 62_500
+    apollo = CAMERAS["Apollo"]
+    # DE-Server's fewest cycles a frame, CASPAR2_HWQUANTA_MIN = 42 (ApolloConstants.h:105):
+    # 42 x 0.418 ms, 56.96 frames per second
+    assert minimum_frame_time_ns(apollo, 4096, (4096, 4096)) == 42 * 418_000
+    assert 1e9 / minimum_frame_time_ns(apollo, 4096, (4096, 4096)) == pytest.approx(56.96, abs=0.01)
+    assert minimum_frame_time_ns(CAMERAS["Centuri"], 4096, (4096, 4096)) == 42 * 418_000
+    directview = CAMERAS["DirectView2"]
+    assert minimum_frame_time_ns(directview, 128, (128, 4096)) == 1_000_000
 
 
 def test_the_camera_health_properties_answer_like_de_server(client):
