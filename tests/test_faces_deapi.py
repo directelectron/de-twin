@@ -1495,6 +1495,14 @@ def _continuous(client, pre_record_s):
     client["In Situ - Pre-Record Duration (seconds)"] = pre_record_s
 
 
+def _taken_up(client, timeout=5.0):
+    """Wait for a frame to take up the manual movie word just sent. A word waits for the next
+    frame, and a later word replaces it, so the next is sent only once this one is taken up."""
+    deadline = time.time() + timeout
+    while client["Simulator Manual Movie Saving"] != "Idle":
+        assert time.time() < deadline, "no frame took up the manual movie word"
+
+
 def test_a_manual_movie_save_in_continuous_starts_from_the_pre_record(client, server):
     _continuous(client, 2.0)
     client.start_acquisition(1)
@@ -1502,7 +1510,9 @@ def test_a_manual_movie_save_in_continuous_starts_from_the_pre_record(client, se
     acquisition = server.fake._acq
     before = acquisition.count
     assert client.start_manual_movie_saving()
+    _taken_up(client)
     assert client.stop_manual_movie_saving()
+    _taken_up(client)
     written = int(client["Autosave Movie Frames Written"])
     # Every frame so far is inside the 2 s (200-frame) pre-record when the save starts.
     assert written >= min(before, 200)
@@ -1515,8 +1525,10 @@ def test_without_a_pre_record_a_manual_save_starts_at_the_press(client, server):
     client.start_acquisition(1)
     time.sleep(0.3)
     assert client.start_manual_movie_saving()
+    _taken_up(client)
     time.sleep(0.2)
     assert client.stop_manual_movie_saving()
+    _taken_up(client)
     acquisition = server.fake._acq
     assert acquisition.saving_from >= 1
     assert int(client["Autosave Movie Frames Written"]) == acquisition.saving_to - acquisition.saving_from
