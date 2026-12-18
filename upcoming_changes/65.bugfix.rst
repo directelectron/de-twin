@@ -1,0 +1,1 @@
+A recording loaded under a running deapi server sets the hardware ROI to its sensor, and back to the camera's when it is unloaded; the ROI used to stay the rendered camera's.
