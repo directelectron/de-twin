@@ -10,6 +10,76 @@ Fragment files in ``upcoming_changes/`` are assembled into this file by
 
 .. towncrier release notes start
 
+0.5.0 (2026-12-18)
+==================
+
+API and Behaviour Changes
+-------------------------
+
+- The EBSD ground truth (``DigitalTwin.ground_truth``, ``EbsdRenderer.ground_truth``) reports its orientations, deformation gradients, strains and lattice rotations in OIM's (EDAX TSL) sample frame, a quarter-turn about the surface normal from the scan's x and y, so a map indexed by OIM, kikuchipy or de-ebsd matches it with no turn; the patterns and positions are unchanged.
+  To take a truth orientation ``G`` back to the frame the renderer works in, use ``de_twin.ebsd.OIM_FROM_SAMPLE.T @ G`` (and ``OIM_FROM_SAMPLE.T @ F @ OIM_FROM_SAMPLE`` for a tensor). (`#55 <https://github.com/directelectron/de-twin/pull/55>`_)
+
+
+New Features
+------------
+
+- Replay a recorded dataset as the twin's camera: ``DigitalTwin.load_recording`` serves a
+  DE-Server MRC movie (with its ``_info.txt``), an EDAX ``.up1``/``.up2`` file or an Autopilot
+  run folder through every face, the deapi face and the shared memory that feeds a real
+  DE-Server alike. The sensor is the recording's frame; each scan point reads the recorded
+  point its coil voltages put the beam on (subsampling, ROIs, XY arrays and the pixel offset
+  included); and which recorded scan a frame comes from follows recorded time, moved by the
+  frames acquired and by the wall clock between acquisitions (``searching``,
+  ``series_started``). ``de-twin serve --recording``.
+
+  The deapi face takes in an acquisition's frames a chunk at a time
+  (``DigitalTwin.frame_chunks``): its virtual detectors are one matrix product per chunk
+  (the masks as a matrix times the stack) and its sum one reduction, instead of Python
+  float64 sums per frame. A recording replays several times faster through it. (`#57 <https://github.com/directelectron/de-twin/pull/57>`_)
+- A Meridian twin answers DE-Server's actuator properties on the deapi face: ``Camera Position Control`` takes the actuator's commands (Extend, Move To, Middle, Retract, Step In, Step Out, Stop, Rehome) and a move passes through ``In Progress``; ``Sensor Tilt Control`` tilts (Minimum, Maximum, Tilt Up, Tilt Down, Tilt To, Stop, Rehome) with ``Sensor Tilt Control Status``; ``Camera Position (mm)``, ``Sensor Tilt (deg)``, ``Camera Position Vertically Aligned``, ``Electron Beam Axis (mm)`` and ``Detector Distance (mm)`` read as DE-Server derives them, and the actuator's properties cannot be written while the camera acquires. ``Simulator Actuator Fault`` injects an axis that is not homed or a port that is not vertically aligned. In EBSD mode the twin's pattern centre and detector tilt move with the camera, during an acquisition too; a larger ``Sensor Tilt`` turns the screen's face down, towards the sample, about the screen's centre. Other cameras are unchanged; ``TwinDeapiServer(..., actuator=True)`` gives any camera the actuator.
+- A control face and panel: ``de-twin serve --control [--gui]`` and ``de-twin gui`` serve a
+  browser panel to change the sample, design one, replay a dataset and drive the microscope
+  (through de_microscope's column interface, with its stage map and column viewer when it is
+  installed) while the twin feeds DE-MC, deapi or SerialEM. The same panel is a Jupyter
+  widget (``de_twin.widget.TwinPanel``, ``de-twin[gui]``) and mounts in de-shell apps
+  (``de_twin.shell_actions``). ``de_twin.control.TwinControl`` is its Python client,
+  ``de_twin.microscope.connect`` gives de_microscope's column interface on any twin, and
+  ``de_twin.testing.served_twin`` serves a twin on free ports for automation tests.
+- Design your own specimen: specimen files (YAML/JSON: holder, preparation, film, seed,
+  options, an optional base preset, plugins and CIF materials) work anywhere a specimen name
+  goes (``--specimen my.yaml``, ``DigitalTwin(specimen=...)``, the deapi property, the control
+  panel); ``de-twin specimen new | options | preview`` writes a commented template, lists every
+  option and renders an overview. New preparations register with ``register_preparation``
+  (entry-point group ``de_twin.specimens``, ``DE_TWIN_PLUGINS`` or ``plugins:`` in a file), and
+  their options are validated, listed and saved like the built-in ones. The built-in
+  ``thickness_map`` preparation makes a specimen from an image.
+- Easier to find and seed specimens: ``de-twin list`` (and ``--json``) lists the calibration
+  standards and preparations, a standard can be named by its product number (``--specimen 607``),
+  ``--specimen-seed`` / ``DigitalTwin(specimen_seed=)`` / ``set_specimen(seed=)`` set the
+  specimen's seed apart from the instrument's ``--seed``, ``--specimen-option NAME=VALUE``
+  overrides one option, and ``snap --stage`` takes z and tilts.
+- The deapi face answers DE-Server's camera-health properties: ``Camera Position Control`` / ``Status`` (an Extend passes through ``In Progress``), ``Temperature - Control``, ``Detector Status``, ``Detector (Celsius)`` and the setpoints (a Cool Down passes through ``Cooling``), the chilled water, ``Vacuum State``, ``Humidity (%RH)``, the ``License - ...`` properties and ``System Status``, composed as DE-Server composes it (204 while cooling, 206 heating, 701/702 for a reference the settings need with ``Simulator Auto References`` Off, else ``OK``). A fresh face starts extended and cooled, and ``Simulator Camera Fault`` injects an interlock, hot chilled water or atmosphere.
+- The deapi face reports ``Feature - Hardware Counting`` (read only, no option list): "On" for the counting cameras (Apollo, ApolloXS, Artemis, Centuri, Centuri Plus), "Off" for the others, as DE-Server does.
+- The deapi face reports its references as DE-Server does: ``Reference - Dark`` and ``Reference - Integrating Gain`` read ``None``, ``Valid (<file>)`` once a reference matching the current settings is taken, and ``Applied (<file>)`` once an acquisition corrects with it; ``Reference - Counting Gain`` (with the Event Counting license or a counting camera) and ``Reference - Vacuum`` (with the 4D STEM license) are present and read ``None``, since the twin takes neither. ``System Status``'s 701/702 read the same references, and ``TwinDeapiServer(licenses=...)`` sets the ``License - ...`` values.
+
+
+Bug Fixes
+---------
+
+- A recording loaded under a running deapi server sets the hardware ROI to its sensor, and back to the camera's when it is unloaded; the ROI used to stay the rendered camera's. (`#65 <https://github.com/directelectron/de-twin/pull/65>`_)
+- With ``Simulator Auto References`` On, ``Reference - Dark`` and ``Reference - Integrating Gain`` read ``Applied (twin_auto_<kind>_ref)`` for a reference the twin has yet to measure, since the next acquisition measures and applies it; they used to read ``None``, and a client checking them refused the run. (`#66 <https://github.com/directelectron/de-twin/pull/66>`_)
+- References are matched as DE-Server matches them by default: a dark reference serves any frame rate within 1 frame per second of its own, and a gain reference serves every frame rate but only the accelerating voltage it was taken at. A frame-rate change no longer reports a gain reference missing (702) that DE-Server would find.
+- The deapi face reports ``Frames Per Second (Max)`` as DE-Server derives it: from the readout's minimum frame time (the hardware ROI's rows, and DE-Server's floors for Celeritas and DirectView2), and on a counting camera from the cycles a frame now takes, so there it reads the current rate. The face sets the frame rate the camera can do when the rate, the ROI, the binning or the centroiding is written, keeping the exposure: a counting camera's frame is a whole number of sensor cycles, 42 to 64. Float properties read back rounded to 1e-6, as DE-Server stores them. A rate above the maximum used to be accepted up to ten times the camera's full-frame rate.
+
+
+Documentation
+-------------
+
+- Workflow guides: load a dataset, test automation, drive around a fake sample, design your
+  own, the control panel, and running behind DE-MC; and a specimen reference generated
+  from the code on every build.
+
+
 0.4.0 (2026-10-26)
 ==================
 
