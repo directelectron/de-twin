@@ -32,6 +32,13 @@ twin clock/holder read-outs and DE-Server's read-only ``Instrument ...``
 properties mirroring the column (``Instrument Stage Position X (micrometers)``,
 ``Instrument Project Magnification``, ``Instrument Metadata``, ...).
 
+The camera's health, as DE-Server reports it (:mod:`de_twin.faces.camera_health`):
+``Camera Position Control/Status`` (an Extend passes through In Progress), ``Temperature -
+Control``, ``Detector Status``, ``Detector (Celsius)`` and setpoints (a Cool Down passes
+through Cooling), chilled water, ``Vacuum State``, ``Humidity (%RH)``, ``License - ...`` and
+``System Status`` (204 while cooling, 206 heating, 701/702 for a reference the settings need,
+else OK). ``Simulator Camera Fault`` injects an interlock, hot chilled water or atmosphere.
+
 Extra commands answered (beyond deapi's fake server): ``SET_HW_ROI`` (16),
 ``SET_SCAN_SIZE`` (27), ``SET_SCAN_ROI`` (28), ``SET_SCAN_XY_ARRAY`` (32),
 ``GET_PROPERTY_SPECIFICATIONS`` (35) and ``GET_GPU_FRAMES`` (44): the twin's frames in
@@ -67,6 +74,7 @@ import numpy as np
 
 from ..state import AcquisitionRequest
 from .deapi_acquisition import _Acquisition
+from .deapi_camera_health import CameraHealthMixin
 from .deapi_compat import FakeServer, Property, add_parameter, commandVersion, pb
 from .deapi_properties import PropertiesMixin
 from .deapi_protocol import (
@@ -88,7 +96,7 @@ log = logging.getLogger(__name__)
 
 
 #: Read-only property naming the simulator behind the frames (``"de-twin <version>"``), so
-class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore[misc,valid-type]
+class TwinFakeServer(PropertiesMixin, CameraHealthMixin, ResultsMixin, FakeServer):  # type: ignore[misc,valid-type]
     """deapi's FakeServer, rendering through a de_twin twin.
 
     ``twin`` needs: ``lock``, ``column``, ``detector`` (``.model`` with ``name``,
@@ -128,6 +136,7 @@ class TwinFakeServer(PropertiesMixin, ResultsMixin, FakeServer):  # type: ignore
         self._cmd_lock = threading.RLock()
         super().__init__(dataset=dataset, socket=socket)
         self._install_properties(default_fps)
+        self._install_camera_health()
 
     # ------------------------------------------------------------ socket
     @property
