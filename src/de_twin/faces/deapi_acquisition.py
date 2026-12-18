@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import itertools
 import logging
 import threading
@@ -13,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ..state import AcquisitionRequest, ExposureMode
+from ..state import AcquisitionRequest, ExposureMode, FrameChunk
 from .deapi_protocol import (
     GPU_BUFFER_FRAMES,
     GPU_PUBLISH_S,
@@ -52,6 +53,25 @@ def _gpu_image_dtype():
     from .gpu_frames import IMAGE
 
     return IMAGE
+
+
+def _chunks(twin, request: AcquisitionRequest, *, pace: bool, stop: threading.Event):
+    """*twin*'s frames for *request* as :class:`FrameChunk` s: its own when it makes them
+    (`DigitalTwin.frame_chunks`), else its frames one at a time."""
+    make = getattr(twin, "frame_chunks", None)
+    if callable(make):
+        yield from make(request, pace=pace, stop=stop)
+        return
+    for raw, meta in twin.frames(request, pace=pace, stop=stop):
+        yield FrameChunk.of_frame(raw, meta)
+
+
+def _sum(frames: np.ndarray) -> np.ndarray:
+    """The sum of a stack of frames, without a float per pixel per frame for whole numbers
+    (a chunk of 16-bit frames cannot overflow 64 bits)."""
+    if frames.dtype.kind in "ui":
+        return np.add.reduce(frames, axis=0, dtype=np.uint64)
+    return np.add.reduce(frames, axis=0, dtype=np.float64)
 
 
 def _convert(image: np.ndarray, pixel_format: int) -> np.ndarray:
@@ -162,10 +182,13 @@ class _Acquisition:
             return (self.count if self.saving_to is None else self.saving_to) - self.saving_from
 
     def _prepare_references(self) -> None:
-        """Pick up (or measure) dark/gain references like DE-Server's RefFinder."""
+        """Pick up (or measure) dark/gain references like DE-Server's RefFinder. A recording's
+        frames were corrected before they were saved, and are served as they were."""
         self.refs = None
         processor = getattr(self._server.twin, "processor", None)
-        if processor is not None and self.request.exposure_mode not in (ExposureMode.DARK, ExposureMode.GAIN):
+        recording = getattr(self._server.twin, "recording", None)
+        corrected = self.request.exposure_mode not in (ExposureMode.DARK, ExposureMode.GAIN)
+        if processor is not None and corrected and recording is None:
             self.refs = processor.lookup(self.request)
             missing = self.refs is None or self.refs.gain is None
             if missing and getattr(self._server, "auto_references", False):
@@ -176,6 +199,8 @@ class _Acquisition:
         processor = getattr(self._server.twin, "processor", None)
         if processor is None or self.sum is None or self.stop.is_set():
             return
+        if getattr(self._server.twin, "recording", None) is not None:
+            return  # a recording's frames need none, and its sensor is not the camera's
         mean = (self.sum / self.count).astype(np.float32)
         mode = self.request.exposure_mode
         if mode == ExposureMode.DARK:
@@ -187,53 +212,10 @@ class _Acquisition:
                 log.warning("gain reference not stored: %s", exc)
 
     def _run(self) -> None:
-        srv = self._server
+        acquiring = getattr(self._server.twin, "acquiring", None)
         try:
-            self._prepare_references()
-            for a in itertools.count() if self.continuous else range(self.n_acq):
-                self.index = a
-                if self.interval_s and a:
-                    # Each exposure stands alone.
-                    with self.cond:
-                        self.sum = None
-                if self.continuous and a:
-                    with self.cond:
-                        self.sum = None  # the sum is per repetition, like one live buffer
-                    # a client steers the probe while it scans: take the coils' settings now
-                    if self.request.scan.enabled:
-                        self.request = replace(
-                            self.request,
-                            scan=replace(self.request.scan, **scan_coil_settings(srv.__getitem__)),
-                        )
-                # DE-Server moves a parked beam the moment the position is written; here it
-                # moves at the next acquisition (a parked probe runs one after another).
-                if a and self.request.scan.park and parked(srv.__getitem__):
-                    self.request = replace(
-                        self.request,
-                        scan=replace(self.request.scan, park_position=park_position(srv.__getitem__)),
-                    )
-                if self.request.scan.enabled:
-                    self._scan()
-                elif self.interval_s:
-                    # A stop in Intervals lets the exposure under way finish (Camera.cpp:3395-3403).
-                    for raw, meta in srv.twin.frames(self.request, pace=srv.pace, stop=None):
-                        self._add(raw, meta)
-                else:
-                    for raw, meta in self._frames(self.request):
-                        self._add(raw, meta)
-                        if self.stop.is_set():
-                            break
-                # The interval is waited out after every exposure, the last one too, and a
-                # stop ends the wait at once (Camera.cpp:3224-3241, 3472-3473).
-                until = self.started + (a + 1) * self.interval_s
-                if self.interval_s and self.stop.wait(max(0.0, until - time.time())):
-                    break
-                if self.stop.is_set():
-                    break
-            if self.interval_s:
-                srv.manual_movie_pending = None  # SetManualSavingToIdle (Camera.cpp:3248-3249)
-            self._share_gpu_frames()
-            self._store_references()
+            with acquiring(self.request) if callable(acquiring) else contextlib.nullcontext():
+                self._acquire()
         except Exception as exc:
             self.error = f"{type(exc).__name__}: {exc}"
             log.error("twin acquisition failed:\n%s", traceback.format_exc())
@@ -244,14 +226,62 @@ class _Acquisition:
                 self.done = True
                 self.cond.notify_all()
 
-    def _frames(self, request: AcquisitionRequest):
-        """``request``'s frames. While a Meridian's actuator moves, the twin renders a buffer
+    def _acquire(self) -> None:
+        srv = self._server
+        self._prepare_references()
+        for a in itertools.count() if self.continuous else range(self.n_acq):
+            self.index = a
+            if self.interval_s and a:
+                # Each exposure stands alone.
+                with self.cond:
+                    self.sum = None
+            if self.continuous and a:
+                with self.cond:
+                    self.sum = None  # the sum is per repetition, like one live buffer
+                # a client steers the probe while it scans: take the coils' settings now
+                if self.request.scan.enabled:
+                    self.request = replace(
+                        self.request,
+                        scan=replace(self.request.scan, **scan_coil_settings(srv.__getitem__)),
+                    )
+            # DE-Server moves a parked beam the moment the position is written; here it
+            # moves at the next acquisition (a parked probe runs one after another).
+            if a and self.request.scan.park and parked(srv.__getitem__):
+                self.request = replace(
+                    self.request,
+                    scan=replace(self.request.scan, park_position=park_position(srv.__getitem__)),
+                )
+            if self.request.scan.enabled:
+                self._scan()
+            elif self.interval_s:
+                # A stop in Intervals lets the exposure under way finish (Camera.cpp:3395-3403).
+                for chunk in _chunks(srv.twin, self.request, pace=srv.pace, stop=None):
+                    self._add(chunk)
+            else:
+                for chunk in self._frame_chunks(self.request):
+                    self._add(chunk)
+                    if self.stop.is_set():
+                        break
+            # The interval is waited out after every exposure, the last one too, and a
+            # stop ends the wait at once (Camera.cpp:3224-3241, 3472-3473).
+            until = self.started + (a + 1) * self.interval_s
+            if self.interval_s and self.stop.wait(max(0.0, until - time.time())):
+                break
+            if self.stop.is_set():
+                break
+        if self.interval_s:
+            srv.manual_movie_pending = None  # SetManualSavingToIdle (Camera.cpp:3248-3249)
+        self._share_gpu_frames()
+        self._store_references()
+
+    def _frame_chunks(self, request: AcquisitionRequest):
+        """``request``'s frames, as chunks (`_chunks`). While a Meridian's actuator moves, the twin renders a buffer
         at a time and its EBSD geometry follows the camera between buffers (the twin holds the
         geometry for the frames of one request); once the camera rests, the rest in one go."""
         srv = self._server
         actuator = getattr(srv, "actuator", None)
         if actuator is None or request.seed is not None:  # a pinned request is seeded by index
-            yield from srv.twin.frames(request, pace=srv.pace, stop=self.stop)
+            yield from _chunks(srv.twin, request, pace=srv.pace, stop=self.stop)
             return
         buffer = max(int(request.frames_per_buffer), round(BUFFER_S / max(request.frame_time_s, 1e-9)), 1)
         done, total = 0, int(request.total_frames)
@@ -262,7 +292,7 @@ class _Acquisition:
                 count = total - done if count == 0 else min(count, total - done)
             part = replace(request, total_frames=count)
             for raw, meta in srv.twin.frames(part, pace=srv.pace, stop=self.stop):
-                yield raw, replace(meta, frame_index=done + meta.frame_index)
+                yield FrameChunk.of_frame(raw, replace(meta, frame_index=done + meta.frame_index))
             done += count
             if self.stop.is_set() or count <= 0:
                 return
@@ -283,9 +313,9 @@ class _Acquisition:
             this_repeat = replace(
                 request, total_frames=frames_per_repeat, scan=replace(scan, repeats=1, **settings)
             )
-            for raw, meta in srv.twin.frames(this_repeat, pace=srv.pace, stop=self.stop):
-                self._add(raw, meta)
-                frames += 1
+            for chunk in _chunks(srv.twin, this_repeat, pace=srv.pace, stop=self.stop):
+                self._add(chunk)
+                frames += len(chunk)
                 timeline.record(frames // max(1, scan.frames_per_point), scan_coil_settings(srv.__getitem__))
                 if self.stop.is_set():
                     return
@@ -304,58 +334,65 @@ class _Acquisition:
         shared.allocate(GPU_BUFFER_FRAMES, *images.shape[1:])
         shared.publish(images, info, stop=self.stop)
 
-    def _gather_gpu_frame(self, frame: np.ndarray, meta) -> None:
+    def _gather_gpu_frames(self, frames: np.ndarray, chunk: FrameChunk, first_count: int) -> None:
         shared = self._server._shared_frames
         if shared is None or not shared.attached:
             return
-        if not self.gpu_images:
-            self.gpu_batch_started = time.monotonic()
-        point = getattr(meta, "scan_point", None)
-        self.gpu_images.append(frame)
-        self.gpu_info.append((self.count - 1, *(point if point is not None else (-1, -1))))
-        if (
-            len(self.gpu_images) >= GPU_BUFFER_FRAMES
-            or time.monotonic() - self.gpu_batch_started >= GPU_PUBLISH_S
-        ):
-            self._share_gpu_frames()
+        for i, frame in enumerate(frames):
+            if not self.gpu_images:
+                self.gpu_batch_started = time.monotonic()
+            point = chunk.point(i)
+            self.gpu_images.append(frame)
+            self.gpu_info.append((first_count + i, *(point if point is not None else (-1, -1))))
+            if (
+                len(self.gpu_images) >= GPU_BUFFER_FRAMES
+                or time.monotonic() - self.gpu_batch_started >= GPU_PUBLISH_S
+            ):
+                self._share_gpu_frames()
 
-    def _add(self, raw: np.ndarray, meta) -> None:
+    def _add(self, chunk: FrameChunk) -> None:
+        """Take in a chunk of frames: the last one, the sum, the movie and the virtual
+        detectors, a stack at a time (the virtual detectors are the masks, as a matrix,
+        times the stack)."""
+        frames = chunk.frames
+        n = len(frames)
+        if not n:
+            return
+        last_meta = chunk.meta(n - 1)
         if not self.camera:
             with self.cond:
-                self.last_meta = meta
-                self.count += 1
+                self.last_meta = last_meta
+                self.count += n
                 self.cond.notify_all()
             self.take_up_manual_movie()
             return
         if self.refs is not None:
-            raw = self._server.twin.processor.correct(raw, self.refs)
-        masks = self._server._masks_for(raw.shape) if self.virtual is not None else None
-        vi_vals = None
-        if masks is not None and getattr(meta, "scan_point", None) is not None:
-            f = raw.astype(np.float64, copy=False)
-            vi_vals = []
-            for k, (pos, neg, calc) in enumerate(masks):
-                s = float(f[pos].sum())
-                if calc == "difference":
-                    s -= float(f[neg].sum())
-                elif neg is not None:
-                    s += float(f[neg].sum())
-                vi_vals.append(s)
+            correct = self._server.twin.processor.correct
+            frames = np.stack([correct(frame, self.refs) for frame in frames])
+        vi_values = None
+        if self.virtual is not None and chunk.points is not None:
+            weights = self._server._mask_weights(frames.shape[1:])
+            vi_values = frames.reshape(n, -1).astype(np.float32, copy=False) @ weights.T  # (n, 5)
+        total = _sum(frames)
+        # a chunk of one is the twin's own frame; from a larger one the last is copied, so the
+        # chunk's buffer is free to be used again
+        last = frames[-1] if n == 1 else frames[-1].copy()
         with self.cond:
-            self.last = raw
-            self.last_meta = meta
-            self.sum = raw.astype(np.float64) if self.sum is None else self.sum + raw
-            self.count += 1
+            first_count = self.count
+            self.last = last
+            self.last_meta = last_meta
+            self.sum = total.astype(np.float64) if self.sum is None else self.sum + total
+            self.count += n
             if self.movie:
-                self.movie_frames.append(raw)
-            if vi_vals is not None:
-                ix, iy = meta.scan_point
+                self.movie_frames.extend(frames)
+            if vi_values is not None:
+                ix, iy = chunk.points[:, 0], chunk.points[:, 1]
                 ny, nx = self.virtual.shape[1:]
-                if 0 <= iy < ny and 0 <= ix < nx:
-                    self.virtual[:, iy, ix] += vi_vals
+                inside = (iy >= 0) & (iy < ny) & (ix >= 0) & (ix < nx)
+                np.add.at(self.virtual, (slice(None), iy[inside], ix[inside]), vi_values[inside].T)
             self.cond.notify_all()
         self.take_up_manual_movie()
-        self._gather_gpu_frame(raw, meta)
+        self._gather_gpu_frames(frames, chunk, first_count)
 
     def wait_first(self, timeout: float) -> bool:
         with self.cond:
