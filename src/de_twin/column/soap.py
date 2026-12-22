@@ -17,6 +17,7 @@ separated and unknown keys answered empty. DE-Server's client
 
 from __future__ import annotations
 
+import base64
 import math
 import re
 import urllib.error
@@ -71,6 +72,11 @@ BATCH_KEYS = (
     "ILLUM_CondenserApertureIndex",
     "PROJ_DiffractionShift",
 )
+
+#: The screen-capture keys that follow BATCH_KEYS in command_list. Kept out of BATCH_KEYS
+#: because asking for them starts the channel's capture device: they are asked on demand,
+#: never polled.
+SCREEN_KEYS = ("SCREEN_VideoDevices", "SCREEN_Frame", "SCREEN_FrameJpeg")
 
 #: The batch DE-Server polls every cycle (Instrument.cpp get_Properties order).
 DESERVER_BATCH = (
@@ -226,6 +232,25 @@ def split_batch(response: str, total: int) -> list[str] | None:
     return parts if len(parts) == total else None
 
 
+def parse_screen_frame_jpeg(field: str) -> dict | None:
+    """A ``SCREEN_FrameJpeg`` field: ``{"width", "height", "frames", "age_ms", "jpeg"}``
+    (``jpeg`` the decoded bytes), or None while the channel answers ``pending``. Raises
+    :class:`SoapError` for ``error=<why>``."""
+    if field.startswith("error="):
+        raise SoapError(f"screen capture: {field[len('error=') :]}")
+    parts = field.split(";", 4)
+    if len(parts) != 5:
+        return None
+    width, height, frames, age_ms, encoded = parts
+    return {
+        "width": int(width),
+        "height": int(height),
+        "frames": int(frames),
+        "age_ms": int(age_ms),
+        "jpeg": base64.b64decode(encoded),
+    }
+
+
 def _num(text: str):
     try:
         v = float(text)
@@ -374,6 +399,11 @@ class SoapTemChannelClient:
     def batch_dict(self, keys: Iterable[str] = BATCH_KEYS) -> dict[str, str]:
         keys = list(keys)
         return dict(zip(keys, self.execute_batch(keys)))
+
+    def screen_frame_jpeg(self) -> dict | None:
+        """The viewing-screen camera's latest frame (:func:`parse_screen_frame_jpeg`), None
+        while capture is starting."""
+        return parse_screen_frame_jpeg(self.execute_batch(["SCREEN_FrameJpeg"])[0])
 
     def get_property(self, key: str) -> tuple[str, int]:
         out = self.call("getProperty", property=key)

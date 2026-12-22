@@ -19,7 +19,7 @@ from .corrector import Corrector, CorrectorUnit
 from .errors import ColumnRefused
 from .mirror import MirrorColumn, state_from_batch
 from .properties import BEAM_TILT_MRAD_PER_UNIT, DIFF_SHIFT_MRAD_PER_UNIT
-from .soap import BATCH_KEYS, DESERVER_BATCH, SoapError, SoapTemChannelClient
+from .soap import BATCH_KEYS, DESERVER_BATCH, SCREEN_KEYS, SoapError, SoapTemChannelClient
 from .vendor import is_sem, probe_mode_from_raw, probe_mode_to_raw
 
 __all__ = [
@@ -28,6 +28,7 @@ __all__ = [
     "DESERVER_BATCH",
     "DIFF_SHIFT_MRAD_PER_UNIT",
     "FORBIDDEN",
+    "SCREEN_KEYS",
     "Column",
     "ColumnAdapter",
     "ColumnRefused",

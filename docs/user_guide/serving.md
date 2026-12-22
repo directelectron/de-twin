@@ -22,6 +22,15 @@ answered from the twin's column, in the formats DE-Server's gSOAP client parses.
 follow the channel's post-and-poll semantics (operation status while the stage moves), and
 the corrector operations are answered when the column has a corrector.
 
+The channel's screen capture is answered too: `SCREEN_VideoDevices`, `SCREEN_Frame` and
+`SCREEN_FrameJpeg` serve the twin's viewing-screen camera (`de_twin.screen_camera`), a
+picture of the lowered phosphor screen with the beam and the specimen on it, in the
+channel's formats (`"width;height;frames;ageMs;<base64 JPEG>"` for the frame itself). As on
+the channel, asking keeps capture running for 30 s and the first answer is usually
+`pending`. In-process, `ColumnAdapter.screen_frame()` returns the same picture as a NumPy
+array, and `screen_camera.camera_footprint()` says where the DE camera lies beneath the
+screen, for testing a calibration between the two.
+
 ## The deapi face
 
 The deapi face behaves like DE-Server:

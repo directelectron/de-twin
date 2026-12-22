@@ -22,6 +22,10 @@ Wire formats are the channel's own:
   deg), pairs are ``x;y``, ``ILLUM_ConvergenceAngle`` is ``%.3f``, unknown keys
   (and ``STAGE_Position``, which the channel never implemented) answer empty,
   ``PROJ_ImageShift``/``PROJ_ImageBeamShift``/``STAGE_Status`` answer ``0``;
+* ``SCREEN_VideoDevices``, ``SCREEN_Frame`` and ``SCREEN_FrameJpeg`` serve the camera watching
+  the viewing screen (:mod:`de_twin.screen_camera`) as the channel serves its capture device
+  (:mod:`de_twin.faces.screen_capture`): asking keeps capture running for 30 s, and the first
+  answer is usually ``pending``;
 * an SEM (``Column.enter_sem``) answers as DE-TEM-Channel's SEM backends do: the
   defocus slot (``getDeFocusValue``, ``setDefocus``, ``PROJ_Defocus``, ``getProperty
   Defocus``) carries the working distance in meters, and ``getProperty WorkingDistance``
@@ -62,6 +66,8 @@ from typing import Any, ClassVar
 from ..column.column import Column
 from ..column.errors import ColumnRefused
 from ..column.soap import PROP_OP, SoapError, envelope, fault_envelope, parse_body
+from ..screen_camera import screen_camera_for
+from .screen_capture import ScreenCapture
 
 log = logging.getLogger(__name__)
 
@@ -119,6 +125,7 @@ class TemChannelServer:
         enforce_service_ranges: bool = True,
         log_requests: bool = False,
         corrector_side: str | None = None,
+        screen_capture_folder: str | Path | None = None,
     ):
         self.column = column
         self.corrector_side = corrector_side
@@ -133,6 +140,10 @@ class TemChannelServer:
         self._global_op = OP_IDLE
         self._stage_mask = 0
         self.requests = 0
+        #: The viewing-screen camera, served as the channel serves its capture device.
+        self.screen_capture = ScreenCapture(
+            lambda: screen_camera_for(self.column), folder=screen_capture_folder
+        )
         self._handlers: dict[str, Callable[[dict], tuple[str, list]]] = self._build_handlers()
 
     # ------------------------------------------------------------ lifecycle
@@ -221,6 +232,7 @@ class TemChannelServer:
         if self._thread is not None:
             self._thread.join(timeout=5)
             self._thread = None
+        self.screen_capture.stop()
 
     def __enter__(self) -> TemChannelServer:
         return self.start()
@@ -779,6 +791,12 @@ class TemChannelServer:
             return str(int(g("AlphaSelector")))
         if key == "ILLUM_CondenserApertureIndex":
             return str(int(g("CondenserApertureIndex")))
+        if key == "SCREEN_VideoDevices":
+            return self.screen_capture.devices()
+        if key == "SCREEN_Frame":
+            return self.screen_capture.request_frame()
+        if key == "SCREEN_FrameJpeg":
+            return self.screen_capture.frame_jpeg()
         return ""  # unknown keys (and STAGE_Position) answer empty, as the channel does
 
     def _batch(self, fields: dict) -> tuple[str, list]:

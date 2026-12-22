@@ -195,6 +195,25 @@ class ColumnAdapter:
         return screen_positions(self.column.instrument_type, observed)
 
     @property
+    def screen_camera(self):
+        """The camera watching the viewing screen (`de_twin.screen_camera.ScreenCamera`); its
+        ``camera_footprint()`` is where the DE camera lies beneath the screen."""
+        from ..screen_camera import screen_camera_for
+
+        return screen_camera_for(self.column)
+
+    def screen_frame(self):
+        """The viewing-screen camera's latest picture, without DE-TEM-Channel's JPEG round trip.
+
+        Returns a `de_twin.screen_camera.ScreenFrame`: ``image`` (uint8 RGB, shape
+        ``(height, width, 3)``), ``width``, ``height``, ``frames`` (pictures made so far),
+        ``time_s`` (the twin's clock, s), ``captured_wall_s`` (``time.monotonic()``),
+        ``age_ms()``, ``screen_down`` and ``device``. Dark with the screen raised. Calls
+        closer together than the camera's frame interval (10 per second) get the same one.
+        """
+        return self.screen_camera.frame()
+
+    @property
     def vendor(self) -> str:
         return str(self.column.instrument_type).upper()
 
