@@ -10,6 +10,15 @@ Fragment files in ``upcoming_changes/`` are assembled into this file by
 
 .. towncrier release notes start
 
+0.6.0 (2026-12-22)
+==================
+
+New Features
+------------
+
+- A simulated viewing-screen camera (``de_twin.screen_camera``): the TEM-Channel face answers ``SCREEN_VideoDevices`` / ``SCREEN_Frame`` / ``SCREEN_FrameJpeg`` as DE-TEM-Channel does, ``ColumnAdapter.screen_frame()`` returns the picture as a NumPy array, and ``ScreenCamera.camera_footprint()`` gives where the DE camera lies beneath the screen. Adds ``pillow`` as a dependency. (`#69 <https://github.com/directelectron/de-twin/pull/69>`_)
+
+
 0.5.0 (2026-12-18)
 ==================
 
