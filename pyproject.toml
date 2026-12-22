@@ -37,6 +37,8 @@ dependencies = [
     "numba>=0.60",
     # specimen files (de_twin.specimen.io)
     "pyyaml>=6",
+    # the viewing-screen camera's JPEG frames (de_twin.faces.screen_capture)
+    "pillow>=10.0",
 ]
 
 [project.optional-dependencies]

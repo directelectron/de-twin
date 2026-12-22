@@ -120,6 +120,10 @@ class DigitalTwin:
         #: material id -> user EBSD master patterns (``set_master_pattern``)
         self._user_masters: dict = {}
         self.renderer.ebsd_user_masters = self._user_masters
+        from .screen_camera import ScreenCamera
+
+        # The viewing screen shows this twin's specimen, whoever built the column.
+        self.column.screen_camera = ScreenCamera(self.column, twin=self)
         # Only a column the twin built is its to move: a supplied one may be a mirror of
         # real hardware, whose stage and beam are the operator's.
         self._own_column = column is None

@@ -182,6 +182,9 @@ class Column:
         #: Counts the writes to the column: a reader that saw the same revision, with the
         #: stage at rest, knows the state has not changed without taking a snapshot.
         self.revision = 0
+        #: The camera watching the viewing screen (`de_twin.screen_camera.ScreenCamera`): the
+        #: twin rendering from this column attaches its own, else one is made on first use.
+        self.screen_camera = None
 
         s = (state or MicroscopeState()).copy()
         if instrument_type is not None:
