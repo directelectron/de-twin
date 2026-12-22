@@ -1,0 +1,38 @@
+﻿de\_twin.control.TwinControl
+============================
+
+.. currentmodule:: de_twin.control
+
+.. autoclass:: TwinControl
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~TwinControl.__init__
+      ~TwinControl.catalogue
+      ~TwinControl.features
+      ~TwinControl.get
+      ~TwinControl.go_to
+      ~TwinControl.load_recording
+      ~TwinControl.move_stage
+      ~TwinControl.overview_png
+      ~TwinControl.save_specimen
+      ~TwinControl.set
+      ~TwinControl.set_options
+      ~TwinControl.set_specimen
+      ~TwinControl.snap_png
+      ~TwinControl.stage_xy
+      ~TwinControl.state
+      ~TwinControl.unload_recording
+      ~TwinControl.values
+   
+   
+
+   
+   
+   

@@ -1,0 +1,44 @@
+﻿de\_twin.faces.control.TwinController
+=====================================
+
+.. currentmodule:: de_twin.faces.control
+
+.. autoclass:: TwinController
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~TwinController.__init__
+      ~TwinController.catalogue
+      ~TwinController.column_control
+      ~TwinController.column_values
+      ~TwinController.features
+      ~TwinController.list_files
+      ~TwinController.load_recording
+      ~TwinController.overview
+      ~TwinController.save_specimen
+      ~TwinController.set_options
+      ~TwinController.set_specimen
+      ~TwinController.snap
+      ~TwinController.specimen_state
+      ~TwinController.specimen_yaml
+      ~TwinController.stage
+      ~TwinController.state
+      ~TwinController.unload_recording
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~TwinController.column
+   
+   

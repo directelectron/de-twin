@@ -1,0 +1,32 @@
+﻿de\_twin.faces.screen\_capture.ScreenCapture
+============================================
+
+.. currentmodule:: de_twin.faces.screen_capture
+
+.. autoclass:: ScreenCapture
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ScreenCapture.__init__
+      ~ScreenCapture.devices
+      ~ScreenCapture.frame_jpeg
+      ~ScreenCapture.request_frame
+      ~ScreenCapture.stop
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ScreenCapture.folder
+   
+   

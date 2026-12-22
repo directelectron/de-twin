@@ -1,0 +1,35 @@
+﻿de\_twin.specimen.Preparation
+=============================
+
+.. currentmodule:: de_twin.specimen
+
+.. autoclass:: Preparation
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Preparation.__init__
+      ~Preparation.aggregate_for
+      ~Preparation.aggregate_params
+      ~Preparation.cluster_centers
+      ~Preparation.populate
+      ~Preparation.typical_feature_radius_um
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Preparation.kind
+      ~Preparation.required_layers
+      ~Preparation.time_dependent
+   
+   

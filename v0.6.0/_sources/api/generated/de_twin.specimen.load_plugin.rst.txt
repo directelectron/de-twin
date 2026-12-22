@@ -1,0 +1,6 @@
+﻿de\_twin.specimen.load\_plugin
+==============================
+
+.. currentmodule:: de_twin.specimen
+
+.. autofunction:: load_plugin

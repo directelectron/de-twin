@@ -1,0 +1,6 @@
+﻿de\_twin.microscope.connect
+===========================
+
+.. currentmodule:: de_twin.microscope
+
+.. autofunction:: connect

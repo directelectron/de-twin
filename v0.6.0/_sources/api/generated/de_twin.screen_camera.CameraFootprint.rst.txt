@@ -1,0 +1,37 @@
+﻿de\_twin.screen\_camera.CameraFootprint
+=======================================
+
+.. currentmodule:: de_twin.screen_camera
+
+.. autoclass:: CameraFootprint
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~CameraFootprint.__init__
+      ~CameraFootprint.sensor_to_picture
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~CameraFootprint.corners_screen_mm
+      ~CameraFootprint.corners_picture_px
+      ~CameraFootprint.center_screen_mm
+      ~CameraFootprint.center_picture_px
+      ~CameraFootprint.camera_to_screen_ratio
+      ~CameraFootprint.sensor_pixel_um
+      ~CameraFootprint.sensor_shape
+      ~CameraFootprint.homography
+      ~CameraFootprint.sensor_to_screen
+   
+   

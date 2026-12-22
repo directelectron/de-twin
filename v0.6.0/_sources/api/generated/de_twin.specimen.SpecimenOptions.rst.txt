@@ -1,0 +1,87 @@
+﻿de\_twin.specimen.SpecimenOptions
+=================================
+
+.. currentmodule:: de_twin.specimen
+
+.. autoclass:: SpecimenOptions
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~SpecimenOptions.__init__
+      ~SpecimenOptions.describe
+      ~SpecimenOptions.field_names
+      ~SpecimenOptions.from_dict
+      ~SpecimenOptions.get
+      ~SpecimenOptions.replace
+      ~SpecimenOptions.set
+      ~SpecimenOptions.to_dict
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~SpecimenOptions.cluster_density_per_um2
+      ~SpecimenOptions.cluster_radius_um
+      ~SpecimenOptions.clustered_fraction
+      ~SpecimenOptions.crack_density_per_um
+      ~SpecimenOptions.crystal_growth_s
+      ~SpecimenOptions.crystallization_onset_c
+      ~SpecimenOptions.curtain_depth
+      ~SpecimenOptions.deposited_film_thickness_nm
+      ~SpecimenOptions.dose_fading_per_step
+      ~SpecimenOptions.dose_rate_counts_per_s
+      ~SpecimenOptions.drift_per_step_x_nm
+      ~SpecimenOptions.drift_per_step_y_nm
+      ~SpecimenOptions.fib_post_count
+      ~SpecimenOptions.fib_post_sample
+      ~SpecimenOptions.film_thickness_nm
+      ~SpecimenOptions.grain_size_nm
+      ~SpecimenOptions.grating_base_nm
+      ~SpecimenOptions.grating_depth_nm
+      ~SpecimenOptions.grating_lines_per_mm
+      ~SpecimenOptions.grating_metal
+      ~SpecimenOptions.grating_metal_nm
+      ~SpecimenOptions.grating_shadow_azimuth_deg
+      ~SpecimenOptions.grating_shadow_elevation_deg
+      ~SpecimenOptions.growth_rate_nm_per_step
+      ~SpecimenOptions.ice_thickness_nm
+      ~SpecimenOptions.in_situ_crystallization
+      ~SpecimenOptions.junction_descan_x_px
+      ~SpecimenOptions.junction_descan_y_px
+      ~SpecimenOptions.junction_width_frac
+      ~SpecimenOptions.lamella_thickness_nm
+      ~SpecimenOptions.legacy_force_descan
+      ~SpecimenOptions.lod_threshold_px
+      ~SpecimenOptions.melting_temperature_c
+      ~SpecimenOptions.negative_stain_fraction
+      ~SpecimenOptions.nucleation_end_s
+      ~SpecimenOptions.nucleation_sites_per_window
+      ~SpecimenOptions.nucleation_start_s
+      ~SpecimenOptions.particle_density_per_um2
+      ~SpecimenOptions.particle_median_diameter_nm
+      ~SpecimenOptions.particle_size_sigma_log
+      ~SpecimenOptions.pinhole_fraction
+      ~SpecimenOptions.protein_crystal_patch_fraction
+      ~SpecimenOptions.protein_density_per_um2
+      ~SpecimenOptions.protein_diameter_nm
+      ~SpecimenOptions.specimen_temperature_c
+      ~SpecimenOptions.standard
+      ~SpecimenOptions.start_defocus_um
+      ~SpecimenOptions.start_dose_e_per_px_s
+      ~SpecimenOptions.strain_magnitude
+      ~SpecimenOptions.thin_film_gradient_per_mm
+      ~SpecimenOptions.thin_film_material
+      ~SpecimenOptions.time_step_s
+      ~SpecimenOptions.extra
+   
+   

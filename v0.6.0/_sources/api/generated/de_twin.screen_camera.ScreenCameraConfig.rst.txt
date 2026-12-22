@@ -1,0 +1,46 @@
+﻿de\_twin.screen\_camera.ScreenCameraConfig
+==========================================
+
+.. currentmodule:: de_twin.screen_camera
+
+.. autoclass:: ScreenCameraConfig
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ScreenCameraConfig.__init__
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ScreenCameraConfig.ambient
+      ~ScreenCameraConfig.blur_px
+      ~ScreenCameraConfig.camera_offset_mm
+      ~ScreenCameraConfig.camera_rotation_deg
+      ~ScreenCameraConfig.device_name
+      ~ScreenCameraConfig.gamma
+      ~ScreenCameraConfig.height
+      ~ScreenCameraConfig.max_fps
+      ~ScreenCameraConfig.phosphor_floor
+      ~ScreenCameraConfig.raster_side
+      ~ScreenCameraConfig.read_noise
+      ~ScreenCameraConfig.reference_current_density_pa_per_cm2
+      ~ScreenCameraConfig.screen_corners_px
+      ~ScreenCameraConfig.screen_diameter_mm
+      ~ScreenCameraConfig.seed
+      ~ScreenCameraConfig.shot_noise
+      ~ScreenCameraConfig.tint
+      ~ScreenCameraConfig.vignetting
+      ~ScreenCameraConfig.width
+   
+   
