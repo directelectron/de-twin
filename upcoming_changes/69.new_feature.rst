@@ -1,0 +1,1 @@
+A simulated viewing-screen camera (``de_twin.screen_camera``): the TEM-Channel face answers ``SCREEN_VideoDevices`` / ``SCREEN_Frame`` / ``SCREEN_FrameJpeg`` as DE-TEM-Channel does, ``ColumnAdapter.screen_frame()`` returns the picture as a NumPy array, and ``ScreenCamera.camera_footprint()`` gives where the DE camera lies beneath the screen. Adds ``pillow`` as a dependency.
