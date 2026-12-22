@@ -699,6 +699,9 @@
         <span class="c1">#: Counts the writes to the column: a reader that saw the same revision, with the</span>
         <span class="c1">#: stage at rest, knows the state has not changed without taking a snapshot.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">revision</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1">#: The camera watching the viewing screen (`de_twin.screen_camera.ScreenCamera`): the</span>
+        <span class="c1">#: twin rendering from this column attaches its own, else one is made on first use.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">screen_camera</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="n">state</span> <span class="ow">or</span> <span class="n">MicroscopeState</span><span class="p">())</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">instrument_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

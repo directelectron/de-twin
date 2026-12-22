@@ -52,6 +52,18 @@ Column and corrector
    column.SoapError
    optics.aberrations.Aberrations
 
+Viewing screen
+==============
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   screen_camera.ScreenCamera
+   screen_camera.ScreenCameraConfig
+   screen_camera.ScreenFrame
+   screen_camera.CameraFootprint
+
 Specimen and crystals
 =====================
 
@@ -123,6 +135,7 @@ Faces (serving the twin)
    :nosignatures:
 
    faces.temchannel_soap.TemChannelServer
+   faces.screen_capture.ScreenCapture
    faces.deapi_server.TwinDeapiServer
    faces.shm_face.ShmFace
    faces.control.ControlServer

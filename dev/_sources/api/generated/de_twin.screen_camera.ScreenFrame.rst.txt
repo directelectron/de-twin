@@ -1,0 +1,36 @@
+﻿de\_twin.screen\_camera.ScreenFrame
+===================================
+
+.. currentmodule:: de_twin.screen_camera
+
+.. autoclass:: ScreenFrame
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ScreenFrame.__init__
+      ~ScreenFrame.age_ms
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ScreenFrame.height
+      ~ScreenFrame.width
+      ~ScreenFrame.image
+      ~ScreenFrame.frames
+      ~ScreenFrame.time_s
+      ~ScreenFrame.captured_wall_s
+      ~ScreenFrame.screen_down
+      ~ScreenFrame.device
+   
+   

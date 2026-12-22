@@ -1,0 +1,32 @@
+﻿de\_twin.screen\_camera.ScreenCamera
+====================================
+
+.. currentmodule:: de_twin.screen_camera
+
+.. autoclass:: ScreenCamera
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~ScreenCamera.__init__
+      ~ScreenCamera.camera_footprint
+      ~ScreenCamera.frame
+      ~ScreenCamera.picture_to_screen
+      ~ScreenCamera.screen_to_picture
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~ScreenCamera.renders
+   
+   

@@ -637,6 +637,10 @@
         <span class="c1">#: material id -&gt; user EBSD master patterns (``set_master_pattern``)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_user_masters</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">ebsd_user_masters</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_user_masters</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.screen_camera</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScreenCamera</span>
+
+        <span class="c1"># The viewing screen shows this twin's specimen, whoever built the column.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="o">.</span><span class="n">screen_camera</span> <span class="o">=</span> <span class="n">ScreenCamera</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">,</span> <span class="n">twin</span><span class="o">=</span><span class="bp">self</span><span class="p">)</span>
         <span class="c1"># Only a column the twin built is its to move: a supplied one may be a mirror of</span>
         <span class="c1"># real hardware, whose stage and beam are the operator's.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_own_column</span> <span class="o">=</span> <span class="n">column</span> <span class="ow">is</span> <span class="kc">None</span>

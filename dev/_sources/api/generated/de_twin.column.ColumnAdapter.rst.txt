@@ -19,6 +19,7 @@
       ~ColumnAdapter.move_stage
       ~ColumnAdapter.on_move
       ~ColumnAdapter.on_set
+      ~ColumnAdapter.screen_frame
       ~ColumnAdapter.screen_positions
       ~ColumnAdapter.set
       ~ColumnAdapter.stage_xy
@@ -35,6 +36,7 @@
 
    .. autosummary::
    
+      ~ColumnAdapter.screen_camera
       ~ColumnAdapter.vendor
    
    

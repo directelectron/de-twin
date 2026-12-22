@@ -42,6 +42,7 @@
       ~SoapTemChannelClient.get_property
       ~SoapTemChannelClient.get_stage_position
       ~SoapTemChannelClient.operation_status
+      ~SoapTemChannelClient.screen_frame_jpeg
       ~SoapTemChannelClient.set
       ~SoapTemChannelClient.set_corrector_beam_tilt
       ~SoapTemChannelClient.set_stage_position

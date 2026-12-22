@@ -36,5 +36,6 @@
       ~TemChannelServer.MAX_CORRECTOR_WAIT_MS
       ~TemChannelServer.port
       ~TemChannelServer.url
+      ~TemChannelServer.screen_capture
    
    

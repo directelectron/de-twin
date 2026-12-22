@@ -743,6 +743,28 @@
 
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">screen_camera</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The camera watching the viewing screen (`de_twin.screen_camera.ScreenCamera`); its</span>
+<span class="sd">        ``camera_footprint()`` is where the DE camera lies beneath the screen."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">..screen_camera</span><span class="w"> </span><span class="kn">import</span> <span class="n">screen_camera_for</span>
+
+        <span class="k">return</span> <span class="n">screen_camera_for</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">)</span>
+
+<div class="viewcode-block" id="ColumnAdapter.screen_frame">
+<a class="viewcode-back" href="../../../api/generated/de_twin.column.ColumnAdapter.html#de_twin.column.ColumnAdapter.screen_frame">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">screen_frame</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The viewing-screen camera's latest picture, without DE-TEM-Channel's JPEG round trip.</span>
+
+<span class="sd">        Returns a `de_twin.screen_camera.ScreenFrame`: ``image`` (uint8 RGB, shape</span>
+<span class="sd">        ``(height, width, 3)``), ``width``, ``height``, ``frames`` (pictures made so far),</span>
+<span class="sd">        ``time_s`` (the twin's clock, s), ``captured_wall_s`` (``time.monotonic()``),</span>
+<span class="sd">        ``age_ms()``, ``screen_down`` and ``device``. Dark with the screen raised. Calls</span>
+<span class="sd">        closer together than the camera's frame interval (10 per second) get the same one.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">screen_camera</span><span class="o">.</span><span class="n">frame</span><span class="p">()</span></div>
+
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">vendor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="o">.</span><span class="n">instrument_type</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
 

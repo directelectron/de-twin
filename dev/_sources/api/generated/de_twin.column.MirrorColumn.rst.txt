@@ -77,5 +77,6 @@
       ~MirrorColumn.instrument_type
       ~MirrorColumn.real
       ~MirrorColumn.revision
+      ~MirrorColumn.screen_camera
    
    

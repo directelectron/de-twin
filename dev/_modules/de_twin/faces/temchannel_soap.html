@@ -535,6 +535,10 @@
 <span class="sd">  deg), pairs are ``x;y``, ``ILLUM_ConvergenceAngle`` is ``%.3f``, unknown keys</span>
 <span class="sd">  (and ``STAGE_Position``, which the channel never implemented) answer empty,</span>
 <span class="sd">  ``PROJ_ImageShift``/``PROJ_ImageBeamShift``/``STAGE_Status`` answer ``0``;</span>
+<span class="sd">* ``SCREEN_VideoDevices``, ``SCREEN_Frame`` and ``SCREEN_FrameJpeg`` serve the camera watching</span>
+<span class="sd">  the viewing screen (:mod:`de_twin.screen_camera`) as the channel serves its capture device</span>
+<span class="sd">  (:mod:`de_twin.faces.screen_capture`): asking keeps capture running for 30 s, and the first</span>
+<span class="sd">  answer is usually ``pending``;</span>
 <span class="sd">* an SEM (``Column.enter_sem``) answers as DE-TEM-Channel's SEM backends do: the</span>
 <span class="sd">  defocus slot (``getDeFocusValue``, ``setDefocus``, ``PROJ_Defocus``, ``getProperty</span>
 <span class="sd">  Defocus``) carries the working distance in meters, and ``getProperty WorkingDistance``</span>
@@ -575,6 +579,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">..column.column</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..column.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnRefused</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..column.soap</span><span class="w"> </span><span class="kn">import</span> <span class="n">PROP_OP</span><span class="p">,</span> <span class="n">SoapError</span><span class="p">,</span> <span class="n">envelope</span><span class="p">,</span> <span class="n">fault_envelope</span><span class="p">,</span> <span class="n">parse_body</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..screen_camera</span><span class="w"> </span><span class="kn">import</span> <span class="n">screen_camera_for</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.screen_capture</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScreenCapture</span>
 
 <span class="n">log</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -636,6 +642,7 @@
         <span class="n">enforce_service_ranges</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">log_requests</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">corrector_side</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">screen_capture_folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">column</span> <span class="o">=</span> <span class="n">column</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">corrector_side</span> <span class="o">=</span> <span class="n">corrector_side</span>
@@ -650,6 +657,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_global_op</span> <span class="o">=</span> <span class="n">OP_IDLE</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_stage_mask</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">requests</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1">#: The viewing-screen camera, served as the channel serves its capture device.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">screen_capture</span> <span class="o">=</span> <span class="n">ScreenCapture</span><span class="p">(</span>
+            <span class="k">lambda</span><span class="p">:</span> <span class="n">screen_camera_for</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">column</span><span class="p">),</span> <span class="n">folder</span><span class="o">=</span><span class="n">screen_capture_folder</span>
+        <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_handlers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]]]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_handlers</span><span class="p">()</span></div>
 
 
@@ -743,7 +754,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_httpd</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="o">=</span> <span class="kc">None</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">screen_capture</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TemChannelServer</span><span class="p">:</span>
@@ -1326,6 +1338,12 @@
             <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="p">(</span><span class="s2">"AlphaSelector"</span><span class="p">)))</span>
         <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"ILLUM_CondenserApertureIndex"</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="p">(</span><span class="s2">"CondenserApertureIndex"</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"SCREEN_VideoDevices"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">screen_capture</span><span class="o">.</span><span class="n">devices</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"SCREEN_Frame"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">screen_capture</span><span class="o">.</span><span class="n">request_frame</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"SCREEN_FrameJpeg"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">screen_capture</span><span class="o">.</span><span class="n">frame_jpeg</span><span class="p">()</span>
         <span class="k">return</span> <span class="s2">""</span>  <span class="c1"># unknown keys (and STAGE_Position) answer empty, as the channel does</span></div>
 
 

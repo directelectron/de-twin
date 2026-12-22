@@ -73,5 +73,6 @@
       ~Column.function_mode
       ~Column.instrument_type
       ~Column.revision
+      ~Column.screen_camera
    
    
