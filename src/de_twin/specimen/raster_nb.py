@@ -13,7 +13,7 @@ from functools import partial
 
 import numpy as np
 
-from ..hashing import splitmix64_kernel
+from ..hashing import GOLDEN_GAMMA, splitmix64_kernel
 from ..parallel import numba_jit
 
 try:
@@ -31,6 +31,10 @@ prange = nb.prange if AVAILABLE else range
 
 if AVAILABLE:
     from .noise import cell1, fbm1
+
+#: `hashing.mix_cell`'s second multiplier and `cryo.HOLE_INDEX_OFFSET` (hole hashes).
+CELL_MIX_J = 0xC2B2AE3D27D4EB4F
+HOLE_INDEX_OFFSET = 1 << 20
 
 # Shape / Profile codes (raster.Shape, raster.Profile)
 ELLIPSE, ROUGH_ELLIPSE, FACETED, RECT, RING = 0, 1, 2, 3, 4
@@ -371,6 +375,31 @@ def protein_block(
 
 
 # ------------------------------------------------------------------ support films
+@njit()
+def hole_factor1(kx, ky, ice_seed, scatter):
+    """`cryo.HoleyIce.hole_factor` of perforation (kx, ky)."""
+    a = np.uint64(np.int64(kx) + HOLE_INDEX_OFFSET) * np.uint64(GOLDEN_GAMMA)
+    b = np.uint64(np.int64(ky) + HOLE_INDEX_OFFSET) * np.uint64(CELL_MIX_J)
+    u = np.float64(splitmix64_kernel(ice_seed ^ (a ^ b)) >> np.uint64(11)) * (1.0 / 9007199254740992.0)
+    return math.exp(scatter * (u - 0.5))
+
+
+@njit()
+def hole_ice1(X, Y, ai, factor, rho2, acx, acy, ahx, ahy, ice_nm, ice_sx, ice_sy, rim, men):
+    """`cryo.HoleyIce._thickness` for one point of square ``ai`` in a perforation whose
+    `hole_factor1` is ``factor``."""
+    hx = ahx[ai] if ahx[ai] > 0 else 1.0
+    hy = ahy[ai] if ahy[ai] > 0 else 1.0
+    dx = X - acx[ai]
+    dy = Y - acy[ai]
+    d = min(max(math.hypot(dx / hx, dy / hy), 0.0), 1.0)
+    t = ice_nm[ai] * (1.0 + ice_sx[ai] * dx + ice_sy[ai] * dy)
+    t = t * (1.0 + rim * d * d)
+    t = t * factor
+    t = t * (1.0 + men * rho2)
+    return max(t, 0.0)
+
+
 @njit(parallel=True)
 def film_block(
     thick,
@@ -404,11 +433,24 @@ def film_block(
     gty,
     narr,
     film_mat,
+    hole_ice,
+    ice_nm,
+    ice_sx,
+    ice_sy,
+    ice_seed,
+    ice_rim,
+    ice_scatter,
+    ice_meniscus,
+    ice_mat,
 ):
     """`Holder._film_block` over rows r0:r1: the support film's thickness added where the
     placement area carries film (holey perforations, the ice meniscus and the film's
-    granularity noise), vacuum claimed by the film material."""
+    granularity noise), vacuum claimed by the film material. With ``hole_ice`` the
+    perforations hold vitreous ice (`cryo.HoleyIce`) instead of vacuum."""
     for r in prange(r0, r1):
+        last_kx = np.inf  # the hole factor is hashed once per perforation along the row
+        last_ky = np.inf
+        factor = 1.0
         for c in range(nx):
             f = r * nx + c
             if same >= 0:
@@ -426,9 +468,39 @@ def film_block(
             if holey:
                 lx = LC[0] + LC[1] * float(c) + LC[2] * float(r)
                 ly = LC[3] + LC[4] * float(c) + LC[5] * float(r)
-                hu = lx - math.floor(lx / p + 0.5) * p
-                hv = ly - math.floor(ly / p + 0.5) * p
-                if not (hu * hu + hv * hv >= hole_r2):
+                kx = math.floor(lx / p + 0.5)
+                ky = math.floor(ly / p + 0.5)
+                hu = lx - kx * p
+                hv = ly - ky * p
+                d2h = hu * hu + hv * hv
+                if not (d2h >= hole_r2):
+                    if hole_ice and ice_nm[ai] > 0:
+                        X = W[0] + W[2] * float(c) + W[4] * float(r)
+                        Y = W[1] + W[3] * float(c) + W[5] * float(r)
+                        if kx != last_kx or ky != last_ky:
+                            factor = hole_factor1(kx, ky, ice_seed, ice_scatter)
+                            last_kx = kx
+                            last_ky = ky
+                        ti = hole_ice1(
+                            X,
+                            Y,
+                            ai,
+                            factor,
+                            d2h / hole_r2,
+                            acx,
+                            acy,
+                            ahx,
+                            ahy,
+                            ice_nm,
+                            ice_sx,
+                            ice_sy,
+                            ice_rim,
+                            ice_meniscus,
+                        )
+                        if ti > 0.0:
+                            add_thickness1(thick, f, ti)
+                            if material[f] == 0:
+                                material[f] = ice_mat
                     continue
             if ice:
                 X = W[0] + W[2] * float(c) + W[4] * float(r)

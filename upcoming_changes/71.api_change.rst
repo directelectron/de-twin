@@ -1,0 +1,1 @@
+Vitreous ice's amorphous phase texture is now faint at long wavelengths (``Material.texture_low_cut_inv_nm``, 1.5 / nm for ice): white texture buried proteins in ice. Images of ice look smoother at low spatial frequency. Other materials are unchanged.

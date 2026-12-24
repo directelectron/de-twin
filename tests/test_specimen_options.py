@@ -3,14 +3,15 @@ import pytest
 from de_twin.specimen import LEGACY_ALIASES, PATTERNS, PRESETS, SpecimenConfig, SpecimenOptions, from_name
 
 
-def test_thirteen_presets_and_six_patterns():
-    assert len(PRESETS) == 13
+def test_fourteen_presets_and_six_patterns():
+    assert len(PRESETS) == 14
     assert {
         "Sparse Au on holey C",
         "Dense Au on holey C",
         "Au clusters on lacey C",
         "Custom",
         "Apoferritin in ice",
+        "Apoferritin on holey carbon",
         "Negative stain on carbon",
         "Au thin film 20 nm",
         "Al thin film 100 nm",

@@ -10,7 +10,7 @@ twin control panel)::
     seed: 7
     holder: mesh_grid            # mesh_grid | waffle_grid | fib_liftout | insitu_heating_chip
     preparation: nanoparticles   # any registered preparation (`de-twin list`)
-    film: lacey                  # holey | lacey | continuous | none | vitreous_ice | auto
+    film: lacey                  # holey | holey_ice | lacey | continuous | none | vitreous_ice | auto
     base: Dense Au on holey C    # optional: start from a preset, then override
     options:                     # any of `de-twin specimen options`
       particle_density_per_um2: 40

@@ -263,6 +263,31 @@ def texture_noise(optics, config, seed: int, _scratch: bool = False) -> np.ndarr
     return noise
 
 
+def structured_texture(noise: np.ndarray, material_id: np.ndarray, p_nm: float) -> np.ndarray:
+    """The texture noise with, on the pixels of each material whose
+    ``Material.texture_low_cut_inv_nm`` is set (vitreous ice), its long wavelengths suppressed:
+    white atomic noise would otherwise swamp weak objects in the ice, such as proteins."""
+    cuts = material_array("texture_low_cut_inv_nm")
+    counts = np.bincount(material_id.ravel(), minlength=cuts.size)[: cuts.size]
+    out = noise
+    for m in np.flatnonzero((cuts > 0) & (counts > 0)):
+        if out is noise:
+            out = noise.copy()
+        np.copyto(out, _suppress_long_wavelengths(noise, p_nm, float(cuts[m])), where=material_id == m)
+    return out
+
+
+def _suppress_long_wavelengths(noise: np.ndarray, p_nm: float, kc: float) -> np.ndarray:
+    """``noise`` with its power spectrum times ``k^2 / (k^2 + kc^2)``."""
+    ny, nx = noise.shape
+    ky = sfft.fftfreq(ny, p_nm).astype(np.float32)[:, None]
+    kx = sfft.rfftfreq(nx, p_nm).astype(np.float32)[None, :]
+    k2 = kx * kx + ky * ky
+    spec = sfft.rfft2(noise, workers=-1)
+    spec *= np.sqrt(k2 / (k2 + np.float32(kc * kc)))
+    return sfft.irfft2(spec, s=(ny, nx), workers=-1).astype(np.float32, copy=False)
+
+
 def diffuse_phase(field_map, optics, config, seed: int, weights: dict, k_max: float) -> np.ndarray | None:
     """Coherent diffuse (elastic) scattering as a world-locked random phase field.
 
@@ -377,6 +402,8 @@ def transmission_function(
         or field_map.under_thickness_nm is not None
     )
     noise = texture_noise(optics, config, seed, _scratch and not return_contrast) if use_tex else None
+    if noise is not None:
+        noise = structured_texture(noise, field_map.material_id, p_nm)
     tex_k = np.float32(sigma * config.phase_texture_scale / p_nm)
     w = config.amplitude_contrast
     kappa = np.float32(w / math.sqrt(max(1e-9, 1.0 - w * w))) if w > 0 else np.float32(0.0)

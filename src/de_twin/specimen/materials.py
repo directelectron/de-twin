@@ -66,6 +66,11 @@ class Material:
     # Amorphous halo rings (g in 1/nm, weight). For crystalline materials these
     # describe the glassy/amorphous state used by in-situ crystallisation.
     halos: tuple[tuple[float, float], ...] = field(default=())
+    # Spatial frequency (1/nm) below which the amorphous phase texture fades, its power times
+    # k^2 / (k^2 + k_c^2): in a liquid-structured solid (vitreous ice) the molecules are not
+    # independent, so long-wavelength density fluctuations are suppressed (the structure
+    # factor S(k) is ~0.1 at k = 0.5 / nm). 0 keeps the texture white.
+    texture_low_cut_inv_nm: float = 0.0
 
     @property
     def crystalline(self) -> bool:
@@ -108,7 +113,17 @@ MATERIALS: list[Material] = [
         100.0,
         halos=((3.00, 0.60), (5.20, 0.25)),
     ),
-    Material(M.VITREOUS_ICE, "Vitreous ice", 0.92, 300.0, 7.2, 4.5, 33.0, halos=((2.75, 0.65), (4.50, 0.20))),
+    Material(
+        M.VITREOUS_ICE,
+        "Vitreous ice",
+        0.92,
+        300.0,
+        7.2,
+        4.5,
+        33.0,
+        halos=((2.75, 0.65), (4.50, 0.20)),
+        texture_low_cut_inv_nm=1.5,
+    ),
     Material(
         M.SILICON_NITRIDE,
         "Silicon nitride",
