@@ -15,7 +15,17 @@ from de_twin.twin import DigitalTwin
 #: Presets whose contrast is subtle by nature at the start magnification (a 100 nm
 #: silicon lamella's junction or strain field, a phase object in ice): they must still show
 #: repeatable structure, just less of it.
-SUBTLE = {"Apoferritin in ice", "PN junction lamella", "Strained inclusion lamella", "Al thin film 100 nm"}
+SUBTLE = {"PN junction lamella", "Strained inclusion lamella", "Al thin film 100 nm"}
+#: Proteins in vitreous ice: weak phase objects of a few percent contrast in ice whose own
+#: texture is faint at long wavelengths (`Material.texture_low_cut_inv_nm`), at a start dose
+#: of ~1.5 e-/A^2 per exposure. The particles alone are the repeatable structure.
+IN_ICE = {"Apoferritin in ice", "Apoferritin on holey carbon"}
+
+
+def _structure_floor(name: str) -> float:
+    if name in IN_ICE:
+        return 0.08
+    return 0.15 if name in SUBTLE else 0.45
 
 
 def _repeat_corr(twin, seconds=0.5):
@@ -32,7 +42,7 @@ def test_every_preset_starts_over_specimen_with_structure(name):
     flux = twin.flux(twin.request())
     assert flux.mean() > 1.0, "the beam reaches the camera through the specimen"
     # Two independent exposures agree where there is structure; noise does not.
-    assert _repeat_corr(twin) > (0.15 if name in SUBTLE else 0.45)
+    assert _repeat_corr(twin) > _structure_floor(name)
 
 
 @pytest.mark.parametrize("camera", ["DESim", "DE16", "Celeritas"])
@@ -76,8 +86,9 @@ def test_every_pattern_starts_over_specimen_too(name):
     unstained proteins underfocus."""
     twin = DigitalTwin(name, camera="DESim", clock=ManualClock(), seed=3)
     assert twin.flux(twin.request()).mean() > 1.0
-    subtle = any(k in name for k in ("Proteins", "FIB", "Waffle", "PNJunction", "Strain"))
-    assert _repeat_corr(twin) > (0.15 if subtle else 0.45)
+    subtle = any(k in name for k in ("FIB", "Waffle", "PNJunction", "Strain"))
+    floor = 0.08 if "Proteins" in name else (0.15 if subtle else 0.45)  # proteins in ice: IN_ICE
+    assert _repeat_corr(twin) > floor
 
 
 def test_a_lamella_of_an_amorphous_material_renders_in_both_projections():
