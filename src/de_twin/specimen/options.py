@@ -42,7 +42,7 @@ PREPARATIONS = (
     "cross_grating",
     "calibration_standard",
 )
-FILMS = ("holey", "lacey", "continuous", "none", "vitreous_ice", "auto")
+FILMS = ("holey", "holey_ice", "lacey", "continuous", "none", "vitreous_ice", "auto")
 FIB_POST_SAMPLES = (
     "auto",
     "precipitate_matrix",
@@ -92,7 +92,12 @@ class SpecimenOptions:
     # -- proteins -----------------------------------------------------------------------------
     protein_diameter_nm: float = _opt(12.0, 2.0, 100.0, "Median protein blob diameter.")
     protein_density_per_um2: float = _opt(2000.0, 0.0, 50000.0, "Protein blobs per um^2.")
-    ice_thickness_nm: float = _opt(60.0, 0.0, 1000.0, "Vitreous-ice layer thickness.")
+    ice_thickness_nm: float = _opt(
+        60.0,
+        0.0,
+        1000.0,
+        "Vitreous-ice layer thickness (holey_ice: the median of the grid squares' mean thickness).",
+    )
     negative_stain_fraction: float = _opt(0.0, 0.0, 1.0, "Fraction of blobs with a Pt stain halo.")
     dose_fading_per_step: float = _opt(
         0.0, 0.0, 1.0, "Protein contrast lost per time step (fade = exp(-k * time_index))."
@@ -382,7 +387,7 @@ class SpecimenConfig:
     seed: int = 42
     holder: str = "mesh_grid"  # mesh_grid | waffle_grid | fib_liftout | insitu_heating_chip
     preparation: str = "nanoparticles"  # nanoparticles | proteins | thin_film | bulk | time_evolving
-    film: str = "auto"  # holey | lacey | continuous | none | vitreous_ice | auto
+    film: str = "auto"  # holey | holey_ice | lacey | continuous | none | vitreous_ice | auto
     options: dict = field(default_factory=dict)  # SpecimenOptions overrides (snake_case)
     name: str = ""  # preset / pattern name it came from (informational)
     plugins: list = field(default_factory=list)  # plugin modules / .py files it needs (registry)
@@ -539,6 +544,21 @@ _PRESET_TABLE: dict[str, tuple[str, str, str, dict]] = {
             "ice_thickness_nm": 60.0,
             "protein_diameter_nm": 12.0,
             "protein_density_per_um2": 2000.0,
+            "negative_stain_fraction": 0.0,
+            "dose_fading_per_step": 0.0,
+            "dose_rate_counts_per_s": 6000.0,
+            "start_defocus_um": -1.5,
+        },
+    ),
+    "Apoferritin on holey carbon": (
+        "mesh_grid",
+        "proteins",
+        "holey_ice",
+        {
+            "film_thickness_nm": 0.0,
+            "ice_thickness_nm": 45.0,
+            "protein_diameter_nm": 12.0,
+            "protein_density_per_um2": 600.0,
             "negative_stain_fraction": 0.0,
             "dose_fading_per_step": 0.0,
             "dose_rate_counts_per_s": 6000.0,

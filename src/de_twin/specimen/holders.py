@@ -4,7 +4,8 @@ Four holders, generated from the master seed:
 
 * ``mesh_grid`` - 3.05 mm, 200-mesh Cu grid: seeded pitch/bar jitter (+/-3 %), rotation
   (+/-0.15 rad), lattice offset, 120 um rim, rounded hole corners, 2-6 torn squares with a bent
-  bar fragment, and a support film (holey R2/2, lacey log-normal holes, continuous, vitreous ice
+  bar fragment, and a support film (holey R2/2, holey R2/2 with vitreous ice in the holes
+  (`cryo.HoleyIce`), lacey log-normal holes, continuous, vitreous ice
   with edge thickening) with 8 % broken squares and 3 nm / 2 nm value-noise granularity;
 * ``waffle_grid`` - the same generator with the waffle parameter block (62.5 um pitch, 32 um bars,
   25 um thick, sharp windows, 0-2 torn squares);
@@ -28,6 +29,7 @@ import numpy as np
 
 from ..hashing import SeedKind, hash_seed, rng_for, uniform_from_hash
 from . import raster_nb as _rnb
+from .cryo import HoleyIce, no_ice_kernel_args
 from .geometry import (
     AABB,
     NM_PER_UM,
@@ -53,6 +55,7 @@ LACEY_SIGMA_LOG = 0.45
 LACEY_MIN_UM, LACEY_MAX_UM = 0.5, 5.0
 LAMELLA_THICKNESS_JITTER = 0.20
 ICE_EDGE_GRADIENT = 1.5
+HOLEY_FILMS = ("holey", "holey_ice")
 CHIP_FILM_GRANULARITY_NM = 1.0
 
 BULK_SAMPLE_KINDS = ("PrecipitateMatrix", "PNJunction", "StrainedInclusion", "Polycrystal", "Multilayer")
@@ -399,9 +402,14 @@ def _insitu_svg_to_world(p):
 
 
 def default_film_thickness_nm(film: str) -> float:
-    return {"continuous": 12.0, "holey": 20.0, "lacey": 15.0, "vitreous_ice": 60.0, "auto": 20.0}.get(
-        film, 0.0
-    )
+    return {
+        "continuous": 12.0,
+        "holey": 20.0,
+        "holey_ice": 20.0,
+        "lacey": 15.0,
+        "vitreous_ice": 60.0,
+        "auto": 20.0,
+    }.get(film, 0.0)
 
 
 @dataclass
@@ -501,6 +509,7 @@ class Holder:
         self.lamellae: list[Lamella] = []
         self.primitives = PrimitiveSet(0)
         self._lacey = None  # (cx, cy, r, area) arrays
+        self.ice = None  # cryo.HoleyIce: the ice in a holey_ice film's perforations
         if kind in ("mesh_grid", "waffle_grid"):
             if kind == "waffle_grid":
                 self.mesh = waffle_defaults()
@@ -678,6 +687,8 @@ class Holder:
                 ais.append(np.full(nkeep, area.index, np.int32))
             if cxs:
                 self._lacey = tuple(np.concatenate(v) for v in (cxs, cys, rs, ais))
+        if film == "holey_ice":
+            self.ice = HoleyIce(self, self.opts.ice_thickness_nm)
         self.bounds = AABB.from_center_radius(0.0, 0.0, m.disk_radius_um)
 
     # -- FIB liftout ----------------------------------------------------------------------------
@@ -1134,9 +1145,9 @@ class Holder:
             same = amin
         holey = False
         LC = np.zeros(6)
-        if f.type == "holey" and f.hole_pitch_um > 0:
+        if f.type in HOLEY_FILMS and f.hole_pitch_um > 0:
             state = self._holey_block_state(context, r0, r1)
-            if state == "perforated":
+            if state == "perforated" and self.ice is None:
                 return
             if state != "film":
                 holey = True
@@ -1210,6 +1221,7 @@ class Holder:
             gty,
             narr,
             np.uint8(f.material),
+            *(self.ice.kernel_args() if self.ice is not None else no_ice_kernel_args()),
         )
 
     def _holey_block_state(self, context, r0, r1) -> str:
@@ -1238,6 +1250,24 @@ class Holder:
         if np.any(np.all(d2 < r * r, axis=-1)):
             return "perforated"
         return "mixed"
+
+    def _hole_ice_block(self, context, rows, cols, r0, keep, ai, lx, ly) -> None:
+        """NumPy `film_block`'s hole-ice branch: ice added in the perforations of ``keep``."""
+        R, W = keep.shape
+        X, Y = context.world(rows, cols)
+        X, Y = np.broadcast_to(X, (R, W)), np.broadcast_to(Y, (R, W))
+        lx, ly = np.broadcast_to(lx, (R, W)), np.broadcast_to(ly, (R, W))
+        sel = keep & (self.ice.mean_nm[ai] > 0)
+        if not sel.any():
+            return
+        inside, t = self.ice.block_thickness_nm(X[sel], Y[sel], ai[sel], lx[sel], ly[sel])
+        m = inside & (t > 0)
+        if not m.any():
+            return
+        flat = np.flatnonzero(sel.ravel())[m] + r0 * context.nx
+        context.add_thickness(flat, t[m])
+        vac = context.material[flat] == 0
+        context.material[flat[vac]] = MaterialId.VITREOUS_ICE
 
     def _film_block(self, context, rows, cols, r0, r1, removed) -> None:
         """SampleFilmAt over one row block: film thickness ADDED, material only claims vacuum."""
@@ -1269,15 +1299,17 @@ class Holder:
                 return
             t = self.area_film_nm[ai].reshape(R, W)
             keep = ok.reshape(R, W)
-        if f.type == "holey" and f.hole_pitch_um > 0:
+        if f.type in HOLEY_FILMS and f.hole_pitch_um > 0:
             state = self._holey_block_state(context, r0, r1)
-            if state == "perforated":
+            if state == "perforated" and self.ice is None:
                 return
             if state != "film":
                 lx, ly = self._lattice(context, rows, cols)
                 p = f.hole_pitch_um
                 hu = lx - np.floor(lx / p + 0.5) * p
                 hv = ly - np.floor(ly / p + 0.5) * p
+                if self.ice is not None:
+                    self._hole_ice_block(context, rows, cols, r0, keep, ai.reshape(R, W), lx, ly)
                 keep = keep & ((hu * hu + hv * hv) >= (0.5 * f.hole_diameter_um) ** 2)
         if f.type == "vitreous_ice":
             X, Y = context.world(rows, cols)

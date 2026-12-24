@@ -10,6 +10,7 @@ specimen: :func:`register_preparation` (see :mod:`.registry` and :mod:`.custom`)
 """
 
 from .bulk import BULK_PRESETS, BulkPhase, BulkSurface, BulkSurfaceConfig, bulk_from_name
+from .cryo import IceHole, Particle, ice_mean_free_path_nm
 from .custom import ThicknessMapPreparation, ThicknessPreparation, load_map
 from .fieldmap import FieldMap, GrainTable, ViewWindow
 from .io import SpecimenFileError, load_specimen, save_specimen
@@ -55,7 +56,9 @@ __all__ = [
     "Feature",
     "FieldMap",
     "GrainTable",
+    "IceHole",
     "MaterialId",
+    "Particle",
     "Preparation",
     "Specimen",
     "SpecimenConfig",
@@ -71,6 +74,7 @@ __all__ = [
     "discover_plugins",
     "from_name",
     "get_preparation",
+    "ice_mean_free_path_nm",
     "is_specimen_file",
     "known_names",
     "load_map",

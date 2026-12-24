@@ -18,6 +18,8 @@ from .scene import Feature, Scene
 
 #: A view is rasterised in parallel strips no thinner than this (rows).
 MIN_STRIP_ROWS = 192
+#: Square-mean ice (nm) a twin on a cryo grid starts in: thin enough to image through.
+GOOD_ICE_NM = (20.0, 100.0)
 
 
 def _numba_threadsafe() -> bool:
@@ -155,6 +157,19 @@ class Specimen:
 
         ordered = sorted(areas, key=lambda a: math.hypot(a.center[0], a.center[1]))
         area = next((a for a in ordered if usable(a)), ordered[0])
+        ice = scene.holder.ice
+        if ice is not None:
+            # a cryo grid: a whole hole with good ice, as an operator would pick one
+            good = [
+                a for a in ordered if usable(a) and GOOD_ICE_NM[0] <= ice.mean_nm[a.index] <= GOOD_ICE_NM[1]
+            ]
+            for a in good[:8]:
+                cx, cy = a.center
+                r = a.half_span
+                holes = [h for h in ice.holes(cx - r, cy - r, cx + r, cy + r) if h.complete]
+                if holes:
+                    best = min(holes, key=lambda h: math.hypot(h.center_um[0] - cx, h.center_um[1] - cy))
+                    return (float(best.center_um[0]), float(best.center_um[1]))
         try:
             clusters = list(scene._clusters(area, resident_ok=False))
         except Exception:
@@ -392,6 +407,37 @@ class Specimen:
         t = self.time_index if self.time_dependent else 0
         o = self.options
         return (o.drift_per_step_x_nm * t / 1000.0, o.drift_per_step_y_nm * t / 1000.0)
+
+    # -- cryo ground truth (a holey_ice film; see specimen.cryo) ----------------------------------
+    def ice_thickness_nm(self, x_um, y_um) -> np.ndarray:
+        """True vitreous-ice thickness (nm) at world points (um, arrays broadcast): the ice in
+        the holes of a ``holey_ice`` film, 0 on carbon, bars and film-less squares, and 0
+        everywhere on any other film."""
+        ice = self.scene.holder.ice
+        if ice is None:
+            return np.zeros(np.broadcast(np.asarray(x_um), np.asarray(y_um)).shape)
+        return ice.thickness_nm(x_um, y_um)
+
+    def square_ice_thickness_nm(self) -> np.ndarray:
+        """Each grid square's mean ice thickness (nm), by placement-area index (0 where the
+        square has no film, so no ice: the vacuum reference). Empty without ``holey_ice``."""
+        ice = self.scene.holder.ice
+        return np.zeros(0) if ice is None else ice.square_thickness_nm()
+
+    def holes(self, xmin_um: float, ymin_um: float, xmax_um: float, ymax_um: float) -> list:
+        """The ``holey_ice`` film's holes centred in a world box, each a
+        :class:`~de_twin.specimen.cryo.IceHole` (centre, radius, square, true ice thickness
+        at its centre, whether a bar cuts it). Empty on any other film."""
+        ice = self.scene.holder.ice
+        return [] if ice is None else ice.holes(xmin_um, ymin_um, xmax_um, ymax_um)
+
+    def particles(self, xmin_um: float, ymin_um: float, xmax_um: float, ymax_um: float) -> list:
+        """The particles embedded in the ice whose centres lie in a world box, each a
+        :class:`~de_twin.specimen.cryo.Particle` (centre, 3x3 orientation, square,
+        diameter). Empty unless the specimen is proteins on a ``holey_ice`` film."""
+        hook = getattr(self.scene.preparation, "apoferritin", None)
+        model = hook(self.scene.holder) if hook is not None else None
+        return [] if model is None else model.particle_list(xmin_um, ymin_um, xmax_um, ymax_um)
 
     def features(self) -> list[Feature]:
         return self.scene.features()

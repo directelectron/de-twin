@@ -324,9 +324,29 @@ class ProteinsPreparation(Preparation):
         self.thickness, self.stain, self.patch, self.dose = thickness_nm, stain, patch, dose
         self.time_dependent = dose > 0
 
+    def apoferritin(self, holder):
+        """The particle model on a ``holey_ice`` film (None on any other film)."""
+        if holder.ice is None:
+            return None
+        model = getattr(holder, "_apoferritin", None)
+        if model is None or model.density != self.density or model.diameter_nm != self.median:
+            from .cryo import ApoferritinModel
+
+            model = ApoferritinModel(holder.ice, self.median, self.density)
+            holder._apoferritin = model
+        return model
+
     def populate(self, holder, area, seed) -> Batch:
         if abs(area.half[0]) <= 0 or abs(area.half[1]) <= 0:
             return Batch(area.index, PrimitiveSet(0))
+        model = self.apoferritin(holder)
+        if model is not None:
+            if not area.film_covered or area.film_broken or self.density <= 0:
+                return Batch(area.index, PrimitiveSet(0))
+            from .cryo import ApoferritinStructure
+
+            s = ApoferritinStructure(model, area.index)
+            return Batch(area.index, _rect_prim(area, 0.0, MaterialId.PROTEIN, seed, structure=s))
         s = ProteinFieldStructure(
             self.median,
             self.sigma,
@@ -341,6 +361,9 @@ class ProteinsPreparation(Preparation):
         return Batch(area.index, _rect_prim(area, 0.0, MaterialId.PROTEIN, seed, structure=s))
 
     def aggregate_params(self, holder, area, seed):
+        if holder.ice is not None:
+            # particles displace the ice they sit in: no mass-thickness of their own to average
+            return 0.0, MaterialId.PROTEIN, -1, 0.0
         mean = protein_mean_thickness_nm(self.density, self.median, self.sigma, self.thickness, 1.0)
         return mean, MaterialId.PROTEIN, -1, 0.0
 
@@ -669,7 +692,8 @@ def _nanoparticles(holder_kind: str, o: SpecimenOptions, time_evolving: bool) ->
 
 @register_preparation(
     "proteins",
-    doc="Protein particles in vitreous ice, or negatively stained on carbon.",
+    doc="Protein particles in vitreous ice (apoferritin in the holes of a holey_ice film), "
+    "or negatively stained on carbon.",
     default_film=_films({"mesh_grid": "vitreous_ice"}),
     builtin=True,
 )

@@ -16,6 +16,7 @@ SPECIMENS = [
     "Ted Pella 628-B - Gold-shadowed latex",
     "Ted Pella 619 - Diffraction standard, evaporated aluminum",
     "Apoferritin in ice",
+    "Apoferritin on holey carbon",
     "Negative stain on carbon",
     "Au thin film 20 nm",
     "Sparse Au on holey C",
