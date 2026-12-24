@@ -39,7 +39,7 @@ name: Small gold on lacey carbon
 seed: 7
 holder: mesh_grid            # mesh_grid | waffle_grid | fib_liftout | insitu_heating_chip
 preparation: nanoparticles   # `de-twin list` shows every registered preparation
-film: lacey                  # holey | lacey | continuous | none | vitreous_ice | auto
+film: lacey                  # holey | holey_ice | lacey | continuous | none | vitreous_ice | auto
 options:
   particle_density_per_um2: 40
   particle_median_diameter_nm: 12
@@ -71,6 +71,28 @@ specimen file and its images can be shared as a whole.
 | `options` | any specimen option (`de-twin specimen options`) |
 | `plugins` | modules or `.py` files that register preparations (see below) |
 | `materials` | extra crystalline materials: `- {cif: my_phase.cif, name: My phase}` |
+
+### A cryo-EM grid: `holey_ice`
+
+The `holey_ice` film is holey R2/2 carbon with vitreous ice in its holes, as a plunge-frozen
+grid comes out. Each grid square has its own mean ice thickness (log-normal about
+`ice_thickness_nm`, with a gradient across the grid, a few squares nearly dry and a few far
+too thick), and the ice varies smoothly within a square and from hole to hole. Squares
+whose film broke stay empty: they are the vacuum reference. With the `proteins`
+preparation, the ice holds apoferritin (a hollow octahedral shell, 12 nm across) at random
+positions and orientations, drawn once a particle spans a few pixels. The preset
+`Apoferritin on holey carbon` is this grid.
+
+The ground truth comes from the specimen:
+
+```python
+s = Specimen(from_name("Apoferritin on holey carbon", seed=3))
+s.square_ice_thickness_nm()  # each square's mean ice, by area index (0: no film)
+s.holes(xmin, ymin, xmax, ymax)  # IceHole: centre, radius, square, ice at its centre
+s.ice_thickness_nm(x_um, y_um)  # the ice anywhere (0 on carbon and bars)
+s.particles(xmin, ymin, xmax, ymax)  # Particle: centre, 3x3 orientation, square
+ice_mean_free_path_nm(300.0)  # t = that * ln(I_vacuum / I_hole)
+```
 
 ### A sample from an image: `thickness_map`
 

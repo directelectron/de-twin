@@ -94,7 +94,7 @@ class SpecimenConfig:
     seed: int = 42
     holder: str = "mesh_grid"         # mesh_grid | waffle_grid | fib_liftout | insitu_heating_chip
     preparation: str = "nanoparticles"  # nanoparticles | proteins | thin_film | bulk | time_evolving
-    film: str = "auto"                # holey | lacey | continuous | none | vitreous_ice | auto
+    film: str = "auto"                # holey | holey_ice | lacey | continuous | none | vitreous_ice | auto
     options: dict = {}                # every VirtualSpecimen knob, snake_case, see specimen/options.py
 
 class Specimen:
